@@ -51,7 +51,7 @@
       options: { responsive: true, maintainAspectRatio: false, interaction: { mode: 'index', intersect: false },
         scales: { y: { min: b.min, max: b.max, title: { display: true, text: 'kg' } },
           x: { ticks: { maxTicksLimit: 6, callback: function (v) { const d = this.getLabelForValue(v); return A.dm(d); } } } },
-        plugins: { legend: { position: 'bottom' }, tooltip: { callbacks: { title: i => A.dmy(i[0].label) } } } }
+        plugins: { legend: { position: 'bottom', labels: { usePointStyle: true } }, tooltip: { callbacks: { title: i => A.dmy(i[0].label) } } } }
     });
   }
   draw(false);

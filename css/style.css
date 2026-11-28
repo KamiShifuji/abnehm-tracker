@@ -69,7 +69,7 @@ nav.tabs a span{display:block;font-size:1.4rem;line-height:1.2}
 nav.tabs a.on{color:var(--pri);font-weight:700}
 .chart-box{position:relative;height:320px}
 ol.steps li{margin:.5rem 0}
-code{background:#f3eadf;padding:1px 6px;border-radius:6px;word-break:break-all}
+code{background:#f3eadf;padding:1px 6px;border-radius:6px;overflow-wrap:break-word}
 .chips{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}
 .chip{border:2px solid var(--line);background:#fff;color:var(--ink);padding:8px 14px;border-radius:99px;width:auto;margin:0;font-weight:600}
 .chip.on{background:var(--pri);color:#fff;border-color:var(--pri)}
