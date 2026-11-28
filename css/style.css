@@ -314,3 +314,25 @@ textarea{resize:vertical;min-height:80px}
   .stress-btn .lbl{font-size:.82rem}
   .sleep-grid{grid-template-columns:1fr;gap:8px}
 }
+
+/* Check-in v2: Wasser, Ja/Nein, freiwillige Blöcke */
+.water-ctrl{display:flex;align-items:center;gap:12px;margin:8px 0}
+.water-ctrl .step{width:56px;min-width:56px;max-width:56px;height:56px;margin:0;padding:0;border-radius:14px;font-size:1.8rem;line-height:1;flex:0 0 56px;background:var(--inset);color:var(--ink);border:2px solid var(--line)}
+.water-ctrl .step:hover{background:var(--pri-bg);border-color:var(--pri);color:var(--pri-d)}
+.water-val{flex:1;text-align:center}
+.water-val b{display:block;font-size:1.5rem;line-height:1.2}
+.water-val small{color:var(--muted)}
+.water-bar{height:14px;margin:8px 0 4px}
+#w-zero{max-width:none;margin-top:8px}
+.opt-block{margin:16px 0 10px;padding-top:12px;border-top:1px solid var(--line)}
+.opt-tag{display:inline-block;margin-left:6px;font-size:.72rem;font-weight:700;letter-spacing:.02em;text-transform:uppercase;color:var(--muted);background:var(--inset);border-radius:99px;padding:2px 8px;vertical-align:middle}
+.yn{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.yn-btn{width:100%;max-width:none;margin:0;padding:12px 8px;min-height:52px;background:var(--inset);color:var(--ink);border:2px solid var(--line);border-radius:14px;font-weight:700}
+.yn-btn:hover{background:var(--inset);border-color:var(--pri);color:var(--ink)}
+.yn-btn.on{background:var(--pri-bg);border-color:var(--pri);color:var(--pri-d);box-shadow:0 0 0 2px rgba(106,165,122,.28)}
+.move-extra{margin-top:10px}
+.mins-ctrl .step{width:48px;min-width:48px;max-width:48px;height:48px;flex-basis:48px;font-size:1.5rem}
+@media (max-width: 400px) {
+  .water-ctrl .step{width:48px;min-width:48px;max-width:48px;height:48px;flex-basis:48px;font-size:1.5rem}
+  .stress-btn .lbl{font-size:.78rem;text-align:center}
+}

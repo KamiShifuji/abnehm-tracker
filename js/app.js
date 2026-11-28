@@ -191,7 +191,7 @@
   const JOURNAL_PATH = 'tagebuch.json', JOURNAL_CACHE = 'abnehm_tagebuch_v1', JOURNAL_START = '2026-11-28';
   const STRESS_KEYS = ['allgemein', 'luca', 'haushalt', 'raid'];
   const STRESS_VALS = ['low', 'mid', 'high'];
-  const emptyJournal = () => ({ version: 1, timezone: CFG.tz, optimalSleepHours: 8, entries: {} });
+  const emptyJournal = () => ({ version: 2, timezone: CFG.tz, optimalSleepHours: 8, waterGoalLiters: 2, entries: {} });
   function readJournalCache() {
     try { const raw = localStorage.getItem(JOURNAL_CACHE); return raw ? JSON.parse(raw) : null; } catch (e) { return null; }
   }
@@ -210,6 +210,28 @@
     return Math.round((b - a) / 6) / 10;
   }
   function fmtHours(n) { return isFinite(n) ? fmt1(n) + ' h' : '–'; }
+  const WATER_GLASS = 0.25, WATER_GOAL = 2;
+  function waterLiters(glasses) { const n = +glasses; return isFinite(n) && n > 0 ? Math.round(n * WATER_GLASS * 100) / 100 : 0; }
+  function fmtL(n) {
+    if (!isFinite(n)) return '–';
+    const r = Math.round(n * 100) / 100;
+    const d = Math.round(r * 100) % 25 === 0 && Math.round(r * 100) % 50 !== 0 ? 2 : (Math.round(r * 10) === r * 10 ? 1 : 2);
+    return r.toFixed(d).replace('.', ',') + ' l';
+  }
+  function waterEntered(w) {
+    if (!w || typeof w !== 'object') return false;
+    const g = +w.glasses;
+    if (w.confirmedZero === true && (!isFinite(g) || g <= 0)) return true;
+    return isFinite(g) && g > 0;
+  }
+  function hasV2Fields(entry) {
+    if (!entry) return false;
+    return STRESS_VALS.indexOf(entry.hunger) >= 0 || STRESS_VALS.indexOf(entry.energy) >= 0 || waterEntered(entry.water);
+  }
+  function needsV2(entry, date) {
+    if (hasV2Fields(entry)) return true;
+    try { return date >= viennaNow().date; } catch (e) { return true; }
+  }
   function journalMissing(entry, date) {
     const miss = [];
     const st = (entry && entry.stress) || {};
@@ -219,9 +241,22 @@
     if (!isFinite(parseTime(sl.wake))) miss.push('wake');
     const hrs = sleepHours(sl.bed, sl.wake);
     if (isFinite(parseTime(sl.bed)) && isFinite(parseTime(sl.wake)) && !(hrs >= 2 && hrs <= 16)) miss.push('hours');
+    if (needsV2(entry, date)) {
+      if (STRESS_VALS.indexOf((entry || {}).hunger) < 0) miss.push('hunger');
+      if (STRESS_VALS.indexOf((entry || {}).energy) < 0) miss.push('energy');
+      if (!waterEntered((entry || {}).water)) miss.push('water');
+    }
     return miss;
   }
   function journalComplete(entry, date) { return journalMissing(entry, date).length === 0; }
+  function v1Complete(entry, date) {
+    if (!entry) return false;
+    const st = entry.stress || {};
+    if (requiredStress(date).some(k => STRESS_VALS.indexOf(st[k]) < 0)) return false;
+    const sl = entry.sleep || {};
+    const hrs = sleepHours(sl.bed, sl.wake);
+    return isFinite(parseTime(sl.bed)) && isFinite(parseTime(sl.wake)) && hrs >= 2 && hrs <= 16;
+  }
   async function loadJournal() {
     const cached = readJournalCache();
     if (!getToken()) return { data: cached || emptyJournal(), source: 'local' };
@@ -229,6 +264,7 @@
       const { data } = await loadFile(JOURNAL_PATH);
       if (!data.entries) data.entries = {};
       if (!data.optimalSleepHours) data.optimalSleepHours = 8;
+      if (!data.waterGoalLiters) data.waterGoalLiters = 2;
       writeJournalCache(data);
       return { data, source: 'remote' };
     } catch (e) {
@@ -242,6 +278,8 @@
       const data = readJournalCache() || emptyJournal();
       if (!data.entries) data.entries = {};
       mutator(data);
+      data.version = 2;
+      if (!data.waterGoalLiters) data.waterGoalLiters = 2;
       data.updated = new Date().toISOString();
       writeJournalCache(data);
       return { data, source: 'local' };
@@ -249,6 +287,8 @@
     const data = await updateFile(JOURNAL_PATH, d => {
       if (!d.entries) d.entries = {};
       if (!d.optimalSleepHours) d.optimalSleepHours = 8;
+      if (!d.waterGoalLiters) d.waterGoalLiters = 2;
+      d.version = 2;
       mutator(d);
     }, message || 'Check-in aktualisiert', emptyJournal);
     writeJournalCache(data);
@@ -324,5 +364,5 @@
     }
     return rows;
   }
-  window.App = { CFG, SLOTS, getToken, setToken, clearToken, viennaNow, addDays, dow, weekStart, diffDays, dm, dmy, wdShort, isoWeek, fmt1, sgn, esc, defaultSlot, isDue, load, update, loadFile, updateFile, saveEntry, find, parseWeight, dailyAverages, regression, summary, nav, ensureData, weekSlots, ApiError, emptyPlan, eatenKey, loadPlan, savePlan, readPlanCache, JOURNAL_PATH, STRESS_KEYS, STRESS_VALS, emptyJournal, raidRequired, requiredStress, parseTime, sleepHours, fmtHours, journalMissing, journalComplete, loadJournal, saveJournal, readJournalCache, mountCheckinBanner, JOURNAL_START };
+  window.App = { CFG, SLOTS, getToken, setToken, clearToken, viennaNow, addDays, dow, weekStart, diffDays, dm, dmy, wdShort, isoWeek, fmt1, sgn, esc, defaultSlot, isDue, load, update, loadFile, updateFile, saveEntry, find, parseWeight, dailyAverages, regression, summary, nav, ensureData, weekSlots, ApiError, emptyPlan, eatenKey, loadPlan, savePlan, readPlanCache, JOURNAL_PATH, STRESS_KEYS, STRESS_VALS, emptyJournal, raidRequired, requiredStress, parseTime, sleepHours, fmtHours, journalMissing, journalComplete, loadJournal, saveJournal, readJournalCache, mountCheckinBanner, JOURNAL_START, WATER_GLASS, WATER_GOAL, waterLiters, fmtL, waterEntered, hasV2Fields, needsV2, v1Complete };
 })();

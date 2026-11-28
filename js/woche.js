@@ -45,13 +45,39 @@
     }).join('');
     const missTxt = miss ? `<span class="badge bad">${miss} Check-in${miss > 1 ? 's' : ''} fehlt${miss > 1 ? 'en' : ''}</span>` : `<span class="badge ok">Check-ins komplett ✓</span>`;
     const dlt = avg == null ? '–' : `<span class="${avg >= opt ? 'down' : 'up'}">${A.sgn(avg - opt)} h</span>`;
+    const LVLH = { low: '😌', mid: '😐', high: '😫' };
+    function lvlCounts(getter) {
+      const c = { low: 0, mid: 0, high: 0 }; let n = 0;
+      days.forEach(d => { const v = getter(journal.entries[d]); if (v && c[v] != null) { c[v]++; n++; } });
+      if (!n) return '–';
+      return ['low', 'mid', 'high'].filter(v => c[v]).map(v => LVLH[v] + c[v]).join(' ');
+    }
+    const waters = []; let moveDays = 0, moveMin = 0, periodDays = 0, dumpDays = 0, ironDays = 0;
+    days.forEach(d => {
+      const e = journal.entries[d]; if (!e) return;
+      if (A.waterEntered(e.water)) waters.push(e.water.liters != null ? +e.water.liters : A.waterLiters(e.water.glasses));
+      if (e.movement && e.movement.done === true) { moveDays++; if (e.movement.minutes) moveMin += e.movement.minutes; }
+      if (e.period === true) periodDays++;
+      if (e.dumping && e.dumping.yes === true) dumpDays++;
+      if (e.iron === true) ironDays++;
+    });
+    const wGoal = journal.waterGoalLiters || A.WATER_GOAL || 2;
+    const avgW = waters.length ? waters.reduce((a, b) => a + b, 0) / waters.length : null;
+    const hung = lvlCounts(e => e && e.hunger);
+    const ener = lvlCounts(e => e && e.energy);
     return `<div class="week-well">
-      <h3>Stress &amp; Schlaf</h3>
+      <h3>Stress, Schlaf &amp; Alltag</h3>
       <p class="small" style="margin:0 0 8px">${missTxt} · ${done} von ${done + miss} Tagen</p>
       <div class="stats">
         <div class="stat"><small>Schlaf-Ø</small><b>${avg != null ? A.fmtHours(avg) : '–'}</b></div>
         <div class="stat"><small>vs. Optimal ${A.fmtHours(opt)}</small><b>${dlt}</b></div>
+        <div class="stat"><small>Wasser-Ø</small><b>${avgW != null ? A.fmtL(avgW) : '–'}</b></div>
+        <div class="stat"><small>vs. Ziel ${A.fmtL(wGoal)}</small><b>${avgW == null ? '–' : `<span class="${avgW >= wGoal ? 'down' : 'up'}">${A.sgn(avgW - wGoal)} l</span>`}</b></div>
         ${cats}
+        <div class="stat"><small>Hunger</small><b>${hung}</b></div>
+        <div class="stat"><small>Energie</small><b>${ener}</b></div>
+        <div class="stat"><small>Bewegung</small><b>${moveDays ? moveDays + ' Tage, ' + moveMin + ' Min.' : '–'}</b></div>
+        <div class="stat"><small>Periode / Dumping / Eisen</small><b>${periodDays} / ${dumpDays} / ${ironDays} Tage</b></div>
       </div>
     </div>`;
   }

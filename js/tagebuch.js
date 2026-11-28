@@ -13,8 +13,25 @@
     { v: 'mid', label: 'mittel', face: '😐' },
     { v: 'high', label: 'hoch', face: '😫' }
   ];
+  const HUNGER_LVLS = LVLS;
+  const ENERGY_LVLS = [
+    { v: 'low', label: 'viel Energie', face: '😌' },
+    { v: 'mid', label: 'mittel', face: '😐' },
+    { v: 'high', label: 'sehr müde', face: '😫' }
+  ];
   const LVL_TXT = { low: 'niedrig 😌', mid: 'mittel 😐', high: 'hoch 😫' };
-  const MISS_TXT = { allgemein: 'Stress allgemein', luca: 'Stress Luca', haushalt: 'Stress Haushalt', raid: 'Stress Raid', bed: 'Eingeschlafen', wake: 'Aufgewacht', hours: 'Schlafdauer (bitte 2–16 Stunden)' };
+  const ENERGY_TXT = { low: 'viel Energie 😌', mid: 'mittel 😐', high: 'sehr müde 😫' };
+  const MOVE_TYPES = [
+    { v: 'walk', label: 'Spaziergang' },
+    { v: 'shop', label: 'Einkaufen' },
+    { v: 'other', label: 'Sonstiges' }
+  ];
+  const MOVE_TXT = { walk: 'Spaziergang', shop: 'Einkaufen', other: 'Sonstiges' };
+  const MISS_TXT = {
+    allgemein: 'Stress allgemein', luca: 'Stress Luca', haushalt: 'Stress Haushalt', raid: 'Stress Raid',
+    bed: 'Eingeschlafen', wake: 'Aufgewacht', hours: 'Schlafdauer (bitte 2–16 Stunden)',
+    hunger: 'Hunger/Heißhunger', energy: 'Energie/Müdigkeit', water: 'Getrunken'
+  };
 
   const now = A.viennaNow();
   const q = new URLSearchParams(location.search);
@@ -32,6 +49,7 @@
   }
   let data = pack.data;
   const localOnly = pack.source === 'local' || pack.source === 'cache';
+  const waterGoal = data.waterGoalLiters || A.WATER_GOAL || 2;
 
   let draft = null;
   let editing = false;
@@ -43,27 +61,77 @@
     const e = entry(date) || {};
     const st = e.stress || {};
     const sl = e.sleep || {};
+    const w = e.water || {};
+    const mv = e.movement || {};
+    const dp = e.dumping || {};
     draft = {
       date,
       stress: { allgemein: st.allgemein || '', luca: st.luca || '', haushalt: st.haushalt || '', raid: st.raid || '' },
       bed: sl.bed || '',
       wake: sl.wake || '',
+      hunger: e.hunger || '',
+      energy: e.energy || '',
+      waterGlasses: A.waterEntered(w) || (typeof w.glasses === 'number') ? (w.glasses || 0) : null,
+      waterZero: !!(w.confirmedZero && !(w.glasses > 0)),
+      movement: mv.done === true ? true : mv.done === false ? false : '',
+      moveMin: typeof mv.minutes === 'number' ? mv.minutes : 15,
+      moveType: mv.type || 'walk',
+      period: e.period === true ? true : e.period === false ? false : '',
+      dumping: dp.yes === true ? true : dp.yes === false ? false : '',
+      dumpNote: dp.note || '',
+      iron: e.iron === true ? true : e.iron === false ? false : '',
       note: e.note || ''
     };
+    if (draft.waterZero) draft.waterGlasses = 0;
     editing = !A.journalComplete(e, date);
   }
 
   function currentAsEntry() {
     const stress = {};
     A.requiredStress(draft.date).forEach(k => { if (draft.stress[k]) stress[k] = draft.stress[k]; });
-    // keep raid if present even on non-raid days (should not happen)
     if (draft.stress.raid && A.raidRequired(draft.date)) stress.raid = draft.stress.raid;
     const sleep = { bed: draft.bed, wake: draft.wake };
     const hrs = A.sleepHours(draft.bed, draft.wake);
     if (isFinite(hrs)) sleep.hours = hrs;
-    const out = { stress, sleep, ts: new Date().toISOString() };
+    const out = { schema: 2, stress, sleep, ts: new Date().toISOString() };
+    if (draft.hunger) out.hunger = draft.hunger;
+    if (draft.energy) out.energy = draft.energy;
+    if (draft.waterZero && !(draft.waterGlasses > 0)) {
+      out.water = { glasses: 0, liters: 0, confirmedZero: true };
+    } else if (draft.waterGlasses > 0) {
+      const g = draft.waterGlasses;
+      out.water = { glasses: g, liters: A.waterLiters(g), confirmedZero: false };
+    }
+    if (draft.movement === true) {
+      const mv = { done: true };
+      if (draft.moveMin > 0) mv.minutes = draft.moveMin;
+      if (draft.moveType) mv.type = draft.moveType;
+      out.movement = mv;
+    } else if (draft.movement === false) {
+      out.movement = { done: false };
+    }
+    if (draft.period === true || draft.period === false) out.period = draft.period;
+    if (draft.dumping === true) {
+      out.dumping = { yes: true };
+      if (String(draft.dumpNote || '').trim()) out.dumping.note = String(draft.dumpNote).trim().slice(0, 300);
+    } else if (draft.dumping === false) {
+      out.dumping = { yes: false };
+    }
+    if (draft.iron === true || draft.iron === false) out.iron = draft.iron;
     if (String(draft.note || '').trim()) out.note = String(draft.note).trim().slice(0, 500);
     return out;
+  }
+
+  function levelRow(key, title, hint, levels, cur) {
+    const btns = levels.map(l =>
+      `<button type="button" class="stress-btn lvl-${l.v}${cur === l.v ? ' on' : ''}" data-field="${key}" data-v="${l.v}" aria-pressed="${cur === l.v ? 'true' : 'false'}">` +
+      `<span class="face">${l.face}</span><span class="lbl">${l.label}</span></button>`
+    ).join('');
+    return `<div class="stress-block" data-key="${key}">
+      <h3>${title}</h3>
+      ${hint ? `<p class="small">${hint}</p>` : ''}
+      <div class="stress-row" role="group" aria-label="${title}">${btns}</div>
+    </div>`;
   }
 
   function stressRow(key) {
@@ -79,6 +147,17 @@
     </div>`;
   }
 
+  function ynRow(key, title, hint, value, extra) {
+    const btn = (v, label) =>
+      `<button type="button" class="yn-btn${value === (v === 'yes') ? ' on' : ''}" data-yn="${key}" data-v="${v}" aria-pressed="${value === (v === 'yes') ? 'true' : 'false'}">${label}</button>`;
+    return `<div class="opt-block" data-key="${key}">
+      <h3>${title} <span class="opt-tag">freiwillig</span></h3>
+      ${hint ? `<p class="small">${hint}</p>` : ''}
+      <div class="yn" role="group" aria-label="${title}">${btn('yes', 'Ja')}${btn('no', 'Nein')}</div>
+      ${extra || ''}
+    </div>`;
+  }
+
   function durationTxt() {
     const hrs = A.sleepHours(draft.bed, draft.wake);
     if (!draft.bed || !draft.wake) return 'Dauer erscheint, sobald beide Uhrzeiten da sind.';
@@ -86,6 +165,47 @@
     if (hrs < 2 || hrs > 16) return `Das wären ${A.fmtHours(hrs)} – bitte prüfe die Uhrzeiten (üblich sind 2–16 Stunden).`;
     const crossed = A.parseTime(draft.wake) <= A.parseTime(draft.bed);
     return `Schlafdauer: <b>${A.fmtHours(hrs)}</b>${crossed ? ' (über Mitternacht)' : ''}`;
+  }
+
+  function waterBlock() {
+    const entered = draft.waterZero || (draft.waterGlasses > 0);
+    const g = entered ? (draft.waterGlasses || 0) : 0;
+    const liters = A.waterLiters(g);
+    const pct = Math.max(0, Math.min(100, (liters / waterGoal) * 100));
+    const label = !entered ? 'Noch nicht angegeben' : (g === 0 ? '0 l bestätigt' : `${A.fmtL(liters)} · ${g} Glas${g === 1 ? '' : ' Gläser'}`);
+    return `<div class="stress-block">
+      <h3>Getrunken</h3>
+      <p class="small">Pflicht. Ein Glas = 0,25 l, Ziel ${A.fmtL(waterGoal)}. 0 Liter zählen nur, wenn du sie bestätigst.</p>
+      <div class="water-ctrl">
+        <button type="button" class="step" id="w-minus" aria-label="Ein Glas weniger">−</button>
+        <div class="water-val"><b>${entered ? A.fmtL(liters) : '–'}</b><small>${label}</small></div>
+        <button type="button" class="step" id="w-plus" aria-label="Ein Glas mehr">+</button>
+      </div>
+      <div class="bar water-bar" role="progressbar" aria-valuemin="0" aria-valuemax="${waterGoal}" aria-valuenow="${entered ? liters : 0}"><div style="width:${entered ? pct : 0}%"></div></div>
+      <p class="small">${entered ? `${A.fmtL(liters)} von ${A.fmtL(waterGoal)}` : 'Tippe +, oder bestätige 0 Liter.'}</p>
+      ${(!entered || (g === 0 && !draft.waterZero)) ? `<button type="button" class="sec" id="w-zero">Heute 0 Liter bestätigen</button>` : ''}
+    </div>`;
+  }
+
+  function movementExtra() {
+    if (draft.movement !== true) return '';
+    const chips = MOVE_TYPES.map(t =>
+      `<button type="button" class="chip${draft.moveType === t.v ? ' on' : ''}" data-mtype="${t.v}">${t.label}</button>`
+    ).join('');
+    return `<div class="move-extra">
+      <div class="water-ctrl mins-ctrl">
+        <button type="button" class="step" id="m-minus" aria-label="5 Minuten weniger">−</button>
+        <div class="water-val"><b>${draft.moveMin || 0} Min.</b><small>Dauer</small></div>
+        <button type="button" class="step" id="m-plus" aria-label="5 Minuten mehr">+</button>
+      </div>
+      <div class="chips">${chips}</div>
+    </div>`;
+  }
+
+  function dumpingExtra() {
+    if (draft.dumping !== true) return '';
+    return `<label for="dumpNote">Was hast du davor gegessen? (freiwillig)</label>
+      <textarea id="dumpNote" rows="2" maxlength="300" placeholder="z. B. zu süß, zu schnell gegessen …">${A.esc(draft.dumpNote)}</textarea>`;
   }
 
   function dateBar() {
@@ -101,18 +221,42 @@
   function doneCard(date, e) {
     const st = e.stress || {};
     const sl = e.sleep || {};
+    const w = e.water || {};
     const rows = A.requiredStress(date).map(k =>
       `<div class="stat"><small>${LABELS[k]}</small><b>${LVL_TXT[st[k]] || '–'}</b></div>`
     ).join('');
+    const extra = `
+      <div class="stat"><small>Hunger</small><b>${LVL_TXT[e.hunger] || '–'}</b></div>
+      <div class="stat"><small>Energie</small><b>${ENERGY_TXT[e.energy] || '–'}</b></div>
+      <div class="stat"><small>Getrunken</small><b>${A.waterEntered(w) ? A.fmtL(w.liters != null ? w.liters : A.waterLiters(w.glasses)) : '–'}</b></div>`;
+    let opts = [];
+    if (e.movement && e.movement.done === true) {
+      opts.push('Bewegung: ' + (e.movement.minutes ? e.movement.minutes + ' Min. ' : '') + (MOVE_TXT[e.movement.type] || ''));
+    } else if (e.movement && e.movement.done === false) opts.push('Keine Bewegung');
+    if (e.period === true) opts.push('Periode: ja');
+    else if (e.period === false) opts.push('Periode: nein');
+    if (e.dumping && e.dumping.yes === true) opts.push('Dumping/Beschwerden: ja' + (e.dumping.note ? ' (' + e.dumping.note + ')' : ''));
+    else if (e.dumping && e.dumping.yes === false) opts.push('Dumping: nein');
+    if (e.iron === true) opts.push('Eisen eingenommen');
+    else if (e.iron === false) opts.push('Eisen: nein');
+    const optTxt = opts.length ? `<p class="small" style="margin-top:10px">${A.esc(opts.join(' · '))}</p>` : '';
     const note = e.note ? `<p class="small" style="margin-top:10px">${A.esc(e.note)}</p>` : '';
     const whose = date === now.date ? 'Heute' : date === yest() ? 'Gestern' : A.wdShort(date) + ' ' + A.dmy(date);
     return `<div class="card ok checkin-done">
       <h2>✓ Check-in für ${whose} erledigt</h2>
       <p>Schlaf ${sl.bed || '–'}–${sl.wake || '–'} · <b>${A.fmtHours(sl.hours)}</b> (Optimal ${A.fmtHours(data.optimalSleepHours || 8)})</p>
-      <div class="stats">${rows}</div>
-      ${note}
+      <div class="stats">${rows}${extra}</div>
+      ${optTxt}${note}
       <button type="button" class="sec" id="edit">Eintrag ändern</button>
     </div>`;
+  }
+
+  function upgradeNote() {
+    const e = entry(draft.date);
+    if (e && A.v1Complete(e, draft.date) && !A.journalComplete(e, draft.date)) {
+      return `<div class="card warn small">Der Check-in wurde erweitert. Bitte ergänze noch Hunger, Getrunken und Energie.</div>`;
+    }
+    return '';
   }
 
   function formCard() {
@@ -129,6 +273,9 @@
       ${stressRow('luca')}
       ${stressRow('haushalt')}
       ${raid ? stressRow('raid') : ''}
+      ${levelRow('hunger', 'Hunger / Heißhunger', 'Wie stark war der Hunger oder Heißhunger heute?', HUNGER_LVLS, draft.hunger)}
+      ${levelRow('energy', 'Energie / Müdigkeit', 'Wie war deine Energie heute? Bei Eisenmangel ist das besonders interessant.', ENERGY_LVLS, draft.energy)}
+      ${waterBlock()}
       <h3>Schlaf (letzte Nacht)</h3>
       <p class="small">Uhrzeit, wann du eingeschlafen bist, und wann du aufgewacht bist. Über Mitternacht wird automatisch gerechnet.</p>
       <div class="sleep-grid">
@@ -136,8 +283,12 @@
         <div><label for="wake">Aufgewacht</label><input type="time" id="wake" step="60" value="${A.esc(draft.wake)}" required></div>
       </div>
       <p class="sleep-dur ${(!draft.bed || !draft.wake) ? 'muted' : ''}" id="dur">${durationTxt()}</p>
+      ${ynRow('movement', 'Bewegung', 'Spaziergang, Einkaufen oder etwas anderes?', draft.movement, movementExtra())}
+      ${ynRow('period', 'Periode', 'Erklärt oft Gewichtsschwankungen.', draft.period)}
+      ${ynRow('dumping', 'Verdauung / Dumping', 'Beschwerden nach dem Essen? Das hilft zu sehen, was du schlecht verträgst.', draft.dumping, dumpingExtra())}
+      ${ynRow('iron', 'Eisen eingenommen', 'Nur falls verschrieben.', draft.iron)}
       <label for="note">Notiz (freiwillig)</label>
-      <textarea id="note" rows="3" maxlength="500" placeholder="Hunger, Stimmung, Periode, was sonst noch wichtig war …">${A.esc(draft.note)}</textarea>
+      <textarea id="note" rows="3" maxlength="500" placeholder="Was sonst noch wichtig war …">${A.esc(draft.note)}</textarea>
       <button type="button" id="go" ${miss.length ? 'disabled' : ''}>Speichern</button>
       <div id="msg" class="msg${miss.length ? ' show info' : ''}">${missTxt}</div>
     </div>`;
@@ -150,26 +301,45 @@
       const e = entry(d);
       return e && e.sleep && isFinite(e.sleep.hours) ? e.sleep.hours : null;
     });
-    if (!hours.some(x => x != null)) {
-      return `<div class="card"><h2>Schlaf-Trend</h2><p class="small">Sobald der erste Check-in gespeichert ist, erscheint hier die Kurve mit Optimal- und Ist-Schlaf.</p></div>`;
+    const waters = days.map(d => {
+      const e = entry(d);
+      return e && A.waterEntered(e.water) ? (e.water.liters != null ? +e.water.liters : A.waterLiters(e.water.glasses)) : null;
+    });
+    const hasS = hours.some(x => x != null);
+    const hasW = waters.some(x => x != null);
+    if (!hasS && !hasW) {
+      return `<div class="card"><h2>Schlaf &amp; Wasser</h2><p class="small">Sobald der erste Check-in gespeichert ist, erscheinen hier die Kurven.</p></div>`;
     }
-    const last7 = hours.slice(-7).filter(x => x != null);
-    const avg = last7.length ? last7.reduce((a, b) => a + b, 0) / last7.length : null;
+    const last7s = hours.slice(-7).filter(x => x != null);
+    const last7w = waters.slice(-7).filter(x => x != null);
+    const avgS = last7s.length ? last7s.reduce((a, b) => a + b, 0) / last7s.length : null;
+    const avgW = last7w.length ? last7w.reduce((a, b) => a + b, 0) / last7w.length : null;
     const opt = data.optimalSleepHours || 8;
-    return `<div class="card"><h2>Schlaf der letzten Tage</h2>
+    const countLvl = (key, map) => {
+      const c = { low: 0, mid: 0, high: 0 };
+      days.slice(-7).forEach(d => { const v = entry(d) && entry(d)[key]; if (c[v] != null) c[v]++; });
+      const parts = ['low', 'mid', 'high'].filter(v => c[v]).map(v => (map[v] || v) + ' ' + c[v]);
+      return parts.length ? parts.join(' · ') : 'noch keine Werte';
+    };
+    return `<div class="card"><h2>Schlaf &amp; Wasser der letzten Tage</h2>
       <div class="stats" style="margin-bottom:12px">
-        <div class="stat"><small>Ø 7 Tage</small><b>${avg != null ? A.fmtHours(avg) : '–'}</b></div>
+        <div class="stat"><small>Schlaf Ø 7 Tage</small><b>${avgS != null ? A.fmtHours(avgS) : '–'}</b></div>
         <div class="stat"><small>Optimalschlaf</small><b>${A.fmtHours(opt)}</b></div>
+        <div class="stat"><small>Wasser Ø 7 Tage</small><b>${avgW != null ? A.fmtL(avgW) : '–'}</b></div>
+        <div class="stat"><small>Ziel Wasser</small><b>${A.fmtL(waterGoal)}</b></div>
       </div>
-      <div class="chart-box chart-box-sm"><canvas id="sleep-mini"></canvas></div>
-      <p class="small">Die volle Kurve und die Stress-Übersicht findest du unter <a href="verlauf.html">Verlauf</a>.</p>
+      ${hasS ? '<div class="chart-box chart-box-sm"><canvas id="sleep-mini"></canvas></div>' : ''}
+      ${hasW ? '<div class="chart-box chart-box-sm" style="margin-top:16px"><canvas id="water-mini"></canvas></div>' : ''}
+      <p class="small" style="margin-top:10px"><b>Hunger 7 Tage:</b> ${countLvl('hunger', LVL_TXT)}<br><b>Energie 7 Tage:</b> ${countLvl('energy', ENERGY_TXT)}</p>
+      <p class="small">Die volle Übersicht findest du unter <a href="verlauf.html">Verlauf</a>.</p>
     </div>`;
   }
 
   function notice() {
-    if (!A.getToken()) return `<div class="card warn small">Ohne Zugangs-Token bleibt der Check-in nur auf diesem Gerät. Unter <a href="einstellungen.html">Einstellungen</a> kannst du ihn dauerhaft sichern.</div>`;
-    if (localOnly && pack.error) return `<div class="card warn small">${A.esc(pack.error.message)} Der letzte Stand von diesem Gerät wird angezeigt.</div>`;
-    return '';
+    let html = upgradeNote();
+    if (!A.getToken()) html += `<div class="card warn small">Ohne Zugangs-Token bleibt der Check-in nur auf diesem Gerät. Unter <a href="einstellungen.html">Einstellungen</a> kannst du ihn dauerhaft sichern.</div>`;
+    else if (localOnly && pack.error) html += `<div class="card warn small">${A.esc(pack.error.message)} Der letzte Stand von diesem Gerät wird angezeigt.</div>`;
+    return html;
   }
 
   function render() {
@@ -181,31 +351,73 @@
     drawMini();
   }
 
+  function syncText() {
+    const note = document.getElementById('note');
+    const dump = document.getElementById('dumpNote');
+    if (note) draft.note = note.value;
+    if (dump) draft.dumpNote = dump.value;
+    const bed = document.getElementById('bed'), wake = document.getElementById('wake');
+    if (bed) draft.bed = bed.value;
+    if (wake) draft.wake = wake.value;
+  }
+
   function bind() {
     root.querySelectorAll('[data-jump]').forEach(b => b.addEventListener('click', () => jump(b.getAttribute('data-jump'))));
     const jd = document.getElementById('jdate');
     if (jd) jd.addEventListener('change', () => { if (jd.value) jump(jd.value); });
     const edit = document.getElementById('edit');
     if (edit) edit.addEventListener('click', () => { editing = true; resetDraft(sel); render(); });
-    root.querySelectorAll('.stress-btn').forEach(b => b.addEventListener('click', () => {
+    root.querySelectorAll('.stress-btn[data-k]').forEach(b => b.addEventListener('click', () => {
       draft.stress[b.getAttribute('data-k')] = b.getAttribute('data-v');
       renderFormOnly();
     }));
-    const bed = document.getElementById('bed'), wake = document.getElementById('wake'), note = document.getElementById('note');
-    const syncSleep = () => { if (bed) draft.bed = bed.value; if (wake) draft.wake = wake.value; };
-    if (bed) bed.addEventListener('input', () => { syncSleep(); renderFormOnly(true); });
-    if (wake) wake.addEventListener('input', () => { syncSleep(); renderFormOnly(true); });
+    root.querySelectorAll('.stress-btn[data-field]').forEach(b => b.addEventListener('click', () => {
+      draft[b.getAttribute('data-field')] = b.getAttribute('data-v');
+      renderFormOnly();
+    }));
+    root.querySelectorAll('.yn-btn').forEach(b => b.addEventListener('click', () => {
+      const key = b.getAttribute('data-yn');
+      const val = b.getAttribute('data-v') === 'yes';
+      draft[key] = val;
+      renderFormOnly();
+    }));
+    root.querySelectorAll('[data-mtype]').forEach(b => b.addEventListener('click', () => {
+      draft.moveType = b.getAttribute('data-mtype');
+      renderFormOnly();
+    }));
+    const wPlus = document.getElementById('w-plus'), wMinus = document.getElementById('w-minus'), wZero = document.getElementById('w-zero');
+    if (wPlus) wPlus.addEventListener('click', () => {
+      const g = draft.waterGlasses == null ? 0 : draft.waterGlasses;
+      draft.waterGlasses = Math.min(24, g + 1);
+      draft.waterZero = false;
+      renderFormOnly();
+    });
+    if (wMinus) wMinus.addEventListener('click', () => {
+      if (draft.waterGlasses == null) return;
+      draft.waterGlasses = Math.max(0, draft.waterGlasses - 1);
+      draft.waterZero = false;
+      renderFormOnly();
+    });
+    if (wZero) wZero.addEventListener('click', () => {
+      draft.waterGlasses = 0;
+      draft.waterZero = true;
+      renderFormOnly();
+    });
+    const mPlus = document.getElementById('m-plus'), mMinus = document.getElementById('m-minus');
+    if (mPlus) mPlus.addEventListener('click', () => { draft.moveMin = Math.min(300, (draft.moveMin || 0) + 5); renderFormOnly(); });
+    if (mMinus) mMinus.addEventListener('click', () => { draft.moveMin = Math.max(0, (draft.moveMin || 0) - 5); renderFormOnly(); });
+    const bed = document.getElementById('bed'), wake = document.getElementById('wake'), note = document.getElementById('note'), dump = document.getElementById('dumpNote');
+    if (bed) bed.addEventListener('input', () => { syncText(); renderFormOnly(true); });
+    if (wake) wake.addEventListener('input', () => { syncText(); renderFormOnly(true); });
     if (note) note.addEventListener('input', () => { draft.note = note.value; });
+    if (dump) dump.addEventListener('input', () => { draft.dumpNote = dump.value; });
     const go = document.getElementById('go');
     if (go) go.addEventListener('click', save);
   }
 
   function renderFormOnly(keepFocus) {
     const active = document.activeElement && document.activeElement.id;
-    const form = root.querySelector('.card');
-    // Re-render whole page is simpler and preserves date/chart; keep caret in time fields via keepFocus
-    const noteVal = (document.getElementById('note') || {}).value;
-    if (noteVal != null) draft.note = noteVal;
+    syncText();
     const html = dateBar() + notice() + formCard() + sleepPreview();
     root.innerHTML = html;
     bind();
@@ -227,6 +439,7 @@
   }
 
   async function save() {
+    syncText();
     const e = currentAsEntry();
     const miss = A.journalMissing(e, draft.date);
     const msg = document.getElementById('msg');
@@ -247,38 +460,53 @@
     }
   }
 
+  function chartOpts(yTitle, yMin, yMax, fmt) {
+    return {
+      responsive: true, maintainAspectRatio: false, interaction: { mode: 'index', intersect: false },
+      scales: {
+        y: { min: yMin, max: yMax, title: { display: true, text: yTitle, color: '#9aa0a6' }, ticks: { color: '#9aa0a6' }, grid: { color: '#3a3f45' }, border: { color: '#3a3f45' } },
+        x: { ticks: { color: '#9aa0a6', maxTicksLimit: 7, callback: function (v) { return A.dm(this.getLabelForValue(v)); } }, grid: { color: '#3a3f45' }, border: { color: '#3a3f45' } }
+      },
+      plugins: {
+        legend: { position: 'bottom', labels: { usePointStyle: true, color: '#e4e6e8' } },
+        tooltip: { backgroundColor: '#2c3035', titleColor: '#e4e6e8', bodyColor: '#e4e6e8', borderColor: '#3a3f45', borderWidth: 1,
+          callbacks: { title: i => A.dmy(i[0].label), label: c => c.dataset.label + ': ' + (c.parsed.y != null ? fmt(c.parsed.y) : '–') } }
+      }
+    };
+  }
+
   function drawMini() {
-    const canvas = document.getElementById('sleep-mini');
-    if (!canvas || typeof Chart === 'undefined') return;
+    if (typeof Chart === 'undefined') return;
     const days = [];
     for (let d = A.addDays(now.date, -13); d <= now.date; d = A.addDays(d, 1)) days.push(d);
-    const actual = days.map(d => {
-      const e = entry(d);
-      return e && e.sleep && isFinite(e.sleep.hours) ? e.sleep.hours : null;
-    });
-    if (!actual.some(x => x != null)) return;
-    const opt = data.optimalSleepHours || 8;
-    new Chart(canvas, {
-      type: 'line',
-      data: {
-        labels: days,
-        datasets: [
+    const sleepC = document.getElementById('sleep-mini');
+    if (sleepC) {
+      const actual = days.map(d => { const e = entry(d); return e && e.sleep && isFinite(e.sleep.hours) ? e.sleep.hours : null; });
+      const opt = data.optimalSleepHours || 8;
+      new Chart(sleepC, {
+        type: 'line',
+        data: { labels: days, datasets: [
           { label: 'Tatsächlicher Schlaf', data: actual, borderColor: '#6aa57a', backgroundColor: '#6aa57a', pointRadius: 3, borderWidth: 2.5, spanGaps: true, tension: .2 },
           { label: 'Optimalschlaf ' + A.fmtHours(opt), data: days.map(() => opt), borderColor: '#9aa0a6', borderDash: [6, 4], pointRadius: 0, borderWidth: 2 }
-        ]
-      },
-      options: {
-        responsive: true, maintainAspectRatio: false, interaction: { mode: 'index', intersect: false },
-        scales: {
-          y: { min: 4, max: 12, title: { display: true, text: 'Stunden', color: '#9aa0a6' }, ticks: { color: '#9aa0a6' }, grid: { color: '#3a3f45' }, border: { color: '#3a3f45' } },
-          x: { ticks: { color: '#9aa0a6', maxTicksLimit: 7, callback: function (v) { return A.dm(this.getLabelForValue(v)); } }, grid: { color: '#3a3f45' }, border: { color: '#3a3f45' } }
-        },
-        plugins: {
-          legend: { position: 'bottom', labels: { usePointStyle: true, color: '#e4e6e8' } },
-          tooltip: { backgroundColor: '#2c3035', titleColor: '#e4e6e8', bodyColor: '#e4e6e8', borderColor: '#3a3f45', borderWidth: 1, callbacks: { title: i => A.dmy(i[0].label), label: c => c.dataset.label + ': ' + (c.parsed.y != null ? A.fmtHours(c.parsed.y) : '–') } }
-        }
-      }
-    });
+        ] },
+        options: chartOpts('Stunden', 4, 12, A.fmtHours)
+      });
+    }
+    const waterC = document.getElementById('water-mini');
+    if (waterC) {
+      const actual = days.map(d => {
+        const e = entry(d);
+        return e && A.waterEntered(e.water) ? (e.water.liters != null ? +e.water.liters : A.waterLiters(e.water.glasses)) : null;
+      });
+      new Chart(waterC, {
+        type: 'line',
+        data: { labels: days, datasets: [
+          { label: 'Getrunken', data: actual, borderColor: '#6aa57a', backgroundColor: '#6aa57a', pointRadius: 3, borderWidth: 2.5, spanGaps: true, tension: .2 },
+          { label: 'Ziel ' + A.fmtL(waterGoal), data: days.map(() => waterGoal), borderColor: '#9aa0a6', borderDash: [6, 4], pointRadius: 0, borderWidth: 2 }
+        ] },
+        options: chartOpts('Liter', 0, Math.max(3, waterGoal + 0.5), A.fmtL)
+      });
+    }
   }
 
   resetDraft(sel);
