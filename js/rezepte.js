@@ -46,10 +46,16 @@
       <div class="rec-actions">${rateBar(r.id)}</div></div>`).join('') || '<div class="card">Nichts gefunden.</div>';
   }
 
+  const fmtScale = sc => (sc === 1 ? '1' : String(sc).replace('.', ','));
+  function mealTotals(m) {
+    const r = byId[m.recipe]; const sc = m.scale || 1;
+    let kcal = r.kcal * sc, protein = r.protein * sc;
+    (m.sides || []).forEach(id => { const x = byId[id]; if (x) { kcal += x.kcal; protein += x.protein; } });
+    return { kcal: Math.round(kcal), protein: Math.round(protein) };
+  }
   function dayTotals(meals) {
     return meals.reduce((a, m) => {
-      const r = byId[m.recipe];
-      if (r) { a.kcal += r.kcal; a.protein += r.protein; }
+      if (byId[m.recipe]) { const t = mealTotals(m); a.kcal += t.kcal; a.protein += t.protein; }
       return a;
     }, { kcal: 0, protein: 0 });
   }
@@ -70,10 +76,17 @@
         const r = byId[m.recipe];
         if (!r) return '';
         const when = [m.label, m.time].filter(Boolean).join(' · ');
+        const sc = m.scale || 1;
+        const t = mealTotals(m);
+        const sides = (m.sides || []).map(id => byId[id]).filter(Boolean);
+        const sideHtml = sides.length ? `<p class="note sides">➕ <b>Dazu:</b> ${sides.map(x => `${A.esc(x.name.replace(/^Beilage: /, ''))} (ca. ${x.kcal} kcal)`).join(' · ')}</p>` : '';
+        const scaleHtml = sc !== 1 ? `<span class="pill scale">Portion ×${fmtScale(sc)}</span>` : '';
+        const scaleNote = sc !== 1 ? `<p class="note">⚖️ Conny isst ${fmtScale(sc)} Portionen: alle Mengen unten ×${fmtScale(sc)} nehmen.</p>` : '';
         return `<div class="card rec meal" data-rid="${A.esc(r.id)}">
           <div class="meal-label">${A.esc(when)}</div>
           <h3>${A.esc(r.name)}</h3>
-          ${recipeMeta(r)}${detailsOf(r)}
+          <div class="meta"><span class="pill">⏱ ${r.time} Min.</span><span class="pill k">ca. ${t.kcal} kcal</span><span class="pill p">ca. ${t.protein} g Eiweiß</span>${scaleHtml}${r.iron ? '<span class="pill">🩸 eisenreich</span>' : ''}</div>
+          ${sideHtml}${scaleNote}${detailsOf(r)}
           <div class="rec-actions">${rateBar(r.id)}${eatenBox(date, m.slot)}</div>
         </div>`;
       }).join('');
@@ -140,7 +153,7 @@
 
   $('views').onclick = e => { const b = e.target.closest('button'); if (b) setView(b.dataset.view); };
   const chips = $('chips');
-  const cats = ['Alle', 'Frühstück', 'Mittag', 'Abendessen', 'Snack'];
+  const cats = ['Alle', 'Frühstück', 'Mittag', 'Abendessen', 'Snack', 'Beilage'];
   chips.innerHTML = cats.map(c => `<button type="button" class="chip ${c === cat ? 'on' : ''}" data-c="${c}">${c}</button>`).join('');
   chips.onclick = e => { const b = e.target.closest('button'); if (!b) return; cat = b.dataset.c; chips.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); drawAll(); };
   $('q').oninput = e => { q = e.target.value.toLowerCase(); drawAll(); };
