@@ -21,7 +21,7 @@
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(checked)); } catch (e) {} };
   const lineSum = it => it.anzahl * it.einzelpreis;
   const dmy = iso => { const [y, m, d] = iso.split('-'); return `${+d}.${+m}.${y}`; };
-  sub.textContent = `Stand ${dmy(data.stand)} · Einkauf am ${data.einkauf}`;
+  sub.textContent = `Preise vom ${dmy(data.stand)} · Einkauf: ${data.einkauf}`;
 
   function render() {
     let allItems = 0, allDone = 0, grand = 0, left = 0, anyCa = false;
@@ -52,8 +52,23 @@
     const need = (data.bei_bedarf || []).length ? `<section class="card"><h2>Bei Bedarf (Vorrat prüfen)</h2><p class="small">Gewürze und Öl sollten zuhause sein – nicht in der Summe enthalten:</p><p>${data.bei_bedarf.map(esc).join(' · ')}</p></section>` : '';
     const src = `<section class="card small"><b>Preise:</b> Stand ${dmy(data.stand)}. „ca.“ = geschätzt oder aus älteren Preisen (Hofer, Herbst 2025) hochgerechnet. Aktionen und Preise in der Filiale können abweichen.<br>
       <b>Quellen:</b> ${(data.quellen || []).map(esc).join('; ')}.</section>`;
-    root.innerHTML = `<div class="card ok sumbox"><div><small>Gesamt${anyCa ? ' (ca.)' : ''}</small><b>${eur(grand)}</b></div><div><small>Noch offen</small><b>${eur(left)}</b></div><div><small>Im Wagen</small><b>${allDone}/${allItems}</b></div></div>
-      <p class="small hint0">${esc(data.hinweis || '')}</p>${storeHtml}${opt}${need}
+    const bw = data.budget_woche, bm = data.budget_monat;
+    let budget = '';
+    if (bw || bm) {
+      const over = bw && grand > bw + 0.005;
+      const pct = bw ? Math.min(100, grand / bw * 100) : 0;
+      const delta = bw ? bw - grand : 0;
+      const dtxt = over ? `${eur(Math.abs(delta))} über dem Wochenbudget` : `${eur(delta)} unter dem Wochenbudget`;
+      const m4 = bm ? `4 Einkäufe wie diese Liste: ca. ${eur(grand * 4)} von ${eur(bm)}` : '';
+      const m5 = bm ? `Bei 5 Einkäufen im Monat wären es ca. ${eur(grand * 5)} – dann Vorrat nutzen oder die Liste etwas kürzen.` : '';
+      budget = `<div class="card ${over ? 'warn' : 'ok'} budget"><h2>Budget</h2>
+        <p><b>Woche:</b> ${anyCa ? 'ca. ' : ''}${eur(grand)} von ${eur(bw)} · ${dtxt}</p>
+        <div class="bar" aria-hidden="true"><div style="width:${pct.toFixed(1)}%"></div></div>
+        ${m4 ? `<p class="small" style="margin:.6rem 0 0"><b>Monat:</b> Ziel ${eur(bm)}. ${m4}.</p>` : ''}
+        ${m5 ? `<p class="small">${esc(m5)}</p>` : ''}</div>`;
+    }
+    root.innerHTML = `<div class="card ok sumbox"><div><small>Gesamt${anyCa ? ' (ca.)' : ''}</small><b>${eur(grand)}</b></div><div><small>Wochenbudget</small><b>${bw ? eur(bw) : '–'}</b></div><div><small>Noch offen</small><b>${eur(left)}</b></div><div><small>Im Wagen</small><b>${allDone}/${allItems}</b></div></div>
+      ${budget}<p class="small hint0">${esc(data.hinweis || '')}${data.einkauf_hinweis ? ' ' + esc(data.einkauf_hinweis) : ''}</p>${storeHtml}${opt}${need}
       <button class="sec" id="reset" type="button">Alle Häkchen zurücksetzen</button>${src}`;
     root.querySelectorAll('input[type=checkbox]').forEach(cb => cb.addEventListener('change', () => {
       if (cb.checked) checked[cb.dataset.id] = true; else delete checked[cb.dataset.id];

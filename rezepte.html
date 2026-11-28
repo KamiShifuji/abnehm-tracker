@@ -5,18 +5,20 @@
 <title>Rezepte · Abnehm-Tracker</title><link rel="stylesheet" href="css/style.css"></head><body><main class="page-rezepte">
 <h1>Wochenplan &amp; Rezepte 🍳</h1>
 <p class="sub">Schnell, eiweißreich, ohne Käse – passend für den Magenbypass.</p>
-<div class="card tips"><h2>Die 4 wichtigsten Regeln</h2>
+<div class="chips view-tabs" id="views" role="tablist">
+  <button type="button" class="chip on" data-view="plan" role="tab" aria-selected="true">Wochenplan</button>
+  <button type="button" class="chip" data-view="all" role="tab" aria-selected="false">Alle Rezepte</button>
+</div>
+<details class="card tips">
+<summary>Die 4 wichtigsten Regeln</summary>
 <ul>
 <li>🥩 <b>Eiweiß zuerst</b> essen, danach Gemüse, ganz zuletzt kleine Beilagen.</li>
 <li>🥤 <b>Nicht zum Essen trinken:</b> 30 Minuten vor und nach den Mahlzeiten Pause.</li>
 <li>🦷 <b>Gut kauen</b> – jeden Bissen, bis er ganz weich ist. Kleine Bissen, in Ruhe essen.</li>
 <li>🚫 <b>Kein Snacken zwischendurch</b> („Grasen“). Snacks nur, wenn sie fest geplant sind.</li>
 </ul>
-<p class="small">Eisen besser aufnehmen: Vitamin C (Paprika, Zitrone, Brokkoli) zur Mahlzeit; Kaffee, schwarzen Tee und Milchprodukte nicht direkt dazu. Nickel: Hülsenfrüchte, Haferflocken, Nüsse, Mandelmilch, Kakao und Vollkorn können nickelreich sein – nur essen, wenn Essen bei Conny kein Problem macht.</p></div>
-<div class="chips view-tabs" id="views" role="tablist">
-  <button type="button" class="chip on" data-view="plan" role="tab" aria-selected="true">Wochenplan</button>
-  <button type="button" class="chip" data-view="all" role="tab" aria-selected="false">Alle Rezepte</button>
-</div>
+<p class="small">Eisen besser aufnehmen: Vitamin C (Paprika, Zitrone, Brokkoli) zur Mahlzeit; Kaffee, schwarzen Tee und Milchprodukte nicht direkt dazu. Nickel: Hülsenfrüchte, Haferflocken, Nüsse, Mandelmilch, Kakao und Vollkorn können nickelreich sein – nur essen, wenn Essen bei Conny kein Problem macht.</p>
+</details>
 <div id="sync" class="msg"></div>
 
 <div id="plan-view">

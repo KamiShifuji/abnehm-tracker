@@ -13,7 +13,7 @@
   const wk = sum.perWeek == null ? '–' : `<span class="${sum.perWeek < 0 ? 'down' : 'up'}">${A.sgn(sum.perWeek)} kg</span>`;
   root.innerHTML = `
   <div class="card"><div class="chart-box"><canvas id="c"></canvas></div>
-    <label style="font-weight:400"><input type="checkbox" id="prog"> Prognose bis zum Ziel anzeigen</label></div>
+    <label class="chk" for="prog"><input type="checkbox" id="prog"> Prognose bis zum Ziel anzeigen</label></div>
   <div class="stats">
     <div class="stat"><small>Start (${A.dm(sum.start.date)})</small><b>${A.fmt1(sum.start.weight)} kg</b></div>
     <div class="stat"><small>Aktuell</small><b>${A.fmt1(sum.cur)} kg</b></div>

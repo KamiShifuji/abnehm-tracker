@@ -2,8 +2,8 @@
  "version": 1,
  "stand": "2026-11-28",
  "titel": "Einkaufsliste für die Woche",
- "einkauf": "Samstag",
- "hinweis": "Mengen für 1 Person (Frühstück, Mittag, Snacks) und 2 Personen beim Abendessen. Preise in Euro. „ca.“ heißt: Preis geschätzt oder nicht ganz aktuell.",
+ "einkauf": "Montag und Dienstag, 30.11. und 1.12.2026",
+ "hinweis": "Mengen für 1 Person (Frühstück, Mittag, Snacks) und 2 Personen beim Abendessen. Preise in Euro. „ca.“ heißt: Preis geschätzt oder nicht ganz aktuell. Keine Leber oder Innereien.",
  "quellen": [
   "hofer.at (Produkt- und Kategorieseiten, Stand 28.11.2026)",
   "Hofer-Flugblatt 27.11.–03.12.2026",
@@ -16,27 +16,17 @@
    "id": "hofer",
    "name": "Hofer",
    "emoji": "🛒",
-   "begruendung": "Alles in einem Geschäft: Fleisch und Fisch sind hier am günstigsten (z. B. Hendlbrust 7,49 €/kg).",
+   "begruendung": "Alles in einem Geschäft: Fleisch und Fisch sind hier am günstigsten (z. B. Hendlbrust 7,49 €/kg). Putenbrust und Rindsschnitzel entfallen, das spart gut 15 €.",
    "items": [
     {
      "id": "hendlbrust",
      "gruppe": "Fleisch & Fisch",
      "name": "Hendlbrustfilet",
-     "menge": "ca. 1 kg (Gewicht variiert)",
+     "menge": "ca. 1,1 kg (nach Gewicht)",
      "anzahl": 1,
-     "einzelpreis": 7.49,
-     "ca": false,
-     "hinweis": "Aktion ab 27.11., sonst ca. 7,99 €. Es werden ca. 600 g gebraucht – den Rest einfrieren."
-    },
-    {
-     "id": "putenbrust",
-     "gruppe": "Fleisch & Fisch",
-     "name": "Putenbrustfilet natur",
-     "menge": "ca. 500 g",
-     "anzahl": 1,
-     "einzelpreis": 7.0,
-     "ca": false,
-     "hinweis": "Nur ca. 120 g nötig. Rest einfrieren (oder im Rezept Hendlbrust nehmen und 7 € sparen)."
+     "einzelpreis": 8.24,
+     "ca": true,
+     "hinweis": "Aktion 7,49 €/kg (sonst ca. 7,99 €). Ca. 1,06 kg nötig, etwas Puffer eingeplant."
     },
     {
      "id": "rinderfaschiert",
@@ -46,17 +36,7 @@
      "anzahl": 2,
      "einzelpreis": 6.49,
      "ca": false,
-     "hinweis": "Ca. 725 g nötig. Rest einfrieren."
-    },
-    {
-     "id": "rindsschnitzel",
-     "gruppe": "Fleisch & Fisch",
-     "name": "Rindsschnitzel (für Streifen)",
-     "menge": "ca. 400 g (Gewicht variiert)",
-     "anzahl": 1,
-     "einzelpreis": 7.99,
-     "ca": true,
-     "hinweis": "19,98 €/kg. Hüftsteak geht auch (teurer)."
+     "hinweis": "Ca. 925 g nötig (2 Packungen). Rest einfrieren."
     },
     {
      "id": "lachs",
@@ -75,7 +55,7 @@
      "anzahl": 1,
      "einzelpreis": 6.99,
      "ca": true,
-     "hinweis": "Ersetzt das Kabeljaufilet (ca. 325 g nötig). Rest im Gefrierfach lassen."
+     "hinweis": "Ca. 325 g nötig. Rest im Gefrierfach lassen."
     },
     {
      "id": "garnelen",
@@ -94,16 +74,6 @@
      "anzahl": 1,
      "einzelpreis": 1.79,
      "ca": true
-    },
-    {
-     "id": "huehnerleber",
-     "gruppe": "Fleisch & Fisch",
-     "name": "Hühnerleber",
-     "menge": "ca. 250 g",
-     "anzahl": 1,
-     "einzelpreis": 2.49,
-     "ca": true,
-     "hinweis": "Nicht immer im Sortiment. Sonst im Rezept ersetzen oder bei Billa/Spar kaufen."
     },
     {
      "id": "putenaufschnitt",
@@ -223,8 +193,7 @@
      "menge": "Stück",
      "anzahl": 5,
      "einzelpreis": 1.29,
-     "ca": true,
-     "hinweis": "Heute im Angebot für 0,89 € (nur bis 28.11.)."
+     "ca": true
     },
     {
      "id": "aepfel",
@@ -273,13 +242,14 @@
      "ca": true
     },
     {
-     "id": "babyspinat",
+     "id": "spinat",
      "gruppe": "Obst & Gemüse",
-     "name": "Babyspinat / Salatmix",
-     "menge": "125 g Packung",
+     "name": "Blattspinat, frisch oder tiefgekühlt",
+     "menge": "ca. 500–750 g Packung",
      "anzahl": 1,
-     "einzelpreis": 1.49,
-     "ca": true
+     "einzelpreis": 1.99,
+     "ca": true,
+     "hinweis": "Ca. 240 g nötig (Shake und Hack-Spinat-Pfanne). Rest einfrieren oder für einen Salat verwenden."
     },
     {
      "id": "sellerie",
@@ -412,5 +382,9 @@
   "Ingwer",
   "Olivenöl und Rapsöl",
   "Zuckerfreier Sirup oder Süßstoff"
- ]
+ ],
+ "einkauf_iso": "2026-11-30",
+ "einkauf_hinweis": "Diesmal ausnahmsweise unter der Woche, weil am Samstag keine Zeit war. Ab der nächsten Woche wieder samstags.",
+ "budget_woche": 115,
+ "budget_monat": 500
 }

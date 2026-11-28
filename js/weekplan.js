@@ -8,11 +8,11 @@
   const S1 = r => ({ slot: 'snack', label: 'Snack 1', time: 'Nachmittag, fest geplant', recipe: r });
   const S2 = r => ({ slot: 'snack2', label: 'Snack 2', time: 'Abend, fest geplant', recipe: r });
   window.WEEK_PLAN = [
-    { meals: [F('cremig-mandelmilch'), M('thunfisch-salat', 1, ['avocado-beilage']), A('rind-brokkoli', 1.5, ['avocado-beilage']), S1('obst-teller'), S2('reiswaffel-pute')] },
+    { meals: [F('cremig-mandelmilch'), M('thunfisch-salat', 1, ['avocado-beilage']), A('haehnchen-gemuese', 1.5, ['avocado-beilage']), S1('obst-teller'), S2('reiswaffel-pute')] },
     { meals: [F('beeren-shake'), M('haehnchen-gemuese', 1, []), A('ofenlachs', 1.5, ['reis-beilage']), S1('eier-paprika'), S2('skyr-kraeuter')] },
-    { meals: [F('sattmacher-skyr'), M('puten-salat', 1, ['kartoffeln-beilage']), A('huehnerleber', 1.25, ['avocado-beilage']), S1('gemuese-eier-muffins'), S2('obst-teller')] },
+    { meals: [F('sattmacher-skyr'), M('haendl-salat', 1, ['kartoffeln-beilage']), A('hack-spinat', 1, ['avocado-beilage']), S1('gemuese-eier-muffins'), S2('obst-teller')] },
     { meals: [F('mokka-style'), M('huehnersuppe', 1, []), A('gefuellte-paprika', 1.25, ['avocado-beilage']), S1('gemuese-eier-muffins'), S2('reiswaffel-pute')] },
-    { meals: [F('schoko-erdnuss'), M('linsen-eintopf', 1.25, []), A('kabeljau-gemuese', 1.25, ['reis-beilage', 'avocado-beilage']), S1('skyr-beeren'), S2('obst-teller')] },
+    { meals: [F('schoko-erdnuss'), M('linsen-eintopf', 1.25, []), A('seelachs-gemuese', 1.25, ['reis-beilage', 'avocado-beilage']), S1('skyr-beeren'), S2('obst-teller')] },
     { meals: [F('bananen-shake'), M('garnelen-zoodles', 1.25, []), A('frikadellen', 1.25, ['obst-beilage']), S1('eier-paprika'), S2('reiswaffel-pute')] },
     { meals: [F('gruener-shake'), M('hack-zucchini', 1.25, ['kartoffeln-beilage']), A('haehnchen-paprika', 1, ['avocado-beilage']), S1('eier-paprika'), S2('skyr-kraeuter')] }
   ];
