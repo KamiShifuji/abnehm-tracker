@@ -9,6 +9,7 @@
   };
   const WD = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'];
   const SLOTS = ['morgens', 'abends'];
+  const key = e => e.date + (e.slot === 'abends' ? '1' : '0');
 
   /* ---------- Token ---------- */
   const getToken = () => { try { return localStorage.getItem(CFG.tokenKey) || ''; } catch (e) { return ''; } };
@@ -68,7 +69,7 @@
     for (let attempt = 0; attempt < 4; attempt++) {
       const { data, sha } = await load();
       mutator(data);
-      data.entries.sort((a, b) => (a.date + a.slot).localeCompare(b.date + b.slot));
+      data.entries.sort((a, b) => key(a).localeCompare(key(b)));
       data.updated = new Date().toISOString();
       let r;
       try {
@@ -107,7 +108,7 @@
     if (sxx === 0) return null;
     const slope = sxy / sxx; return { slope, intercept: my - slope * mx, at: x => my + slope * (x - mx) };
   }
-  function latest(entries) { return entries.slice().sort((a, b) => (a.date + a.slot).localeCompare(b.date + b.slot)).pop(); }
+  function latest(entries) { return entries.slice().sort((a, b) => key(a).localeCompare(key(b))).pop(); }
   /* Trend, Prognose */
   function summary(data) {
     const start = data.start, goal = data.goal;
