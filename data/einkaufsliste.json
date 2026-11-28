@@ -22,11 +22,11 @@
      "id": "hendlbrust",
      "gruppe": "Fleisch & Fisch",
      "name": "Hendlbrustfilet",
-     "menge": "ca. 1,1 kg (nach Gewicht)",
+     "menge": "ca. 1,25 kg (nach Gewicht)",
      "anzahl": 1,
-     "einzelpreis": 8.24,
+     "einzelpreis": 9.36,
      "ca": true,
-     "hinweis": "Aktion 7,49 €/kg (sonst ca. 7,99 €). Ca. 1,06 kg nötig, etwas Puffer eingeplant."
+     "hinweis": "Aktion 7,49 €/kg (sonst ca. 7,99 €). Ca. 1,21 kg nötig, etwas Puffer eingeplant."
     },
     {
      "id": "rinderfaschiert",
@@ -56,15 +56,6 @@
      "einzelpreis": 6.99,
      "ca": true,
      "hinweis": "Ca. 325 g nötig. Rest im Gefrierfach lassen."
-    },
-    {
-     "id": "garnelen",
-     "gruppe": "Fleisch & Fisch",
-     "name": "Riesengarnelen geschält, tiefgekühlt",
-     "menge": "225 g Packung",
-     "anzahl": 1,
-     "einzelpreis": 3.99,
-     "ca": false
     },
     {
      "id": "thunfisch",

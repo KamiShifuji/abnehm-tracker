@@ -14,7 +14,7 @@
     { meals: [F('sattmacher-skyr'), M('haendl-salat', 1, ['kartoffeln-beilage']), S1('gemuese-eier-muffins'), A('hack-spinat', 1, ['avocado-beilage']), S2('obst-teller')] },
     { meals: [F('mokka-style'), M('huehnersuppe', 1, []), S1('gemuese-eier-muffins'), A('gefuellte-paprika', 1.25, ['avocado-beilage']), S2('reiswaffel-pute')] },
     { meals: [F('schoko-erdnuss'), M('linsen-eintopf', 1.25, []), S1('skyr-beeren'), A('seelachs-gemuese', 1.25, ['reis-beilage', 'avocado-beilage']), S2('obst-teller')] },
-    { meals: [F('bananen-shake'), M('garnelen-zoodles', 1.25, []), S1('eier-paprika'), A('frikadellen', 1.25, ['obst-beilage']), S2('reiswaffel-pute')] },
+    { meals: [F('bananen-shake'), M('haendl-zoodles', 1.25, []), S1('eier-paprika'), A('frikadellen', 1.25, ['obst-beilage']), S2('reiswaffel-pute')] },
     { meals: [F('gruener-shake'), M('hack-zucchini', 1.25, ['kartoffeln-beilage']), S1('eier-paprika'), A('haehnchen-paprika', 1, ['avocado-beilage']), S2('skyr-kraeuter')] }
   ];
   /* Ideale Essenszeiten, auch für die Rezeptkarten nach Kategorie. */
