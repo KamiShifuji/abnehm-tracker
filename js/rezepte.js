@@ -9,6 +9,8 @@
   const esc = App.esc;
   function draw() {
     const list = RECIPES.filter(r => (cat === 'Alle' || r.cats.includes(cat)) && (!q || (r.name + ' ' + r.ing.map(i => i[0]).join(' ')).toLowerCase().includes(q)));
+    const note = document.getElementById('breakfast-note');
+    if (note) note.classList.toggle('hide', cat !== 'Frühstück');
     document.getElementById('count').textContent = list.length + ' Rezept' + (list.length === 1 ? '' : 'e');
     document.getElementById('list').innerHTML = list.map(r => `<div class="card rec"><h3>${esc(r.name)}</h3>
       <div class="meta"><span class="pill">⏱ ${r.time} Min.</span><span class="pill k">ca. ${r.kcal} kcal</span><span class="pill p">ca. ${r.protein} g Eiweiß</span>${r.iron ? '<span class="pill">🩸 eisenreich</span>' : ''}${r.cats.map(c => `<span class="pill">${c}</span>`).join('')}</div>
