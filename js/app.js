@@ -188,7 +188,7 @@
 
   /* ---------- UI ---------- */
   function nav(active) {
-    const items = [['index.html', 'heute', '⚖️', 'Heute'], ['verlauf.html', 'verlauf', '📉', 'Verlauf'], ['woche.html', 'woche', '📅', 'Woche'], ['rezepte.html', 'rezepte', '🍳', 'Rezepte'], ['einstellungen.html', 'einstellungen', '⚙️', 'Einstellungen']];
+    const items = [['index.html', 'heute', '⚖️', 'Heute'], ['verlauf.html', 'verlauf', '📉', 'Verlauf'], ['woche.html', 'woche', '📅', 'Woche'], ['rezepte.html', 'rezepte', '🍳', 'Rezepte'], ['einkaufsliste.html', 'einkauf', '🛒', 'Einkauf'], ['einstellungen.html', 'einstellungen', '⚙️', 'Einstellungen']];
     const n = document.createElement('nav'); n.className = 'tabs';
     n.innerHTML = items.map(i => `<a href="${i[0]}" class="${i[1] === active ? 'on' : ''}"><span>${i[2]}</span>${i[3]}</a>`).join('');
     document.body.appendChild(n);

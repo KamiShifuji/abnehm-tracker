@@ -154,3 +154,34 @@ details.day[open].today>summary{border-radius:var(--r) var(--r) 0 0}
 }
 .pill.scale{background:#fff4dc;color:#8a5a00;font-weight:700}
 .rec .sides{margin:.4rem 0}
+
+/* Einkaufsliste */
+.sumbox{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
+.sumbox small{display:block;color:#27573d}
+.sumbox b{font-size:1.25rem}
+.store-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.store-head h2{margin:0}
+h3.grp{display:flex;justify-content:space-between;margin:1rem 0 .2rem;color:var(--pri-d);font-size:.95rem;text-transform:uppercase;letter-spacing:.02em}
+h3.grp span{color:var(--muted);font-weight:600;text-transform:none}
+ul.shop,ul.plain{list-style:none;margin:0;padding:0}
+ul.plain li{padding:6px 0;border-bottom:1px solid var(--line)}
+ul.shop li{border-bottom:1px solid var(--line)}
+ul.shop li:last-child{border-bottom:0}
+ul.shop li.done .what b,ul.shop li.done .price{text-decoration:line-through;color:var(--muted)}
+ul.shop label.row{display:flex;align-items:flex-start;gap:12px;margin:0;padding:10px 2px;font-weight:400;cursor:pointer}
+ul.shop input{width:22px;height:22px;margin-top:2px;flex:0 0 auto;accent-color:var(--ok)}
+.what{flex:1;display:block}
+.what b{display:block;font-weight:600}
+.what small{display:block;color:var(--muted)}
+.what small.hint{color:#8a5a00}
+.price{white-space:nowrap;font-weight:700}
+.price i{font-style:normal;font-weight:400;color:var(--muted);font-size:.85rem}
+.total{display:flex;justify-content:space-between;margin-top:12px;padding-top:12px;border-top:2px solid var(--line);font-size:1.15rem}
+.hint0{margin:0 0 12px}
+@media (min-width:1100px){
+  .page-einkauf #root{display:grid;grid-template-columns:2fr 1fr;gap:18px;align-items:start}
+  .page-einkauf #root>.sumbox,.page-einkauf #root>.hint0,.page-einkauf #root>button,.page-einkauf #root>.small{grid-column:1/-1}
+  .page-einkauf #root>section.store{grid-row:3/span 3}
+  .page-einkauf ul.shop{columns:2;column-gap:36px}
+  .page-einkauf ul.shop li{break-inside:avoid}
+}

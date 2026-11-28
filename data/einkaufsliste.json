@@ -1,0 +1,416 @@
+{
+ "version": 1,
+ "stand": "2026-11-28",
+ "titel": "Einkaufsliste für die Woche",
+ "einkauf": "Samstag",
+ "hinweis": "Mengen für 1 Person (Frühstück, Mittag, Snacks) und 2 Personen beim Abendessen. Preise in Euro. „ca.“ heißt: Preis geschätzt oder nicht ganz aktuell.",
+ "quellen": [
+  "hofer.at (Produkt- und Kategorieseiten, Stand 28.11.2026)",
+  "Hofer-Flugblatt 27.11.–03.12.2026",
+  "heisse-preise.io (Preisverlauf Hofer, Okt./Nov. 2025) als Basis für „ca.“-Preise",
+  "nova1shop.com / appsthrum.com (Regalpreis-Vergleiche Hofer/Billa, 16.–23.11.2026)"
+ ],
+ "seite": "https://kamishifuji.github.io/abnehm-tracker/einkaufsliste.html",
+ "stores": [
+  {
+   "id": "hofer",
+   "name": "Hofer",
+   "emoji": "🛒",
+   "begruendung": "Alles in einem Geschäft: Fleisch und Fisch sind hier am günstigsten (z. B. Hendlbrust 7,49 €/kg).",
+   "items": [
+    {
+     "id": "hendlbrust",
+     "gruppe": "Fleisch & Fisch",
+     "name": "Hendlbrustfilet",
+     "menge": "ca. 1 kg (Gewicht variiert)",
+     "anzahl": 1,
+     "einzelpreis": 7.49,
+     "ca": false,
+     "hinweis": "Aktion ab 27.11., sonst ca. 7,99 €. Es werden ca. 600 g gebraucht – den Rest einfrieren."
+    },
+    {
+     "id": "putenbrust",
+     "gruppe": "Fleisch & Fisch",
+     "name": "Putenbrustfilet natur",
+     "menge": "ca. 500 g",
+     "anzahl": 1,
+     "einzelpreis": 7.0,
+     "ca": false,
+     "hinweis": "Nur ca. 120 g nötig. Rest einfrieren (oder im Rezept Hendlbrust nehmen und 7 € sparen)."
+    },
+    {
+     "id": "rinderfaschiert",
+     "gruppe": "Fleisch & Fisch",
+     "name": "Rinderfaschiertes",
+     "menge": "500 g Packung",
+     "anzahl": 2,
+     "einzelpreis": 6.49,
+     "ca": false,
+     "hinweis": "Ca. 725 g nötig. Rest einfrieren."
+    },
+    {
+     "id": "rindsschnitzel",
+     "gruppe": "Fleisch & Fisch",
+     "name": "Rindsschnitzel (für Streifen)",
+     "menge": "ca. 400 g (Gewicht variiert)",
+     "anzahl": 1,
+     "einzelpreis": 7.99,
+     "ca": true,
+     "hinweis": "19,98 €/kg. Hüftsteak geht auch (teurer)."
+    },
+    {
+     "id": "lachs",
+     "gruppe": "Fleisch & Fisch",
+     "name": "Norwegisches Lachsfilet",
+     "menge": "300 g Packung",
+     "anzahl": 1,
+     "einzelpreis": 6.59,
+     "ca": false
+    },
+    {
+     "id": "seelachs",
+     "gruppe": "Fleisch & Fisch",
+     "name": "Alaska-Seelachsfilet tiefgekühlt",
+     "menge": "ca. 950 g Beutel",
+     "anzahl": 1,
+     "einzelpreis": 6.99,
+     "ca": true,
+     "hinweis": "Ersetzt das Kabeljaufilet (ca. 325 g nötig). Rest im Gefrierfach lassen."
+    },
+    {
+     "id": "garnelen",
+     "gruppe": "Fleisch & Fisch",
+     "name": "Riesengarnelen geschält, tiefgekühlt",
+     "menge": "225 g Packung",
+     "anzahl": 1,
+     "einzelpreis": 3.99,
+     "ca": false
+    },
+    {
+     "id": "thunfisch",
+     "gruppe": "Fleisch & Fisch",
+     "name": "Thunfisch im eigenen Saft",
+     "menge": "195 g Dose",
+     "anzahl": 1,
+     "einzelpreis": 1.79,
+     "ca": true
+    },
+    {
+     "id": "huehnerleber",
+     "gruppe": "Fleisch & Fisch",
+     "name": "Hühnerleber",
+     "menge": "ca. 250 g",
+     "anzahl": 1,
+     "einzelpreis": 2.49,
+     "ca": true,
+     "hinweis": "Nicht immer im Sortiment. Sonst im Rezept ersetzen oder bei Billa/Spar kaufen."
+    },
+    {
+     "id": "putenaufschnitt",
+     "gruppe": "Fleisch & Fisch",
+     "name": "Putenaufschnitt (Putenschinken)",
+     "menge": "150 g Packung",
+     "anzahl": 2,
+     "einzelpreis": 2.99,
+     "ca": true
+    },
+    {
+     "id": "skyr",
+     "gruppe": "Milch & Eier",
+     "name": "Skyr natur (Milsani)",
+     "menge": "500 g Becher",
+     "anzahl": 2,
+     "einzelpreis": 1.69,
+     "ca": false
+    },
+    {
+     "id": "mandeldrink",
+     "gruppe": "Milch & Eier",
+     "name": "Mandeldrink ungesüßt",
+     "menge": "1 l Packung",
+     "anzahl": 2,
+     "einzelpreis": 1.29,
+     "ca": true
+    },
+    {
+     "id": "eier",
+     "gruppe": "Milch & Eier",
+     "name": "Eier, Bodenhaltung (Größe M)",
+     "menge": "15er-Packung",
+     "anzahl": 1,
+     "einzelpreis": 3.99,
+     "ca": true,
+     "hinweis": "Ca. 15 Stück für die Woche."
+    },
+    {
+     "id": "paprika",
+     "gruppe": "Obst & Gemüse",
+     "name": "Paprika, bunt",
+     "menge": "500 g Packung",
+     "anzahl": 4,
+     "einzelpreis": 1.99,
+     "ca": true,
+     "hinweis": "Ca. 1,9 kg für die Woche."
+    },
+    {
+     "id": "gurke",
+     "gruppe": "Obst & Gemüse",
+     "name": "Salatgurke",
+     "menge": "Stück",
+     "anzahl": 2,
+     "einzelpreis": 0.79,
+     "ca": true
+    },
+    {
+     "id": "zucchini",
+     "gruppe": "Obst & Gemüse",
+     "name": "Zucchini",
+     "menge": "ca. 1,5 kg, lose",
+     "anzahl": 1,
+     "einzelpreis": 3.5,
+     "ca": true,
+     "hinweis": "Ca. 1,4 kg nötig."
+    },
+    {
+     "id": "brokkoli",
+     "gruppe": "Obst & Gemüse",
+     "name": "Brokkoli",
+     "menge": "500 g Packung",
+     "anzahl": 1,
+     "einzelpreis": 1.99,
+     "ca": true
+    },
+    {
+     "id": "cherrytomaten",
+     "gruppe": "Obst & Gemüse",
+     "name": "Cherrytomaten",
+     "menge": "500 g Packung",
+     "anzahl": 1,
+     "einzelpreis": 2.29,
+     "ca": true
+    },
+    {
+     "id": "karotten",
+     "gruppe": "Obst & Gemüse",
+     "name": "Karotten",
+     "menge": "1 kg Sackerl",
+     "anzahl": 1,
+     "einzelpreis": 1.29,
+     "ca": true
+    },
+    {
+     "id": "zwiebeln",
+     "gruppe": "Obst & Gemüse",
+     "name": "Zwiebeln, gelb",
+     "menge": "1 kg Sackerl",
+     "anzahl": 1,
+     "einzelpreis": 0.99,
+     "ca": true
+    },
+    {
+     "id": "knoblauch",
+     "gruppe": "Obst & Gemüse",
+     "name": "Knoblauch",
+     "menge": "1 Knolle / kleines Netz",
+     "anzahl": 1,
+     "einzelpreis": 0.89,
+     "ca": true
+    },
+    {
+     "id": "avocado",
+     "gruppe": "Obst & Gemüse",
+     "name": "Avocado, reif",
+     "menge": "Stück",
+     "anzahl": 5,
+     "einzelpreis": 1.29,
+     "ca": true,
+     "hinweis": "Heute im Angebot für 0,89 € (nur bis 28.11.)."
+    },
+    {
+     "id": "aepfel",
+     "gruppe": "Obst & Gemüse",
+     "name": "Äpfel (Österreich)",
+     "menge": "1 kg",
+     "anzahl": 1,
+     "einzelpreis": 1.99,
+     "ca": true,
+     "hinweis": "Ca. 750 g nötig."
+    },
+    {
+     "id": "banane",
+     "gruppe": "Obst & Gemüse",
+     "name": "Banane",
+     "menge": "1 Stück",
+     "anzahl": 1,
+     "einzelpreis": 0.3,
+     "ca": true
+    },
+    {
+     "id": "kiwi",
+     "gruppe": "Obst & Gemüse",
+     "name": "Kiwi",
+     "menge": "1 Stück",
+     "anzahl": 1,
+     "einzelpreis": 0.39,
+     "ca": true
+    },
+    {
+     "id": "zitronen",
+     "gruppe": "Obst & Gemüse",
+     "name": "Zitronen",
+     "menge": "Stück",
+     "anzahl": 2,
+     "einzelpreis": 0.49,
+     "ca": true
+    },
+    {
+     "id": "kartoffeln",
+     "gruppe": "Obst & Gemüse",
+     "name": "Kartoffeln, festkochend",
+     "menge": "1 kg",
+     "anzahl": 1,
+     "einzelpreis": 1.29,
+     "ca": true
+    },
+    {
+     "id": "babyspinat",
+     "gruppe": "Obst & Gemüse",
+     "name": "Babyspinat / Salatmix",
+     "menge": "125 g Packung",
+     "anzahl": 1,
+     "einzelpreis": 1.49,
+     "ca": true
+    },
+    {
+     "id": "sellerie",
+     "gruppe": "Obst & Gemüse",
+     "name": "Stangensellerie",
+     "menge": "kleiner Bund",
+     "anzahl": 1,
+     "einzelpreis": 1.49,
+     "ca": true,
+     "hinweis": "Nur ca. 40 g nötig."
+    },
+    {
+     "id": "kraeuter",
+     "gruppe": "Obst & Gemüse",
+     "name": "Schnittlauch oder Petersilie",
+     "menge": "Topf",
+     "anzahl": 1,
+     "einzelpreis": 1.29,
+     "ca": true
+    },
+    {
+     "id": "reis",
+     "gruppe": "Vorrat & Tiefkühl",
+     "name": "Langkornreis oder Basmati",
+     "menge": "1 kg",
+     "anzahl": 1,
+     "einzelpreis": 1.19,
+     "ca": true
+    },
+    {
+     "id": "linsen",
+     "gruppe": "Vorrat & Tiefkühl",
+     "name": "Rote Linsen",
+     "menge": "500 g",
+     "anzahl": 1,
+     "einzelpreis": 1.69,
+     "ca": true
+    },
+    {
+     "id": "passata",
+     "gruppe": "Vorrat & Tiefkühl",
+     "name": "Passierte Tomaten",
+     "menge": "500 g Packung",
+     "anzahl": 2,
+     "einzelpreis": 0.69,
+     "ca": true
+    },
+    {
+     "id": "tomaten-dose",
+     "gruppe": "Vorrat & Tiefkühl",
+     "name": "Stückige Tomaten",
+     "menge": "400 g Dose",
+     "anzahl": 1,
+     "einzelpreis": 0.69,
+     "ca": true
+    },
+    {
+     "id": "tomatenmark",
+     "gruppe": "Vorrat & Tiefkühl",
+     "name": "Tomatenmark",
+     "menge": "200 g Tube",
+     "anzahl": 1,
+     "einzelpreis": 0.99,
+     "ca": true
+    },
+    {
+     "id": "reiswaffeln",
+     "gruppe": "Vorrat & Tiefkühl",
+     "name": "Reiswaffeln, natur / Meersalz",
+     "menge": "1 Packung",
+     "anzahl": 1,
+     "einzelpreis": 1.79,
+     "ca": true
+    },
+    {
+     "id": "bruehe",
+     "gruppe": "Vorrat & Tiefkühl",
+     "name": "Gemüsebrühe (Würfel oder Pulver)",
+     "menge": "1 Packung",
+     "anzahl": 1,
+     "einzelpreis": 0.79,
+     "ca": true
+    },
+    {
+     "id": "beeren-tk",
+     "gruppe": "Vorrat & Tiefkühl",
+     "name": "Beerenmischung tiefgekühlt",
+     "menge": "750 g Beutel",
+     "anzahl": 1,
+     "einzelpreis": 2.99,
+     "ca": true,
+     "hinweis": "Ca. 440 g nötig."
+    },
+    {
+     "id": "proteinpulver",
+     "gruppe": "Protein",
+     "name": "Proteinpulver (Whey), z. B. Hofer Flying Power",
+     "menge": "450 g Dose",
+     "anzahl": 1,
+     "einzelpreis": 4.99,
+     "ca": true,
+     "hinweis": "Aktionsartikel, nicht immer da. Ca. 210 g für die Woche. Ist noch MORE Protein da, entfällt das."
+    }
+   ]
+  }
+ ],
+ "optional": [
+  {
+   "name": "Erdnussmus 100 %",
+   "hinweis": "Nur 8 g in einem Rezept. Kann nickelreich sein.",
+   "preis": 2.99,
+   "ca": true
+  },
+  {
+   "name": "Kakaopulver ungesüßt",
+   "hinweis": "Nur 5 g in einem Rezept. Kann nickelreich sein.",
+   "preis": 1.49,
+   "ca": true
+  }
+ ],
+ "bei_bedarf": [
+  "Salz und Pfeffer",
+  "Paprikapulver",
+  "Zimt",
+  "Kreuzkümmel",
+  "Majoran, Thymian, Dill",
+  "Chili",
+  "Senf",
+  "Sojasauce",
+  "Ingwer",
+  "Olivenöl und Rapsöl",
+  "Zuckerfreier Sirup oder Süßstoff"
+ ]
+}

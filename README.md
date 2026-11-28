@@ -14,3 +14,7 @@ Die Daten liegen in einem **privaten** Repo (`abnehm-tracker-daten`, Datei `weig
 
 ## Hinweis
 Alle Nährwertangaben sind Schätzungen. Kein Ersatz für ärztliche Beratung.
+
+## Einkaufsliste
+
+`einkaufsliste.html` zeigt die Wocheneinkaufsliste aus `data/einkaufsliste.json` (Haken nur lokal im Browser). Dieselbe Datei wird von `post_shopping.py` für den Discord-Post genutzt. Preise sind Schätzungen („ca.“), Stand steht in der Datei.
