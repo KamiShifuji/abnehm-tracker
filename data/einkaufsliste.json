@@ -3,7 +3,7 @@
   "stand": "2026-11-28",
   "titel": "Einkaufsliste für die Woche",
   "einkauf": "Montag und Dienstag, 30.11. und 1.12.2026",
-  "hinweis": "Mengen für Conny und Kami zusammen: Connys Portionen wie im Plan, plus Kamis größere Variante (Abendessen nicht mehr als zwei gleiche Conny-Portionen). Kamis Frühstück (Brot, Eier, Aufschnitt), Mittag zum Mitnehmen und Snacks sind eingerechnet. Preise in Euro. „ca.“ heißt: Preis geschätzt oder nicht ganz aktuell. Keine Leber, Innereien, Garnelen, Meeresfrüchte, Sterz, Rosenkohl oder Wirsing. Blattsalat für den Hähnchensalat am Mittwoch (1 Kopf) in der Filiale dazu nehmen, nicht in der Summe.",
+  "hinweis": "Mengen für Connys ganze Woche plus Kamis Abendessen um 17:00 (nicht zwei gleiche Conny-Portionen). Frühstück, Mittag und Snacks nur für Conny. Kamis Sättigung kommt vor allem von Reis, Kartoffeln und Brot, ohne extra teures Fleisch. Preise in Euro. „ca.“ heißt: Preis geschätzt oder nicht ganz aktuell. Keine Leber, Innereien, Garnelen, Meeresfrüchte, Sterz, Rosenkohl oder Wirsing. Blattsalat für den Hähnchensalat am Mittwoch (1 Kopf) in der Filiale dazu nehmen, nicht in der Summe.",
   "quellen": [
     "hofer.at (Produkt- und Kategorieseiten, Stand 28.11.2026)",
     "Hofer-Flugblatt 27.11.–03.12.2026",
@@ -16,37 +16,37 @@
       "id": "hofer",
       "name": "Hofer",
       "emoji": "🛒",
-      "begruendung": "Alles in einem Geschäft: Fleisch und Fisch sind hier am günstigsten (z. B. Hendlbrust 7,49 €/kg). Die Liste ist für zwei Personen gerechnet: Connys Plan plus Kamis größere Portionen (ca. 3.000–3.500 kcal/Tag). Dadurch liegt die Woche klar über den bisherigen 115 €, und 500 € im Monat reichen für diese Mengen nicht mehr.",
+      "begruendung": "Alles in einem Geschäft: Fleisch und Fisch sind hier am günstigsten (z. B. Hendlbrust 7,49 €/kg). Die Liste bleibt unter 115 € in der Woche, weil Kami nur beim gemeinsamen Abendessen mitisst und sich mit Reis, Kartoffeln und Brot satt isst, nicht mit Extra-Fleisch. Vier solche Einkäufe bleiben unter 500 € im Monat; in einem Monat mit fünf Einkäufen wird es knapp.",
       "items": [
         {
           "id": "hendlbrust",
           "gruppe": "Fleisch & Fisch",
           "name": "Hendlbrustfilet",
-          "menge": "ca. 2,55 kg (nach Gewicht)",
+          "menge": "ca. 1,25 kg (nach Gewicht)",
           "anzahl": 1,
-          "einzelpreis": 19.1,
+          "einzelpreis": 9.36,
           "ca": true,
-          "hinweis": "Aktion 7,49 €/kg (sonst ca. 7,99 €). Ca. 2,46 kg nötig, etwas Puffer eingeplant."
+          "hinweis": "Aktion 7,49 €/kg (sonst ca. 7,99 €). Ca. 1,21 kg nötig, etwas Puffer eingeplant."
         },
         {
           "id": "rinderfaschiert",
           "gruppe": "Fleisch & Fisch",
           "name": "Rinderfaschiertes",
           "menge": "500 g Packung",
-          "anzahl": 3,
+          "anzahl": 2,
           "einzelpreis": 6.49,
           "ca": false,
-          "hinweis": "Ca. 1,43 kg nötig (3 Packungen). Rest einfrieren."
+          "hinweis": "Ca. 925 g nötig (2 Packungen). Rest einfrieren."
         },
         {
           "id": "lachs",
           "gruppe": "Fleisch & Fisch",
           "name": "Norwegisches Lachsfilet",
           "menge": "300 g Packung",
-          "anzahl": 2,
+          "anzahl": 1,
           "einzelpreis": 6.59,
           "ca": false,
-          "hinweis": "Ca. 350 g nötig (Connys Portion plus Kamis doppelte Menge)."
+          "hinweis": "Genau 300 g für Conny und Kami zusammen (keine zweite Packung)."
         },
         {
           "id": "seelachs",
@@ -56,37 +56,36 @@
           "anzahl": 1,
           "einzelpreis": 6.99,
           "ca": true,
-          "hinweis": "Ca. 425 g nötig. Rest im Gefrierfach lassen."
+          "hinweis": "Ca. 360 g nötig. Rest im Gefrierfach lassen."
         },
         {
           "id": "thunfisch",
           "gruppe": "Fleisch & Fisch",
           "name": "Thunfisch im eigenen Saft",
           "menge": "195 g Dose",
-          "anzahl": 3,
+          "anzahl": 1,
           "einzelpreis": 1.79,
-          "ca": true,
-          "hinweis": "Ca. 390 g abgetropft nötig (Conny plus Kamis doppelte Mittagsportion)."
+          "ca": true
         },
         {
           "id": "putenaufschnitt",
           "gruppe": "Fleisch & Fisch",
           "name": "Putenaufschnitt (Putenschinken)",
           "menge": "150 g Packung",
-          "anzahl": 7,
+          "anzahl": 2,
           "einzelpreis": 2.99,
           "ca": true,
-          "hinweis": "Ca. 950 g nötig, vor allem für Kamis Frühstück und die Snacks."
+          "hinweis": "Ca. 210 g für Connys Snacks."
         },
         {
           "id": "skyr",
           "gruppe": "Milch & Eier",
           "name": "Skyr natur (Milsani)",
           "menge": "500 g Becher",
-          "anzahl": 5,
+          "anzahl": 2,
           "einzelpreis": 1.69,
           "ca": false,
-          "hinweis": "Ca. 2,06 kg nötig (Shakes, Dips und Kamis Snack-Extra)."
+          "hinweis": "Ca. 650 g für Connys Shakes und Snacks."
         },
         {
           "id": "mandeldrink",
@@ -103,60 +102,60 @@
           "gruppe": "Milch & Eier",
           "name": "Eier, Bodenhaltung (Größe M)",
           "menge": "15er-Packung",
-          "anzahl": 4,
+          "anzahl": 1,
           "einzelpreis": 3.99,
           "ca": true,
-          "hinweis": "Ca. 55 Stück für die Woche: Conny plus Kamis Frühstück (2 Eier/Tag) und größere Snack-Portionen."
+          "hinweis": "Ca. 15–16 Stück für Connys Plan, eine 15er-Packung reicht knapp."
         },
         {
           "id": "brot",
           "gruppe": "Vorrat & Tiefkühl",
           "name": "Krustenbrot oder Bauernbrot",
           "menge": "750 g Laib",
-          "anzahl": 4,
+          "anzahl": 1,
           "einzelpreis": 1.8,
           "ca": true,
-          "hinweis": "Ca. 2,6 kg für Kamis Frühstück, extra Scheiben zu Mittag, Abendessen und Snacks. Preis ca. (Hofer Krustenbrot 750 g)."
+          "hinweis": "Ca. 280 g für Kamis Abend-Beilage (2 Scheiben an ein paar Tagen). Preis ca. (Hofer Krustenbrot 750 g). Rest toasten oder einfrieren."
         },
         {
           "id": "paprika",
           "gruppe": "Obst & Gemüse",
           "name": "Paprika, bunt",
           "menge": "500 g Packung",
-          "anzahl": 7,
+          "anzahl": 4,
           "einzelpreis": 1.99,
           "ca": true,
-          "hinweis": "Ca. 3,4 kg für die Woche (beide Portionen)."
+          "hinweis": "Ca. 1,5 kg nötig, 4 Packungen mit etwas Puffer."
         },
         {
           "id": "gurke",
           "gruppe": "Obst & Gemüse",
           "name": "Salatgurke",
           "menge": "Stück",
-          "anzahl": 5,
+          "anzahl": 2,
           "einzelpreis": 0.79,
           "ca": true,
-          "hinweis": "Ca. 1,5 kg nötig."
+          "hinweis": "Ca. 520 g nötig."
         },
         {
           "id": "zucchini",
           "gruppe": "Obst & Gemüse",
           "name": "Zucchini",
-          "menge": "ca. 3,2 kg, lose",
+          "menge": "ca. 1,8 kg, lose",
           "anzahl": 1,
-          "einzelpreis": 7.47,
+          "einzelpreis": 4.2,
           "ca": true,
-          "hinweis": "Ca. 3,1 kg nötig, etwas Puffer. Preis aus 2,33 €/kg (wie zuvor 3,50 € / 1,5 kg)."
+          "hinweis": "Ca. 1,72 kg nötig. Preis aus 2,33 €/kg (wie zuvor 3,50 € / 1,5 kg)."
         },
         {
           "id": "cherrytomaten",
           "gruppe": "Obst & Gemüse",
           "name": "Cherrytomaten",
           "menge": "500 g Packung",
-          "anzahl": 2,
+          "anzahl": 1,
           "einzelpreis": 2.29,
           "ca": true,
-          "hinweis": "Ca. 780 g nötig, inkl. frische Tomaten für den Salat."
+          "hinweis": "Ca. 420 g nötig, inkl. frische Tomaten für den Salat."
         },
         {
           "id": "karotten",
@@ -165,8 +164,7 @@
           "menge": "1 kg Sackerl",
           "anzahl": 1,
           "einzelpreis": 1.29,
-          "ca": true,
-          "hinweis": "Ca. 690 g nötig."
+          "ca": true
         },
         {
           "id": "zwiebeln",
@@ -194,17 +192,17 @@
           "anzahl": 3,
           "einzelpreis": 1.29,
           "ca": true,
-          "hinweis": "Nur noch Connys Beilagen (nicht mehr verdoppelt). Ca. 420 g, 3 Stück mit Reife-Puffer."
+          "hinweis": "Nur Connys Beilagen. Ca. 420 g, 3 Stück mit Reife-Puffer."
         },
         {
           "id": "aepfel",
           "gruppe": "Obst & Gemüse",
           "name": "Äpfel (Österreich)",
           "menge": "1 kg",
-          "anzahl": 2,
+          "anzahl": 1,
           "einzelpreis": 1.99,
           "ca": true,
-          "hinweis": "Ca. 1,05 kg nötig (inkl. Kamis größere Obstportion)."
+          "hinweis": "Ca. 450 g nötig."
         },
         {
           "id": "banane",
@@ -238,10 +236,10 @@
           "gruppe": "Obst & Gemüse",
           "name": "Kartoffeln, festkochend",
           "menge": "1 kg",
-          "anzahl": 2,
+          "anzahl": 3,
           "einzelpreis": 1.29,
           "ca": true,
-          "hinweis": "Ca. 1,3 kg nötig, vor allem für Kamis Abend- und Mittagsbeilage."
+          "hinweis": "Ca. 2,14 kg nötig, vor allem als günstige Beilage für Kamis Abendessen."
         },
         {
           "id": "spinat",
@@ -251,7 +249,7 @@
           "anzahl": 1,
           "einzelpreis": 1.99,
           "ca": true,
-          "hinweis": "Ca. 360 g nötig (Shake und Hack-Spinat-Pfanne, inkl. Kamis Portion)."
+          "hinweis": "Ca. 240 g nötig (Shake und Hack-Spinat-Pfanne). Rest einfrieren oder für einen Salat verwenden."
         },
         {
           "id": "sellerie",
@@ -261,7 +259,7 @@
           "anzahl": 1,
           "einzelpreis": 1.49,
           "ca": true,
-          "hinweis": "Ca. 120 g nötig (Hühnersuppe, beide Portionen)."
+          "hinweis": "Nur ca. 40 g nötig."
         },
         {
           "id": "kraeuter",
@@ -280,7 +278,7 @@
           "anzahl": 1,
           "einzelpreis": 1.19,
           "ca": true,
-          "hinweis": "Ca. 780 g trocken, inkl. Kamis extra Reis zu Mittag und am Abend."
+          "hinweis": "Ca. 570 g trocken, inkl. Kamis Abend-Beilage."
         },
         {
           "id": "linsen",
@@ -298,18 +296,16 @@
           "menge": "500 g Packung",
           "anzahl": 2,
           "einzelpreis": 0.69,
-          "ca": true,
-          "hinweis": "Ca. 950 g nötig."
+          "ca": true
         },
         {
           "id": "tomaten-dose",
           "gruppe": "Vorrat & Tiefkühl",
           "name": "Stückige Tomaten",
           "menge": "400 g Dose",
-          "anzahl": 2,
+          "anzahl": 1,
           "einzelpreis": 0.69,
-          "ca": true,
-          "hinweis": "Ca. 630 g nötig."
+          "ca": true
         },
         {
           "id": "tomatenmark",
@@ -325,10 +321,10 @@
           "gruppe": "Vorrat & Tiefkühl",
           "name": "Reiswaffeln, natur / Meersalz",
           "menge": "1 Packung",
-          "anzahl": 2,
+          "anzahl": 1,
           "einzelpreis": 1.79,
           "ca": true,
-          "hinweis": "Ca. 18 Stück nötig (Conny plus Kamis doppelte Snack-Menge)."
+          "hinweis": "Ca. 6 Stück für Connys Snacks."
         },
         {
           "id": "bruehe",
@@ -344,10 +340,10 @@
           "gruppe": "Vorrat & Tiefkühl",
           "name": "Beerenmischung tiefgekühlt",
           "menge": "750 g Beutel",
-          "anzahl": 2,
+          "anzahl": 1,
           "einzelpreis": 2.99,
           "ca": true,
-          "hinweis": "Ca. 1,07 kg nötig (Shakes, Obstteller inkl. Kami)."
+          "hinweis": "Ca. 440 g nötig."
         },
         {
           "id": "proteinpulver",

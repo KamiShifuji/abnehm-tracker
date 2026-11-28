@@ -32,8 +32,8 @@
     const hint = $('who-hint');
     if (hint) {
       hint.textContent = who === 'kami'
-        ? 'Kamis Variante: dasselbe Gericht, größere Portion und extra Reis, Kartoffeln oder Brot. Ziel ca. 3.000–3.500 kcal am Tag.'
-        : 'Connys bypass-gerechte Portionen, ca. 1.200–1.300 kcal am Tag. Tippe auf Kami, um seine größere Variante vom selben Gericht zu sehen.';
+        ? 'Kamis Variante gilt nur fürs gemeinsame Abendessen um 17:00: dasselbe Gericht, dazu viel Reis, Kartoffeln oder Brot (ca. 800–1.100 kcal). Frühstück, Mittag und Snacks sind hier nur für Conny geplant.'
+        : 'Connys bypass-gerechte Portionen, ca. 1.200–1.300 kcal am Tag. Unter Kami siehst du nur die größere Variante fürs gemeinsame Abendessen um 17:00.';
     }
     if (view === 'plan') drawPlan();
     else drawAll();
@@ -70,7 +70,7 @@
     const viewWho = opts.who || who;
     if (viewWho === 'kami' && k) {
       const title = k.fixed
-        ? `<b>${A.esc(k.name || 'Frühstück für Kami')}</b>`
+        ? `<b>${A.esc(k.name || 'Variante für Kami')}</b>`
         : `<b>Zutaten (Kamis Portion${k.scale && k.scale !== 1 ? ', Mengen ×' + fmtScale(k.scale) : ''})</b>`;
       const base = k.fixed ? '' : `<ul>${scaleList(r.ing, k.scale)}</ul>`;
       const extras = (k.extras && k.extras.length)
@@ -147,11 +147,11 @@
       return a;
     }, { kcal: 0, protein: 0 });
   }
-  function kamiDayTotals(meals) {
+  function kamiDinnerTotals(meals) {
     return meals.reduce((a, m) => {
+      if (m.slot !== 'abend') return a;
       const r = byId[m.recipe];
-      if (!r) return a;
-      const k = window.kamiOf ? window.kamiOf(r) : null;
+      const k = r && window.kamiOf ? window.kamiOf(r) : null;
       if (k) { a.kcal += k.kcal; a.protein += k.protein; }
       return a;
     }, { kcal: 0, protein: 0 });
@@ -162,19 +162,20 @@
     const ws = A.weekStart(now.date);
     const we = A.addDays(ws, 6);
     const iw = A.isoWeek(ws);
-    $('plan-meta').innerHTML = `<b>KW ${iw.week}</b> · Mo ${A.dm(ws)}–So ${A.dmy(we)}. Heute ist ${WD_LONG[A.dow(now.date)]}, ${A.dmy(now.date)}. Der Plan wiederholt sich jede Woche. Gemeinsames Abendessen um 17:00: Conny ihre Portion, Kami die größere Variante vom selben Gericht.`;
+    $('plan-meta').innerHTML = `<b>KW ${iw.week}</b> · Mo ${A.dm(ws)}–So ${A.dmy(we)}. Heute ist ${WD_LONG[A.dow(now.date)]}, ${A.dmy(now.date)}. Der Plan wiederholt sich jede Woche. Gemeinsames Abendessen um 17:00: Conny ihre Portion, Kami die größere Variante (nur diese Mahlzeit).`;
     $('plan').innerHTML = WEEK_PLAN.map((day, i) => {
       const date = A.addDays(ws, i);
       const isToday = date === now.date;
       const meals = day.meals.slice().sort((a, b) => (a.sort || 0) - (b.sort || 0));
       const tot = dayTotals(meals);
-      const ktot = kamiDayTotals(meals);
+      const ktot = kamiDinnerTotals(meals);
       const eatenN = meals.filter(m => plan.eaten[A.eatenKey(date, m.slot)] && plan.eaten[A.eatenKey(date, m.slot)].eaten).length;
       const cards = meals.map(m => {
         const r = byId[m.recipe];
         if (!r) return '';
         const sc = m.scale || 1;
-        const k = window.kamiOf ? window.kamiOf(r) : null;
+        const isDinner = m.slot === 'abend';
+        const k = isDinner && window.kamiOf ? window.kamiOf(r) : null;
         const useK = who === 'kami' && k;
         const t = useK ? { kcal: k.kcal, protein: k.protein } : mealTotals(m);
         const sides = (m.sides || []).map(id => byId[id]).filter(Boolean);
@@ -203,7 +204,7 @@
         <summary><span><b>${WD_LONG[i]}</b> · ${A.dm(date)}${isToday ? ' · heute' : ''}</span>
           <span class="day-sum">
             <span class="day-who-sum"><span class="pill who-pill">Conny</span> <span class="pill k">ca. ${tot.kcal} kcal</span> <span class="pill p">ca. ${tot.protein} g</span></span>
-            <span class="day-who-sum"><span class="pill who-pill">Kami</span> <span class="pill k">ca. ${ktot.kcal} kcal</span> <span class="pill p">ca. ${ktot.protein} g</span></span>
+            <span class="day-who-sum"><span class="pill who-pill">Kami Abend</span> <span class="pill k">ca. ${ktot.kcal} kcal</span> <span class="pill p">ca. ${ktot.protein} g</span></span>
             <span class="badge ${eatenN === meals.length ? 'ok' : 'grey'}">${eatenN}/${meals.length} gegessen</span>
           </span>
         </summary>
