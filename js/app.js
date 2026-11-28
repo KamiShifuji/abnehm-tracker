@@ -44,7 +44,8 @@
   const isDue = (date, slot, now) => date < now.date || (date === now.date && now.minutes >= CFG.slots[slot].due);
 
   /* ---------- GitHub Contents API ---------- */
-  const API = () => `https://api.github.com/repos/${CFG.owner}/${CFG.repo}/contents/${CFG.path}`;
+  const apiUrl = path => `https://api.github.com/repos/${CFG.owner}/${CFG.repo}/contents/${path}`;
+  const API = () => apiUrl(CFG.path);
   const headers = () => ({ Authorization: 'Bearer ' + getToken(), Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' });
   const b64dec = b => { const bin = atob(b.replace(/\s/g, '')); const u = Uint8Array.from(bin, c => c.charCodeAt(0)); return new TextDecoder().decode(u); };
   const b64enc = s => { const u = new TextEncoder().encode(s); let bin = ''; u.forEach(c => bin += String.fromCharCode(c)); return btoa(bin); };
@@ -55,32 +56,88 @@
     if (status === 404) return 'Daten nicht gefunden. Der Token hat evtl. keinen Zugriff auf das Daten-Repository „abnehm-tracker-daten“.';
     return 'GitHub-Fehler (' + status + '). Bitte später nochmal versuchen.';
   }
-  async function load() {
+  async function loadFile(path) {
     let r;
-    try { r = await fetch(API() + '?t=' + Date.now(), { headers: headers(), cache: 'no-store' }); }
+    try { r = await fetch(apiUrl(path) + '?t=' + Date.now(), { headers: headers(), cache: 'no-store' }); }
     catch (e) { throw new ApiError('Keine Internetverbindung.', 0); }
     if (!r.ok) throw new ApiError(explain(r.status), r.status);
     const j = await r.json();
-    const data = JSON.parse(b64dec(j.content));
-    if (!data.entries) data.entries = [];
-    return { data, sha: j.sha };
+    return { data: JSON.parse(b64dec(j.content)), sha: j.sha };
   }
-  async function update(mutator, message) {
+  async function load() {
+    const r = await loadFile(CFG.path);
+    if (!r.data.entries) r.data.entries = [];
+    return r;
+  }
+  async function updateFile(path, mutator, message, emptyFactory) {
     for (let attempt = 0; attempt < 4; attempt++) {
-      const { data, sha } = await load();
+      let data, sha;
+      try { ({ data, sha } = await loadFile(path)); }
+      catch (e) {
+        if (e.status === 404 && emptyFactory) { data = emptyFactory(); sha = undefined; }
+        else throw e;
+      }
       mutator(data);
-      data.entries.sort((a, b) => key(a).localeCompare(key(b)));
       data.updated = new Date().toISOString();
+      const body = { message: message || 'Update', content: b64enc(JSON.stringify(data, null, 2) + '\n') };
+      if (sha) body.sha = sha;
       let r;
-      try {
-        r = await fetch(API(), { method: 'PUT', headers: headers(), body: JSON.stringify({ message: message || 'Update', content: b64enc(JSON.stringify(data, null, 2) + '\n'), sha }) });
-      } catch (e) { throw new ApiError('Keine Internetverbindung.', 0); }
+      try { r = await fetch(apiUrl(path), { method: 'PUT', headers: headers(), body: JSON.stringify(body) }); }
+      catch (e) { throw new ApiError('Keine Internetverbindung.', 0); }
       if (r.ok) return data;
       if (r.status === 409 || r.status === 422) { await new Promise(res => setTimeout(res, 300 * (attempt + 1))); continue; } // sha-Konflikt: neu laden und nochmal
       throw new ApiError(explain(r.status), r.status);
     }
     throw new ApiError('Speichern hat wegen gleichzeitiger Änderungen nicht geklappt. Bitte nochmal versuchen.', 409);
   }
+  async function update(mutator, message) {
+    return updateFile(CFG.path, d => {
+      mutator(d);
+      if (d.entries) d.entries.sort((a, b) => key(a).localeCompare(key(b)));
+    }, message);
+  }
+  /* ---------- Plan (Bewertungen + Gegessen) ---------- */
+  const PLAN_PATH = 'plan.json', PLAN_CACHE = 'abnehm_plan_v1';
+  const emptyPlan = () => ({ version: 1, timezone: CFG.tz, ratings: {}, eaten: {} });
+  const eatenKey = (date, slot) => date + ':' + slot;
+  function readPlanCache() {
+    try { const raw = localStorage.getItem(PLAN_CACHE); return raw ? JSON.parse(raw) : null; } catch (e) { return null; }
+  }
+  function writePlanCache(data) { try { localStorage.setItem(PLAN_CACHE, JSON.stringify(data)); } catch (e) {} }
+  async function loadPlan() {
+    const cached = readPlanCache();
+    if (!getToken()) return { data: cached || emptyPlan(), source: 'local' };
+    try {
+      const { data } = await loadFile(PLAN_PATH);
+      if (!data.ratings) data.ratings = {};
+      if (!data.eaten) data.eaten = {};
+      writePlanCache(data);
+      return { data, source: 'remote' };
+    } catch (e) {
+      if (e.status === 404) return { data: cached || emptyPlan(), source: 'new' };
+      if (cached) return { data: cached, source: 'cache', error: e };
+      throw e;
+    }
+  }
+  async function savePlan(mutator, message) {
+    if (!getToken()) {
+      const data = readPlanCache() || emptyPlan();
+      mutator(data);
+      if (!data.ratings) data.ratings = {};
+      if (!data.eaten) data.eaten = {};
+      data.updated = new Date().toISOString();
+      writePlanCache(data);
+      return { data, source: 'local' };
+    }
+    const data = await updateFile(PLAN_PATH, d => {
+      if (!d.ratings) d.ratings = {};
+      if (!d.eaten) d.eaten = {};
+      mutator(d);
+    }, message || 'Plan aktualisiert', emptyPlan);
+    writePlanCache(data);
+    return { data, source: 'remote' };
+  }
+
   function parseWeight(str) {
     const n = parseFloat(String(str).replace(',', '.').trim());
     return isFinite(n) ? Math.round(n * 10) / 10 : NaN;
@@ -167,5 +224,5 @@
     }
     return rows;
   }
-  window.App = { CFG, SLOTS, getToken, setToken, clearToken, viennaNow, addDays, dow, weekStart, diffDays, dm, dmy, wdShort, isoWeek, fmt1, sgn, esc, defaultSlot, isDue, load, update, saveEntry, find, parseWeight, dailyAverages, regression, summary, nav, ensureData, weekSlots, ApiError };
+  window.App = { CFG, SLOTS, getToken, setToken, clearToken, viennaNow, addDays, dow, weekStart, diffDays, dm, dmy, wdShort, isoWeek, fmt1, sgn, esc, defaultSlot, isDue, load, update, loadFile, updateFile, saveEntry, find, parseWeight, dailyAverages, regression, summary, nav, ensureData, weekSlots, ApiError, emptyPlan, eatenKey, loadPlan, savePlan, readPlanCache };
 })();

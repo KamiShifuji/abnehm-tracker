@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#d1603d">
 <title>Rezepte · Abnehm-Tracker</title><link rel="stylesheet" href="css/style.css"></head><body><main class="page-rezepte">
-<h1>Leichte Rezepte 🍳</h1>
+<h1>Wochenplan &amp; Rezepte 🍳</h1>
 <p class="sub">Schnell, eiweißreich, ohne Käse – passend für den Magenbypass.</p>
 <div class="card tips"><h2>Die 4 wichtigsten Regeln</h2>
 <ul>
@@ -13,13 +13,31 @@
 <li>🚫 <b>Kein Snacken zwischendurch</b> („Grasen“). Snacks nur, wenn sie fest geplant sind.</li>
 </ul>
 <p class="small">Eisen besser aufnehmen: Vitamin C (Paprika, Zitrone, Brokkoli) zur Mahlzeit; Kaffee, schwarzen Tee und Milchprodukte nicht direkt dazu. Nickel: Hülsenfrüchte, Haferflocken, Nüsse, Mandelmilch, Kakao und Vollkorn können nickelreich sein – nur essen, wenn Essen bei Conny kein Problem macht.</p></div>
-<div class="chips" id="chips"></div>
-<div id="breakfast-note" class="card ok hide">
-<p>Der Protein-Shake (z.&nbsp;B. MORE Protein, ca. 30&nbsp;g Pulver) um 9:00 gilt als Frühstück und wird in der Regel mit ungesüßter Mandelmilch angerührt (der Klassiker mit Wasser bleibt als leichte Variante). Langsam über 20–30 Minuten trinken, nicht in einem Zug. Wenn danach schnell wieder Hunger kommt, ein hartgekochtes Ei dazu essen.</p>
+<div class="chips view-tabs" id="views" role="tablist">
+  <button type="button" class="chip on" data-view="plan" role="tab" aria-selected="true">Wochenplan</button>
+  <button type="button" class="chip" data-view="all" role="tab" aria-selected="false">Alle Rezepte</button>
 </div>
-<input type="search" id="q" placeholder="Rezept suchen …" aria-label="Rezept suchen">
-<p class="small" id="count" style="margin:10px 0"></p>
-<div id="list"></div>
-<div class="card warn small">Alle Kalorien- und Eiweißangaben sind grobe Schätzungen (ca.) pro Portion. Sie ersetzen keine ärztliche Beratung oder Ernährungsberatung. Ein Tag besteht z. B. aus Frühstück/Shake + Mittag + Abendessen + ein paar Beilagen oder einem geplanten Snack – so landet man bei ca. 1.300–1.500 kcal.</div>
+<div id="sync" class="msg"></div>
+
+<div id="plan-view">
+  <p class="small" id="plan-meta"></p>
+  <div id="plan"></div>
+  <div class="card warn small">Die Portionsgrößen sind auf den Magenbypass abgestimmt, darum liegen die Tageswerte oft unter dem Ziel von ca. 1.300–1.500 kcal. Das Budget bleibt – Extra-Portionen nur geplant und eiweißreich, nicht nebenbei snacken. Alle Angaben sind grobe Schätzungen (ca.).</div>
+</div>
+
+<div id="all-view" class="hide">
+  <div class="chips" id="chips"></div>
+  <div id="breakfast-note" class="card ok hide">
+  <p>Der Protein-Shake (z.&nbsp;B. MORE Protein, ca. 30&nbsp;g Pulver) um 9:00 gilt als Frühstück und wird in der Regel mit ungesüßter Mandelmilch angerührt (der Klassiker mit Wasser bleibt als leichte Variante). Langsam über 20–30 Minuten trinken, nicht in einem Zug. Wenn danach schnell wieder Hunger kommt, ein hartgekochtes Ei dazu essen.</p>
+  </div>
+  <input type="search" id="q" placeholder="Rezept suchen …" aria-label="Rezept suchen">
+  <p class="small" id="count" style="margin:10px 0"></p>
+  <div id="list"></div>
+  <div class="card warn small">Alle Kalorien- und Eiweißangaben sind grobe Schätzungen (ca.) pro Portion. Sie ersetzen keine ärztliche Beratung oder Ernährungsberatung. Ein Tag besteht z. B. aus Frühstück/Shake + Mittag + Abendessen + einem geplanten Snack – so bleibt man im Tagesbudget von ca. 1.300–1.500 kcal.</div>
+</div>
 </main>
-<script src="js/app.js"></script><script src="js/recipes.js"></script><script src="js/rezepte.js"></script></body></html>
+<script src="js/app.js"></script>
+<script src="js/recipes.js"></script>
+<script src="js/weekplan.js"></script>
+<script src="js/rezepte.js"></script>
+</body></html>

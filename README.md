@@ -6,7 +6,7 @@ Diese Seite enthält **keine Gewichtsdaten und keinen Token**.
 - **Heute:** Gewicht morgens (9:00) und abends (19:30) eintragen, fehlende Einträge der Woche nachtragen
 - **Verlauf:** Diagramm mit Trendlinie, Ziel-Linie, Prognose
 - **Woche:** Wochenübersicht Mo–So
-- **Rezepte:** 20 leichte, eiweißreiche Rezepte (ohne Käse), passend für Magenbypass
+- **Rezepte:** Wochenplan Mo–So (Shake, Mittag, Abendessen, Snack) plus alle Rezepte zum Durchstöbern; Bewertungen und „Gegessen“-Häkchen
 - **Einstellungen:** einmalig den Zugangs-Token eintragen (liegt nur im `localStorage` des Browsers)
 
 ## Daten
