@@ -44,14 +44,19 @@
     chart = new Chart(document.getElementById('c'), {
       type: 'line',
       data: { labels: b.labels, datasets: [
-        { label: 'Gewicht (Tagesmittel)', data: b.weights, borderColor: '#d1603d', backgroundColor: '#d1603d', pointRadius: 4, borderWidth: 2.5, spanGaps: true, tension: .2 },
-        { label: 'Trend', data: b.trend, borderColor: '#4f8a6a', borderDash: [6, 4], pointRadius: 0, borderWidth: 2, spanGaps: true },
-        { label: 'Ziel ' + A.fmt1(data.goal) + ' kg', data: b.labels.map(() => data.goal), borderColor: '#8a7b72', borderDash: [2, 4], pointRadius: 0, borderWidth: 2 }
+        { label: 'Gewicht (Tagesmittel)', data: b.weights, borderColor: '#6aa57a', backgroundColor: '#6aa57a', pointRadius: 4, borderWidth: 2.5, spanGaps: true, tension: .2 },
+        { label: 'Trend', data: b.trend, borderColor: '#8fbf9a', borderDash: [6, 4], pointRadius: 0, borderWidth: 2, spanGaps: true },
+        { label: 'Ziel ' + A.fmt1(data.goal) + ' kg', data: b.labels.map(() => data.goal), borderColor: '#9aa0a6', borderDash: [2, 4], pointRadius: 0, borderWidth: 2 }
       ] },
       options: { responsive: true, maintainAspectRatio: false, interaction: { mode: 'index', intersect: false },
-        scales: { y: { min: b.min, max: b.max, title: { display: true, text: 'kg' } },
-          x: { ticks: { maxTicksLimit: 6, callback: function (v) { const d = this.getLabelForValue(v); return A.dm(d); } } } },
-        plugins: { legend: { position: 'bottom', labels: { usePointStyle: true } }, tooltip: { callbacks: { title: i => A.dmy(i[0].label) } } } }
+        scales: {
+          y: { min: b.min, max: b.max, title: { display: true, text: 'kg', color: '#9aa0a6' }, ticks: { color: '#9aa0a6' }, grid: { color: '#3a3f45' }, border: { color: '#3a3f45' } },
+          x: { ticks: { color: '#9aa0a6', maxTicksLimit: 6, callback: function (v) { const d = this.getLabelForValue(v); return A.dm(d); } }, grid: { color: '#3a3f45' }, border: { color: '#3a3f45' } }
+        },
+        plugins: {
+          legend: { position: 'bottom', labels: { usePointStyle: true, color: '#e4e6e8' } },
+          tooltip: { backgroundColor: '#2c3035', titleColor: '#e4e6e8', bodyColor: '#e4e6e8', borderColor: '#3a3f45', borderWidth: 1, callbacks: { title: i => A.dmy(i[0].label) } }
+        } }
     });
   }
   draw(false);
