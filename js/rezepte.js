@@ -7,6 +7,11 @@
   let view = 'plan', cat = 'Alle', q = '';
   let plan = A.emptyPlan();
   let syncNote = '';
+  let who = 'conny';
+  try {
+    const w = localStorage.getItem('abnehm_who_v1');
+    if (w === 'kami' || w === 'conny') who = w;
+  } catch (e) { /* ignore */ }
 
   const $ = id => document.getElementById(id);
   const showSync = (t, cls) => {
@@ -14,6 +19,32 @@
     if (!t) { el.className = 'msg'; el.textContent = ''; return; }
     el.className = 'msg show ' + cls; el.textContent = t;
   };
+
+  function setWho(w) {
+    if (w !== 'conny' && w !== 'kami') return;
+    who = w;
+    try { localStorage.setItem('abnehm_who_v1', who); } catch (e) { /* ignore */ }
+    document.querySelectorAll('.who-btn').forEach(b => {
+      const on = b.dataset.who === who;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    const hint = $('who-hint');
+    if (hint) {
+      hint.textContent = who === 'kami'
+        ? 'Kamis Variante: dasselbe Gericht, größere Portion und extra Reis, Kartoffeln oder Brot. Ziel ca. 3.000–3.500 kcal am Tag.'
+        : 'Connys bypass-gerechte Portionen, ca. 1.200–1.300 kcal am Tag. Tippe auf Kami, um seine größere Variante vom selben Gericht zu sehen.';
+    }
+    if (view === 'plan') drawPlan();
+    else drawAll();
+  }
+
+  function whoBar() {
+    return `<div class="who" role="tablist" aria-label="Portion wählen">
+      <button type="button" class="who-btn${who === 'conny' ? ' on' : ''}" data-who="conny" aria-pressed="${who === 'conny'}">Conny</button>
+      <button type="button" class="who-btn${who === 'kami' ? ' on' : ''}" data-who="kami" aria-pressed="${who === 'kami'}">Kami</button>
+    </div>`;
+  }
 
   function rateBar(id) {
     const cur = plan.ratings[id] && plan.ratings[id].value;
@@ -25,13 +56,48 @@
     const on = !!(plan.eaten[A.eatenKey(date, slot)] && plan.eaten[A.eatenKey(date, slot)].eaten);
     return `<label class="eaten"><input type="checkbox" data-eaten-date="${date}" data-eaten-slot="${slot}" ${on ? 'checked' : ''}> Gegessen</label>`;
   }
-  function detailsOf(r) {
+
+  function scaleList(ing, sc) {
+    return ing.map(i => {
+      const amt = (window.scaleAmt ? window.scaleAmt(i[1], sc) : i[1]);
+      return `<li>${A.esc(amt)} ${A.esc(i[0])}</li>`;
+    }).join('');
+  }
+
+  function detailsOf(r, opts) {
+    opts = opts || {};
+    const k = window.kamiOf ? window.kamiOf(r) : null;
+    const viewWho = opts.who || who;
+    if (viewWho === 'kami' && k) {
+      const title = k.fixed
+        ? `<b>${A.esc(k.name || 'Frühstück für Kami')}</b>`
+        : `<b>Zutaten (Kamis Portion${k.scale && k.scale !== 1 ? ', Mengen ×' + fmtScale(k.scale) : ''})</b>`;
+      const base = k.fixed ? '' : `<ul>${scaleList(r.ing, k.scale)}</ul>`;
+      const extras = (k.extras && k.extras.length)
+        ? `<b>${k.fixed ? 'Zutaten' : 'Zusätzlich für Kami'}</b><ul>${k.extras.map(e => `<li>${A.esc(e.amt)} ${A.esc(e.name)}</li>`).join('')}</ul>`
+        : '';
+      const steps = k.fixed
+        ? ''
+        : `<b>Zubereitung</b><ol>${r.steps.map(s => `<li>${A.esc(s)}</li>`).join('')}</ol>`;
+      const note = k.note ? `<p class="note">👫 <b>Variante für Kami:</b> ${A.esc(k.note)}</p>` : '';
+      const cnote = r.note && !k.fixed ? `<p class="note">💡 ${A.esc(r.note)}</p>` : '';
+      return `<details><summary>Zutaten &amp; Zubereitung</summary>
+        ${title}${base}${extras}${steps}${note}${cnote}</details>`;
+    }
+    const sc = opts.scale || 1;
+    const portion = sc !== 1
+      ? `<b>Zutaten (Connys Portion ×${fmtScale(sc)})</b><ul>${scaleList(r.ing, sc)}</ul>`
+      : `<b>Zutaten (1 Portion, Conny)</b><ul>${scaleList(r.ing, 1)}</ul>`;
+    const kamiHint = k
+      ? `<p class="note">👫 Dieselbe Basis, größere Variante unter <b>Kami</b>.</p>`
+      : (r.partner ? `<p class="note">👫 <b>Für den Partner:</b> ${A.esc(r.partner)}</p>` : '');
     return `<details><summary>Zutaten &amp; Zubereitung</summary>
-      <b>Zutaten (1 Portion)</b><ul>${r.ing.map(i => `<li>${A.esc(i[1])} ${A.esc(i[0])}</li>`).join('')}</ul>
+      ${portion}
       <b>Zubereitung</b><ol>${r.steps.map(s => `<li>${A.esc(s)}</li>`).join('')}</ol>
-      ${r.partner ? `<p class="note">👫 <b>Für den Partner:</b> ${A.esc(r.partner)}</p>` : ''}
+      ${kamiHint}
       ${r.note ? `<p class="note">💡 ${A.esc(r.note)}</p>` : ''}</details>`;
   }
+
   function scheduleFor(r) {
     const hits = (window.MEAL_SCHEDULE || []).filter(x => r.cats.some(c => x.cats.includes(c)));
     if (!hits.length) return { pills: '', note: '' };
@@ -41,9 +107,16 @@
     const note = `<p class="note time-hint">🕐 ${A.esc(hits.map(x => x.text).join(' '))}</p>`;
     return { pills, note };
   }
+
   function recipeMeta(r) {
     const sch = scheduleFor(r);
-    return `<div class="meta"><span class="pill">⏱ ${r.time} Min.</span><span class="pill k">ca. ${r.kcal} kcal</span><span class="pill p">ca. ${r.protein} g Eiweiß</span>${sch.pills}${r.iron ? '<span class="pill">🩸 eisenreich</span>' : ''}${r.cats.map(c => `<span class="pill">${c}</span>`).join('')}</div>${sch.note}`;
+    const k = window.kamiOf ? window.kamiOf(r) : null;
+    const useK = who === 'kami' && k;
+    const kcal = useK ? k.kcal : r.kcal;
+    const protein = useK ? k.protein : r.protein;
+    const whoPill = useK ? '<span class="pill who-pill">Kami</span>' : (k ? '<span class="pill who-pill">Conny</span>' : '');
+    const title = useK && k.fixed ? `<h3>${A.esc(k.name)}</h3><p class="note">Statt des Shakes, während Conny frühstückt.</p>` : `<h3>${A.esc(r.name)}</h3>`;
+    return { title, meta: `<div class="meta">${whoPill}<span class="pill">⏱ ${r.time} Min.</span><span class="pill k">ca. ${kcal} kcal</span><span class="pill p">ca. ${protein} g Eiweiß</span>${sch.pills}${r.iron ? '<span class="pill">🩸 eisenreich</span>' : ''}${r.cats.map(c => `<span class="pill">${c}</span>`).join('')}</div>${sch.note}` };
   }
 
   function drawAll() {
@@ -51,9 +124,14 @@
     const note = $('breakfast-note');
     if (note) note.classList.toggle('hide', cat !== 'Frühstück');
     $('count').textContent = list.length + ' Rezept' + (list.length === 1 ? '' : 'e');
-    $('list').innerHTML = list.map(r => `<div class="card rec" data-rid="${A.esc(r.id)}"><h3>${A.esc(r.name)}</h3>
-      ${recipeMeta(r)}${detailsOf(r)}
-      <div class="rec-actions">${rateBar(r.id)}</div></div>`).join('') || '<div class="card">Nichts gefunden.</div>';
+    $('list').innerHTML = list.map(r => {
+      const k = window.kamiOf ? window.kamiOf(r) : null;
+      const bar = k ? whoBar() : '';
+      const m = recipeMeta(r);
+      return `<div class="card rec" data-rid="${A.esc(r.id)}">${bar}${m.title}
+        ${m.meta}${detailsOf(r)}
+        <div class="rec-actions">${rateBar(r.id)}</div></div>`;
+    }).join('') || '<div class="card">Nichts gefunden.</div>';
   }
 
   const fmtScale = sc => (sc === 1 ? '1' : String(sc).replace('.', ','));
@@ -69,40 +147,65 @@
       return a;
     }, { kcal: 0, protein: 0 });
   }
+  function kamiDayTotals(meals) {
+    return meals.reduce((a, m) => {
+      const r = byId[m.recipe];
+      if (!r) return a;
+      const k = window.kamiOf ? window.kamiOf(r) : null;
+      if (k) { a.kcal += k.kcal; a.protein += k.protein; }
+      return a;
+    }, { kcal: 0, protein: 0 });
+  }
 
   function drawPlan() {
     const now = A.viennaNow();
     const ws = A.weekStart(now.date);
     const we = A.addDays(ws, 6);
     const iw = A.isoWeek(ws);
-    $('plan-meta').innerHTML = `<b>KW ${iw.week}</b> · Mo ${A.dm(ws)}–So ${A.dmy(we)}. Heute ist ${WD_LONG[A.dow(now.date)]}, ${A.dmy(now.date)}. Der Plan wiederholt sich jede Woche.`;
+    $('plan-meta').innerHTML = `<b>KW ${iw.week}</b> · Mo ${A.dm(ws)}–So ${A.dmy(we)}. Heute ist ${WD_LONG[A.dow(now.date)]}, ${A.dmy(now.date)}. Der Plan wiederholt sich jede Woche. Gemeinsames Abendessen um 17:00: Conny ihre Portion, Kami die größere Variante vom selben Gericht.`;
     $('plan').innerHTML = WEEK_PLAN.map((day, i) => {
       const date = A.addDays(ws, i);
       const isToday = date === now.date;
       const meals = day.meals.slice().sort((a, b) => (a.sort || 0) - (b.sort || 0));
       const tot = dayTotals(meals);
+      const ktot = kamiDayTotals(meals);
       const eatenN = meals.filter(m => plan.eaten[A.eatenKey(date, m.slot)] && plan.eaten[A.eatenKey(date, m.slot)].eaten).length;
       const cards = meals.map(m => {
         const r = byId[m.recipe];
         if (!r) return '';
         const sc = m.scale || 1;
-        const t = mealTotals(m);
+        const k = window.kamiOf ? window.kamiOf(r) : null;
+        const useK = who === 'kami' && k;
+        const t = useK ? { kcal: k.kcal, protein: k.protein } : mealTotals(m);
         const sides = (m.sides || []).map(id => byId[id]).filter(Boolean);
-        const sideHtml = sides.length ? `<p class="note sides">➕ <b>Dazu:</b> ${sides.map(x => `${A.esc(x.name.replace(/^Beilage: /, ''))} (ca. ${x.kcal} kcal)`).join(' · ')}</p>` : '';
-        const scaleHtml = sc !== 1 ? `<span class="pill scale">Portion ×${fmtScale(sc)}</span>` : '';
-        const scaleNote = sc !== 1 ? `<p class="note">⚖️ Conny isst ${fmtScale(sc)} Portionen: alle Mengen unten ×${fmtScale(sc)} nehmen.</p>` : '';
+        const sideHtml = (!useK && sides.length)
+          ? `<p class="note sides">➕ <b>Dazu (Conny):</b> ${sides.map(x => `${A.esc(x.name.replace(/^Beilage: /, ''))} (ca. ${x.kcal} kcal)`).join(' · ')}</p>`
+          : '';
+        const scaleHtml = !useK && sc !== 1 ? `<span class="pill scale">Portion ×${fmtScale(sc)}</span>` : (useK && k.scale && k.scale !== 1 && !k.fixed ? `<span class="pill scale">Kami ×${fmtScale(k.scale)}</span>` : '');
+        const scaleNote = useK
+          ? ''
+          : (sc !== 1 ? `<p class="note">⚖️ Conny isst ${fmtScale(sc)} Portionen: alle Mengen unten ×${fmtScale(sc)} nehmen.</p>` : '');
         const timeHint = m.hint ? `<p class="note time-hint">${A.esc(m.hint)}</p>` : '';
+        const title = useK && k.fixed
+          ? A.esc(k.name)
+          : A.esc(r.name);
+        const titleNote = useK && k.fixed ? `<p class="note">Statt des Shakes, während Conny frühstückt.</p>` : '';
         return `<div class="card rec meal" data-rid="${A.esc(r.id)}">
           <div class="meal-head"><div class="meal-label">${A.esc(m.label)}</div><span class="pill time">🕐 ${A.esc(m.time)}</span></div>
-          <h3>${A.esc(r.name)}</h3>
+          ${k ? whoBar() : ''}
+          <h3>${title}</h3>${titleNote}
           <div class="meta"><span class="pill">⏱ ${r.time} Min.</span><span class="pill k">ca. ${t.kcal} kcal</span><span class="pill p">ca. ${t.protein} g Eiweiß</span>${scaleHtml}${r.iron ? '<span class="pill">🩸 eisenreich</span>' : ''}</div>
-          ${timeHint}${sideHtml}${scaleNote}${detailsOf(r)}
+          ${timeHint}${sideHtml}${scaleNote}${detailsOf(r, { scale: sc, who: who })}
           <div class="rec-actions">${rateBar(r.id)}${eatenBox(date, m.slot)}</div>
         </div>`;
       }).join('');
       return `<details class="day ${isToday ? 'today' : ''}" ${isToday ? 'open' : ''}>
         <summary><span><b>${WD_LONG[i]}</b> · ${A.dm(date)}${isToday ? ' · heute' : ''}</span>
-          <span class="day-sum"><span class="pill k">ca. ${tot.kcal} kcal</span> <span class="pill p">ca. ${tot.protein} g Eiweiß</span> <span class="badge ${eatenN === meals.length ? 'ok' : eatenN ? 'grey' : 'grey'}">${eatenN}/${meals.length} gegessen</span></span>
+          <span class="day-sum">
+            <span class="day-who-sum"><span class="pill who-pill">Conny</span> <span class="pill k">ca. ${tot.kcal} kcal</span> <span class="pill p">ca. ${tot.protein} g</span></span>
+            <span class="day-who-sum"><span class="pill who-pill">Kami</span> <span class="pill k">ca. ${ktot.kcal} kcal</span> <span class="pill p">ca. ${ktot.protein} g</span></span>
+            <span class="badge ${eatenN === meals.length ? 'ok' : 'grey'}">${eatenN}/${meals.length} gegessen</span>
+          </span>
         </summary>
         <div class="day-meals">${cards}</div>
       </details>`;
@@ -118,47 +221,32 @@
     $('views').querySelectorAll('button').forEach(b => {
       const on = b.dataset.view === v;
       b.classList.toggle('on', on);
-      b.setAttribute('aria-selected', on);
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
     });
-    if (v === 'all') drawAll(); else drawPlan();
+    if (v === 'plan') drawPlan();
+    else drawAll();
   }
 
-  function redraw() { if (view === 'all') drawAll(); else drawPlan(); }
-
-  async function setRating(id, value) {
-    const cur = plan.ratings[id] && plan.ratings[id].value;
-    const next = cur === value ? null : value;
-    if (next) plan.ratings[id] = { value: next, ts: new Date().toISOString() };
-    else delete plan.ratings[id];
-    redraw();
+  async function persist() {
     try {
-      const res = await A.savePlan(d => {
-        if (next) d.ratings[id] = { value: next, ts: new Date().toISOString() };
-        else delete d.ratings[id];
-      }, 'Bewertung ' + id);
-      plan = res.data;
-      if (res.source === 'local') showSync('Ohne Token: Bewertung nur auf diesem Gerät gespeichert. Unter Einstellungen kannst du sie dauerhaft sichern.', 'info');
+      const res = await A.savePlan(plan);
+      if (res && res.local) showSync('Gespeichert auf diesem Gerät. Mit Token landet es auch im Daten-Repo.', 'info');
       else showSync('', '');
-    } catch (e) { showSync(e.message + ' — Bewertung liegt vorerst nur auf diesem Gerät.', 'err'); }
+    } catch (e) { showSync(e.message + ' — Häkchen liegt vorerst nur auf diesem Gerät.', 'err'); }
+  }
+  async function setRating(id, v) {
+    const cur = plan.ratings[id] && plan.ratings[id].value;
+    if (cur === v) delete plan.ratings[id];
+    else plan.ratings[id] = { value: v, at: new Date().toISOString() };
+    if (view === 'plan') drawPlan(); else drawAll();
+    await persist();
   }
   async function setEaten(date, slot, on) {
     const key = A.eatenKey(date, slot);
-    if (on) {
-      const meal = (WEEK_PLAN[A.dow(date)] || { meals: [] }).meals.find(m => m.slot === slot);
-      plan.eaten[key] = { eaten: true, ts: new Date().toISOString(), recipe: meal ? meal.recipe : undefined };
-    } else delete plan.eaten[key];
-    redraw();
-    try {
-      const res = await A.savePlan(d => {
-        if (on) {
-          const meal = (WEEK_PLAN[A.dow(date)] || { meals: [] }).meals.find(m => m.slot === slot);
-          d.eaten[key] = { eaten: true, ts: new Date().toISOString(), recipe: meal ? meal.recipe : undefined };
-        } else delete d.eaten[key];
-      }, (on ? 'Gegessen ' : 'Nicht gegessen ') + date + ' ' + slot);
-      plan = res.data;
-      if (res.source === 'local') showSync('Ohne Token: Häkchen nur auf diesem Gerät gespeichert. Unter Einstellungen kannst du sie dauerhaft sichern.', 'info');
-      else showSync('', '');
-    } catch (e) { showSync(e.message + ' — Häkchen liegt vorerst nur auf diesem Gerät.', 'err'); }
+    if (on) plan.eaten[key] = { eaten: true, at: new Date().toISOString() };
+    else delete plan.eaten[key];
+    if (view === 'plan') drawPlan();
+    await persist();
   }
 
   $('views').onclick = e => { const b = e.target.closest('button'); if (b) setView(b.dataset.view); };
@@ -169,6 +257,8 @@
   $('q').oninput = e => { q = e.target.value.toLowerCase(); drawAll(); };
 
   document.body.addEventListener('click', e => {
+    const wb = e.target.closest('button[data-who]');
+    if (wb) { e.preventDefault(); setWho(wb.dataset.who); return; }
     const rb = e.target.closest('button[data-rate]');
     if (rb) { e.preventDefault(); setRating(rb.dataset.rate, rb.dataset.v); }
   });
@@ -188,6 +278,7 @@
       plan = A.readPlanCache() || A.emptyPlan();
       showSync(e.message, 'err');
     }
+    setWho(who);
     setView('plan');
     if (syncNote === 'local' && !A.getToken()) {
       showSync('Ohne Zugangs-Token bleiben Bewertungen und Häkchen nur auf diesem Gerät. Unter Einstellungen kannst du sie dauerhaft sichern.', 'info');

@@ -9,6 +9,11 @@
   <button type="button" class="chip on" data-view="plan" role="tab" aria-selected="true">Wochenplan</button>
   <button type="button" class="chip" data-view="all" role="tab" aria-selected="false">Alle Rezepte</button>
 </div>
+<div class="who who-page" role="tablist" aria-label="Portion wählen">
+  <button type="button" class="who-btn on" data-who="conny" aria-pressed="true">Conny</button>
+  <button type="button" class="who-btn" data-who="kami" aria-pressed="false">Kami</button>
+</div>
+<p class="small" id="who-hint">Connys bypass-gerechte Portionen, ca. 1.200–1.300 kcal am Tag. Tippe auf Kami, um seine größere Variante vom selben Gericht zu sehen.</p>
 <details class="card tips">
 <summary>Die 4 wichtigsten Regeln</summary>
 <ul>
@@ -25,7 +30,8 @@
 <div id="plan-view">
   <p class="small" id="plan-meta"></p>
   <div id="plan"></div>
-  <div class="card ok small">🎯 <b>Tagesziel:</b> ca. 1.200–1.300 kcal und ca. 110–130 g Eiweiß, verteilt auf 5 feste Mahlzeiten um 9:00, ca. 12:30, ca. 15:00, 17:00 und ca. 19:00. Die Portionen bleiben klein; dafür gibt es etwas mehr Eiweiß pro Mahlzeit, einen zweiten Snack und eiweißreiche Beilagen. Alle Angaben sind grobe Schätzungen (ca.).</div>
+  <div class="card ok small">🎯 <b>Tagesziel Conny:</b> ca. 1.200–1.300 kcal und ca. 110–130 g Eiweiß, verteilt auf 5 feste Mahlzeiten um 9:00, ca. 12:30, ca. 15:00, 17:00 und ca. 19:00. Die Portionen bleiben klein.<br>
+  🎯 <b>Tagesziel Kami:</b> ca. 3.000–3.500 kcal, weil er bei der Arbeit etwa 1.500–2.000 kcal zusätzlich verbraucht. Er isst dasselbe Gericht in der größeren Variante (mehr Eiweiß, extra Reis, Kartoffeln oder Brot). Frühstück für ihn: Brot, Eier und Aufschnitt statt des Shakes. Alle Angaben sind grobe Schätzungen (ca.).</div>
 </div>
 
 <div id="all-view" class="hide">
@@ -42,5 +48,6 @@
 <script src="js/app.js"></script>
 <script src="js/recipes.js"></script>
 <script src="js/weekplan.js"></script>
+<script src="js/kami.js"></script>
 <script src="js/rezepte.js"></script>
 </body></html>

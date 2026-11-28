@@ -214,3 +214,15 @@ label.chk input{width:22px;height:22px;flex:0 0 auto;accent-color:var(--ok)}
 .meal-head .meal-label{margin:0}
 .pill.time{background:#fdeee8;color:var(--pri-d);font-weight:700;font-size:.92rem;padding:5px 12px;white-space:nowrap}
 .time-hint{margin:.25rem 0 .15rem}
+
+.who{display:flex;gap:6px;margin:8px 0 10px;max-width:420px}
+.who-page{margin:4px 0 8px;max-width:440px}
+.who-btn{flex:1;min-height:44px;border:2px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);font-weight:700;cursor:pointer;padding:8px 12px}
+.who-btn.on{background:var(--pri);color:#fff;border-color:var(--pri)}
+.pill.who-pill{background:#efe8df;color:var(--ink);font-weight:700}
+.day-sum{align-items:flex-start}
+.day-who-sum{display:inline-flex;flex-wrap:wrap;gap:4px;align-items:center}
+@media (max-width: 520px) {
+  .day-sum{width:100%;flex-direction:column;align-items:flex-start;gap:6px}
+  details.day>summary{align-items:flex-start}
+}
