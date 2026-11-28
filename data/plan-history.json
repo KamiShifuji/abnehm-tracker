@@ -1,0 +1,454 @@
+{
+  "version": 1,
+  "timezone": "Europe/Vienna",
+  "weeks": [
+    {
+      "week": "2026-W49",
+      "start": "2026-11-30",
+      "end": "2026-12-06",
+      "changes": {
+        "up_repeated": [],
+        "down_replaced": [],
+        "mid_deferred": [],
+        "rotated": []
+      },
+      "days": [
+        {
+          "date": "2026-11-30",
+          "dow": 0,
+          "meals": [
+            {
+              "slot": "fruehstueck",
+              "label": "Frühstück",
+              "time": "9:00",
+              "sort": 1,
+              "recipe": "cremig-mandelmilch",
+              "scale": 1,
+              "sides": []
+            },
+            {
+              "slot": "mittag",
+              "label": "Mittag",
+              "time": "ca. 12:30",
+              "sort": 2,
+              "recipe": "thunfisch-salat",
+              "scale": 1,
+              "sides": [
+                "avocado-beilage"
+              ]
+            },
+            {
+              "slot": "snack",
+              "label": "Snack 1",
+              "time": "ca. 15:00",
+              "sort": 3,
+              "recipe": "obst-teller",
+              "scale": 1,
+              "sides": []
+            },
+            {
+              "slot": "abend",
+              "label": "Abendessen",
+              "time": "17:00",
+              "sort": 4,
+              "recipe": "haehnchen-gemuese",
+              "scale": 1.5,
+              "sides": [
+                "avocado-beilage"
+              ],
+              "hint": "Gemeinsames Abendessen: Conny ihre Portion, Kami die größere Variante (nur diese Mahlzeit)."
+            },
+            {
+              "slot": "snack2",
+              "label": "Snack 2",
+              "time": "ca. 19:00",
+              "sort": 5,
+              "recipe": "reiswaffel-pute",
+              "scale": 1,
+              "sides": [],
+              "hint": "Leicht, mindestens 2 Stunden vor dem Schlafengehen."
+            }
+          ],
+          "totals": {
+            "kcal": 1215,
+            "protein": 123,
+            "kami_kcal": 955,
+            "kami_protein": 59
+          }
+        },
+        {
+          "date": "2026-12-01",
+          "dow": 1,
+          "meals": [
+            {
+              "slot": "fruehstueck",
+              "label": "Frühstück",
+              "time": "9:00",
+              "sort": 1,
+              "recipe": "beeren-shake",
+              "scale": 1,
+              "sides": []
+            },
+            {
+              "slot": "mittag",
+              "label": "Mittag",
+              "time": "ca. 12:30",
+              "sort": 2,
+              "recipe": "haehnchen-gemuese",
+              "scale": 1,
+              "sides": []
+            },
+            {
+              "slot": "snack",
+              "label": "Snack 1",
+              "time": "ca. 15:00",
+              "sort": 3,
+              "recipe": "eier-paprika",
+              "scale": 1,
+              "sides": []
+            },
+            {
+              "slot": "abend",
+              "label": "Abendessen",
+              "time": "17:00",
+              "sort": 4,
+              "recipe": "ofenlachs",
+              "scale": 1.5,
+              "sides": [
+                "reis-beilage"
+              ],
+              "hint": "Gemeinsames Abendessen: Conny ihre Portion, Kami die größere Variante (nur diese Mahlzeit)."
+            },
+            {
+              "slot": "snack2",
+              "label": "Snack 2",
+              "time": "ca. 19:00",
+              "sort": 5,
+              "recipe": "skyr-kraeuter",
+              "scale": 1,
+              "sides": [],
+              "hint": "Leicht, mindestens 2 Stunden vor dem Schlafengehen."
+            }
+          ],
+          "totals": {
+            "kcal": 1245,
+            "protein": 123,
+            "kami_kcal": 1030,
+            "kami_protein": 50
+          }
+        },
+        {
+          "date": "2026-12-02",
+          "dow": 2,
+          "meals": [
+            {
+              "slot": "fruehstueck",
+              "label": "Frühstück",
+              "time": "9:00",
+              "sort": 1,
+              "recipe": "sattmacher-skyr",
+              "scale": 1,
+              "sides": []
+            },
+            {
+              "slot": "mittag",
+              "label": "Mittag",
+              "time": "ca. 12:30",
+              "sort": 2,
+              "recipe": "haendl-salat",
+              "scale": 1,
+              "sides": [
+                "kartoffeln-beilage"
+              ]
+            },
+            {
+              "slot": "snack",
+              "label": "Snack 1",
+              "time": "ca. 15:00",
+              "sort": 3,
+              "recipe": "gemuese-eier-muffins",
+              "scale": 1,
+              "sides": []
+            },
+            {
+              "slot": "abend",
+              "label": "Abendessen",
+              "time": "17:00",
+              "sort": 4,
+              "recipe": "hack-spinat",
+              "scale": 1,
+              "sides": [
+                "avocado-beilage"
+              ],
+              "hint": "Gemeinsames Abendessen: Conny ihre Portion, Kami die größere Variante (nur diese Mahlzeit)."
+            },
+            {
+              "slot": "snack2",
+              "label": "Snack 2",
+              "time": "ca. 19:00",
+              "sort": 5,
+              "recipe": "obst-teller",
+              "scale": 1,
+              "sides": [],
+              "hint": "Leicht, mindestens 2 Stunden vor dem Schlafengehen."
+            }
+          ],
+          "totals": {
+            "kcal": 1275,
+            "protein": 123,
+            "kami_kcal": 960,
+            "kami_protein": 38
+          }
+        },
+        {
+          "date": "2026-12-03",
+          "dow": 3,
+          "meals": [
+            {
+              "slot": "fruehstueck",
+              "label": "Frühstück",
+              "time": "9:00",
+              "sort": 1,
+              "recipe": "mokka-style",
+              "scale": 1,
+              "sides": []
+            },
+            {
+              "slot": "mittag",
+              "label": "Mittag",
+              "time": "ca. 12:30",
+              "sort": 2,
+              "recipe": "huehnersuppe",
+              "scale": 1,
+              "sides": []
+            },
+            {
+              "slot": "snack",
+              "label": "Snack 1",
+              "time": "ca. 15:00",
+              "sort": 3,
+              "recipe": "gemuese-eier-muffins",
+              "scale": 1,
+              "sides": []
+            },
+            {
+              "slot": "abend",
+              "label": "Abendessen",
+              "time": "17:00",
+              "sort": 4,
+              "recipe": "gefuellte-paprika",
+              "scale": 1.25,
+              "sides": [
+                "avocado-beilage"
+              ],
+              "hint": "Gemeinsames Abendessen: Conny ihre Portion, Kami die größere Variante (nur diese Mahlzeit)."
+            },
+            {
+              "slot": "snack2",
+              "label": "Snack 2",
+              "time": "ca. 19:00",
+              "sort": 5,
+              "recipe": "reiswaffel-pute",
+              "scale": 1,
+              "sides": [],
+              "hint": "Leicht, mindestens 2 Stunden vor dem Schlafengehen."
+            }
+          ],
+          "totals": {
+            "kcal": 1250,
+            "protein": 124,
+            "kami_kcal": 985,
+            "kami_protein": 43
+          }
+        },
+        {
+          "date": "2026-12-04",
+          "dow": 4,
+          "meals": [
+            {
+              "slot": "fruehstueck",
+              "label": "Frühstück",
+              "time": "9:00",
+              "sort": 1,
+              "recipe": "schoko-erdnuss",
+              "scale": 1,
+              "sides": []
+            },
+            {
+              "slot": "mittag",
+              "label": "Mittag",
+              "time": "ca. 12:30",
+              "sort": 2,
+              "recipe": "linsen-eintopf",
+              "scale": 1.25,
+              "sides": []
+            },
+            {
+              "slot": "snack",
+              "label": "Snack 1",
+              "time": "ca. 15:00",
+              "sort": 3,
+              "recipe": "skyr-beeren",
+              "scale": 1,
+              "sides": []
+            },
+            {
+              "slot": "abend",
+              "label": "Abendessen",
+              "time": "17:00",
+              "sort": 4,
+              "recipe": "seelachs-gemuese",
+              "scale": 1.25,
+              "sides": [
+                "reis-beilage",
+                "avocado-beilage"
+              ],
+              "hint": "Gemeinsames Abendessen: Conny ihre Portion, Kami die größere Variante (nur diese Mahlzeit)."
+            },
+            {
+              "slot": "snack2",
+              "label": "Snack 2",
+              "time": "ca. 19:00",
+              "sort": 5,
+              "recipe": "obst-teller",
+              "scale": 1,
+              "sides": [],
+              "hint": "Leicht, mindestens 2 Stunden vor dem Schlafengehen."
+            }
+          ],
+          "totals": {
+            "kcal": 1260,
+            "protein": 125,
+            "kami_kcal": 965,
+            "kami_protein": 56
+          }
+        },
+        {
+          "date": "2026-12-05",
+          "dow": 5,
+          "meals": [
+            {
+              "slot": "fruehstueck",
+              "label": "Frühstück",
+              "time": "9:00",
+              "sort": 1,
+              "recipe": "bananen-shake",
+              "scale": 1,
+              "sides": []
+            },
+            {
+              "slot": "mittag",
+              "label": "Mittag",
+              "time": "ca. 12:30",
+              "sort": 2,
+              "recipe": "haendl-zoodles",
+              "scale": 1.25,
+              "sides": []
+            },
+            {
+              "slot": "snack",
+              "label": "Snack 1",
+              "time": "ca. 15:00",
+              "sort": 3,
+              "recipe": "eier-paprika",
+              "scale": 1,
+              "sides": []
+            },
+            {
+              "slot": "abend",
+              "label": "Abendessen",
+              "time": "17:00",
+              "sort": 4,
+              "recipe": "frikadellen",
+              "scale": 1.25,
+              "sides": [
+                "obst-beilage"
+              ],
+              "hint": "Gemeinsames Abendessen: Conny ihre Portion, Kami die größere Variante (nur diese Mahlzeit)."
+            },
+            {
+              "slot": "snack2",
+              "label": "Snack 2",
+              "time": "ca. 19:00",
+              "sort": 5,
+              "recipe": "reiswaffel-pute",
+              "scale": 1,
+              "sides": [],
+              "hint": "Leicht, mindestens 2 Stunden vor dem Schlafengehen."
+            }
+          ],
+          "totals": {
+            "kcal": 1249,
+            "protein": 130,
+            "kami_kcal": 980,
+            "kami_protein": 54
+          }
+        },
+        {
+          "date": "2026-12-06",
+          "dow": 6,
+          "meals": [
+            {
+              "slot": "fruehstueck",
+              "label": "Frühstück",
+              "time": "9:00",
+              "sort": 1,
+              "recipe": "gruener-shake",
+              "scale": 1,
+              "sides": []
+            },
+            {
+              "slot": "mittag",
+              "label": "Mittag",
+              "time": "ca. 12:30",
+              "sort": 2,
+              "recipe": "hack-zucchini",
+              "scale": 1.25,
+              "sides": [
+                "kartoffeln-beilage"
+              ]
+            },
+            {
+              "slot": "snack",
+              "label": "Snack 1",
+              "time": "ca. 15:00",
+              "sort": 3,
+              "recipe": "eier-paprika",
+              "scale": 1,
+              "sides": []
+            },
+            {
+              "slot": "abend",
+              "label": "Abendessen",
+              "time": "17:00",
+              "sort": 4,
+              "recipe": "haehnchen-paprika",
+              "scale": 1,
+              "sides": [
+                "avocado-beilage"
+              ],
+              "hint": "Gemeinsames Abendessen: Conny ihre Portion, Kami die größere Variante (nur diese Mahlzeit)."
+            },
+            {
+              "slot": "snack2",
+              "label": "Snack 2",
+              "time": "ca. 19:00",
+              "sort": 5,
+              "recipe": "skyr-kraeuter",
+              "scale": 1,
+              "sides": [],
+              "hint": "Leicht, mindestens 2 Stunden vor dem Schlafengehen."
+            }
+          ],
+          "totals": {
+            "kcal": 1242,
+            "protein": 120,
+            "kami_kcal": 1030,
+            "kami_protein": 50
+          }
+        }
+      ],
+      "locked": true
+    }
+  ]
+}

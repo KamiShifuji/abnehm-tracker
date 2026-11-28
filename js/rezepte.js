@@ -7,6 +7,8 @@
   let view = 'plan', cat = 'Alle', q = '';
   let plan = A.emptyPlan();
   let syncNote = '';
+  let WEEK_PLAN = [];
+  let WEEK_META = null;
   let who = 'conny';
   try {
     const w = localStorage.getItem('abnehm_who_v1');
@@ -134,6 +136,14 @@
     }).join('') || '<div class="card">Nichts gefunden.</div>';
   }
 
+
+  async function loadWeekPlan() {
+    const r = await fetch('data/wochenplan.json?t=' + Date.now(), { cache: 'no-store' });
+    if (!r.ok) throw new Error('Der Wochenplan konnte nicht geladen werden (HTTP ' + r.status + ').');
+    WEEK_META = await r.json();
+    WEEK_PLAN = WEEK_META.days || [];
+  }
+
   const fmtScale = sc => (sc === 1 ? '1' : String(sc).replace('.', ','));
   function mealTotals(m) {
     const r = byId[m.recipe]; const sc = m.scale || 1;
@@ -159,12 +169,14 @@
 
   function drawPlan() {
     const now = A.viennaNow();
-    const ws = A.weekStart(now.date);
-    const we = A.addDays(ws, 6);
-    const iw = A.isoWeek(ws);
-    $('plan-meta').innerHTML = `<b>KW ${iw.week}</b> · Mo ${A.dm(ws)}–So ${A.dmy(we)}. Heute ist ${WD_LONG[A.dow(now.date)]}, ${A.dmy(now.date)}. Der Plan wiederholt sich jede Woche. Gemeinsames Abendessen um 17:00: Conny ihre Portion, Kami die größere Variante (nur diese Mahlzeit).`;
+    const ws = (WEEK_META && WEEK_META.start) || A.weekStart(now.date);
+    const we = (WEEK_META && WEEK_META.end) || A.addDays(ws, 6);
+    const weekLabel = (WEEK_META && WEEK_META.week && /W(\d+)/.test(WEEK_META.week))
+      ? String(parseInt(WEEK_META.week.split('W')[1], 10))
+      : String(A.isoWeek(ws).week);
+    $('plan-meta').innerHTML = `<b>KW ${weekLabel}</b> · Mo ${A.dm(ws)}–So ${A.dmy(we)}. Heute ist ${WD_LONG[A.dow(now.date)]}, ${A.dmy(now.date)}. Der Plan gilt für diese Woche und wird montags aktualisiert. Gemeinsames Abendessen um 17:00: Conny ihre Portion, Kami die größere Variante (nur diese Mahlzeit).`;
     $('plan').innerHTML = WEEK_PLAN.map((day, i) => {
-      const date = A.addDays(ws, i);
+      const date = day.date || A.addDays(ws, i);
       const isToday = date === now.date;
       const meals = day.meals.slice().sort((a, b) => (a.sort || 0) - (b.sort || 0));
       const tot = dayTotals(meals);
@@ -187,6 +199,7 @@
           ? ''
           : (sc !== 1 ? `<p class="note">⚖️ Conny isst ${fmtScale(sc)} Portionen: alle Mengen unten ×${fmtScale(sc)} nehmen.</p>` : '');
         const timeHint = m.hint ? `<p class="note time-hint">${A.esc(m.hint)}</p>` : '';
+        const variantHtml = m.variant ? `<p class="note">✨ ${A.esc(m.variant)}</p>` : '';
         const title = useK && k.fixed
           ? A.esc(k.name)
           : A.esc(r.name);
@@ -196,7 +209,7 @@
           ${k ? whoBar() : ''}
           <h3>${title}</h3>${titleNote}
           <div class="meta"><span class="pill">⏱ ${r.time} Min.</span><span class="pill k">ca. ${t.kcal} kcal</span><span class="pill p">ca. ${t.protein} g Eiweiß</span>${scaleHtml}${r.iron ? '<span class="pill">🩸 eisenreich</span>' : ''}</div>
-          ${timeHint}${sideHtml}${scaleNote}${detailsOf(r, { scale: sc, who: who })}
+          ${timeHint}${variantHtml}${sideHtml}${scaleNote}${detailsOf(r, { scale: sc, who: who })}
           <div class="rec-actions">${rateBar(r.id)}${eatenBox(date, m.slot)}</div>
         </div>`;
       }).join('');
@@ -269,6 +282,11 @@
   });
 
   (async () => {
+    try {
+      await loadWeekPlan();
+    } catch (e) {
+      showSync(e.message || 'Wochenplan konnte nicht geladen werden.', 'err');
+    }
     try {
       const res = await A.loadPlan();
       plan = res.data;

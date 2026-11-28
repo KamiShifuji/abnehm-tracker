@@ -50,7 +50,27 @@
       extras: [E.reis100, E.brot70, E.kart200, E.oil10],
       note: 'Dieselbe Geschnetzeltes-Pfanne, dazu Reis, 200 g Kartoffeln und 2 Scheiben Brot.'
     },
-    'rind-brokkoli': {
+    'hack-zucchini': {
+      scale: 1.25,
+      extras: [E.reis100, E.kart200, E.oil10],
+      note: 'Dieselbe Hack-Zucchini-Pfanne, dazu Reis und 200 g Kartoffeln.'
+    },
+    'haendl-zoodles': {
+      scale: 1.25,
+      extras: [E.reis100, E.brot70, E.oil10],
+      note: 'Dieselbe Hähnchenmenge, dazu ein großer Teller Reis und Brot. Die Zucchini kann mit ins Gemüse.'
+    },
+    'haehnchen-brokkoli': {
+      scale: 1.5,
+      extras: [E.reis100, E.brot70, E.oil10],
+      note: 'Dieselbe Pfanne in Connys Abend-Menge, dazu Reis und 2 Scheiben Brot.'
+    },
+    'hendl-tomaten-gulasch': {
+      scale: 1.5,
+      extras: [E.reis100, E.kart200, E.oil10],
+      note: 'Dieselbe Gulasch-Portion, dazu Reis und 200 g Kartoffeln.'
+    },
+        'rind-brokkoli': {
       scale: 1.5,
       extras: [E.reis100, E.brot70, E.oil10],
       note: 'Dieselbe Pfanne in etwas größerer Menge, dazu Reis und Brot.'
