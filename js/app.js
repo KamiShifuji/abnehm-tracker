@@ -186,12 +186,112 @@
     return out;
   }
 
+
+  /* ---------- Tages-Check-in (Stress & Schlaf), privat in tagebuch.json ---------- */
+  const JOURNAL_PATH = 'tagebuch.json', JOURNAL_CACHE = 'abnehm_tagebuch_v1', JOURNAL_START = '2026-11-28';
+  const STRESS_KEYS = ['allgemein', 'luca', 'haushalt', 'raid'];
+  const STRESS_VALS = ['low', 'mid', 'high'];
+  const emptyJournal = () => ({ version: 1, timezone: CFG.tz, optimalSleepHours: 8, entries: {} });
+  function readJournalCache() {
+    try { const raw = localStorage.getItem(JOURNAL_CACHE); return raw ? JSON.parse(raw) : null; } catch (e) { return null; }
+  }
+  function writeJournalCache(data) { try { localStorage.setItem(JOURNAL_CACHE, JSON.stringify(data)); } catch (e) {} }
+  function raidRequired(date) { const d = dow(date); return d === 1 || d === 3 || d === 6; } // Di, Do, So
+  function requiredStress(date) { return raidRequired(date) ? ['allgemein', 'luca', 'haushalt', 'raid'] : ['allgemein', 'luca', 'haushalt']; }
+  function parseTime(t) {
+    const m = /^([01]\d|2[0-3]):([0-5]\d)$/.exec(String(t || '').trim());
+    return m ? (+m[1]) * 60 + (+m[2]) : NaN;
+  }
+  function sleepHours(bed, wake) {
+    const a = parseTime(bed), b0 = parseTime(wake);
+    if (!isFinite(a) || !isFinite(b0)) return NaN;
+    let b = b0;
+    if (b <= a) b += 24 * 60;
+    return Math.round((b - a) / 6) / 10;
+  }
+  function fmtHours(n) { return isFinite(n) ? fmt1(n) + ' h' : '–'; }
+  function journalMissing(entry, date) {
+    const miss = [];
+    const st = (entry && entry.stress) || {};
+    requiredStress(date).forEach(k => { if (STRESS_VALS.indexOf(st[k]) < 0) miss.push(k); });
+    const sl = (entry && entry.sleep) || {};
+    if (!isFinite(parseTime(sl.bed))) miss.push('bed');
+    if (!isFinite(parseTime(sl.wake))) miss.push('wake');
+    const hrs = sleepHours(sl.bed, sl.wake);
+    if (isFinite(parseTime(sl.bed)) && isFinite(parseTime(sl.wake)) && !(hrs >= 2 && hrs <= 16)) miss.push('hours');
+    return miss;
+  }
+  function journalComplete(entry, date) { return journalMissing(entry, date).length === 0; }
+  async function loadJournal() {
+    const cached = readJournalCache();
+    if (!getToken()) return { data: cached || emptyJournal(), source: 'local' };
+    try {
+      const { data } = await loadFile(JOURNAL_PATH);
+      if (!data.entries) data.entries = {};
+      if (!data.optimalSleepHours) data.optimalSleepHours = 8;
+      writeJournalCache(data);
+      return { data, source: 'remote' };
+    } catch (e) {
+      if (e.status === 404) return { data: cached || emptyJournal(), source: 'new' };
+      if (cached) return { data: cached, source: 'cache', error: e };
+      throw e;
+    }
+  }
+  async function saveJournal(mutator, message) {
+    if (!getToken()) {
+      const data = readJournalCache() || emptyJournal();
+      if (!data.entries) data.entries = {};
+      mutator(data);
+      data.updated = new Date().toISOString();
+      writeJournalCache(data);
+      return { data, source: 'local' };
+    }
+    const data = await updateFile(JOURNAL_PATH, d => {
+      if (!d.entries) d.entries = {};
+      if (!d.optimalSleepHours) d.optimalSleepHours = 8;
+      mutator(d);
+    }, message || 'Check-in aktualisiert', emptyJournal);
+    writeJournalCache(data);
+    return { data, source: 'remote' };
+  }
+  async function mountCheckinBanner() {
+    const main = document.querySelector('main');
+    if (!main) return;
+    let data;
+    try { data = (await loadJournal()).data; } catch (e) { data = emptyJournal(); }
+    const now = viennaNow();
+    const today = now.date;
+    const yest = addDays(today, -1);
+    const tEntry = data.entries[today];
+    const yEntry = data.entries[yest];
+    const todayMiss = today >= JOURNAL_START && !journalComplete(tEntry, today);
+    const yestMiss = yest >= JOURNAL_START && !journalComplete(yEntry, yest);
+    if (!todayMiss && !yestMiss) return;
+    const el = document.createElement('div');
+    el.className = 'checkin-banner' + (todayMiss ? '' : ' is-yest');
+    el.setAttribute('role', 'status');
+    let body = '';
+    if (todayMiss) {
+      body += `<p><b>Tages-Check-in fehlt noch</b><br>Bitte Stress und Schlaf für heute eintragen – das ist Pflicht.</p>`;
+    }
+    if (yestMiss) {
+      body += todayMiss
+        ? `<p class="small" style="margin:6px 0 0">Gestern fehlt ebenfalls – <a href="tagebuch.html?date=${yest}">nachtragen</a>.</p>`
+        : `<p><b>Check-in von gestern fehlt noch</b><br>Bitte kurz nachtragen, damit die Woche vollständig bleibt.</p>`;
+    }
+    const href = todayMiss ? 'tagebuch.html' : 'tagebuch.html?date=' + yest;
+    const label = todayMiss ? 'Jetzt ausfüllen' : 'Gestern nachtragen';
+    el.innerHTML = `<div class="checkin-banner-text">${body}</div><a class="btn" href="${href}">${label}</a>`;
+    main.insertBefore(el, main.firstChild);
+  }
+
   /* ---------- UI ---------- */
   function nav(active) {
-    const items = [['index.html', 'heute', '⚖️', 'Heute'], ['verlauf.html', 'verlauf', '📉', 'Verlauf'], ['woche.html', 'woche', '📅', 'Woche'], ['rezepte.html', 'rezepte', '🍳', 'Rezepte'], ['einkaufsliste.html', 'einkauf', '🛒', 'Einkauf'], ['einstellungen.html', 'einstellungen', '⚙️', 'Mehr']];
+    const items = [['index.html', 'heute', '⚖️', 'Heute'], ['tagebuch.html', 'tag', '📔', 'Tag'], ['verlauf.html', 'verlauf', '📉', 'Verlauf'], ['woche.html', 'woche', '📅', 'Woche'], ['rezepte.html', 'rezepte', '🍳', 'Rezepte'], ['einkaufsliste.html', 'einkauf', '🛒', 'Einkauf'], ['einstellungen.html', 'einstellungen', '⚙️', 'Mehr']];
     const n = document.createElement('nav'); n.className = 'tabs';
     n.innerHTML = items.map(i => `<a href="${i[0]}" class="${i[1] === active ? 'on' : ''}"><span>${i[2]}</span>${i[3]}</a>`).join('');
     document.body.appendChild(n);
+    if (active !== 'tag') mountCheckinBanner().catch(() => {});
   }
   function setupCard() {
     return `<div class="card warn"><h2>Willkommen! Einmal einrichten 🔑</h2>
@@ -224,5 +324,5 @@
     }
     return rows;
   }
-  window.App = { CFG, SLOTS, getToken, setToken, clearToken, viennaNow, addDays, dow, weekStart, diffDays, dm, dmy, wdShort, isoWeek, fmt1, sgn, esc, defaultSlot, isDue, load, update, loadFile, updateFile, saveEntry, find, parseWeight, dailyAverages, regression, summary, nav, ensureData, weekSlots, ApiError, emptyPlan, eatenKey, loadPlan, savePlan, readPlanCache };
+  window.App = { CFG, SLOTS, getToken, setToken, clearToken, viennaNow, addDays, dow, weekStart, diffDays, dm, dmy, wdShort, isoWeek, fmt1, sgn, esc, defaultSlot, isDue, load, update, loadFile, updateFile, saveEntry, find, parseWeight, dailyAverages, regression, summary, nav, ensureData, weekSlots, ApiError, emptyPlan, eatenKey, loadPlan, savePlan, readPlanCache, JOURNAL_PATH, STRESS_KEYS, STRESS_VALS, emptyJournal, raidRequired, requiredStress, parseTime, sleepHours, fmtHours, journalMissing, journalComplete, loadJournal, saveJournal, readJournalCache, mountCheckinBanner, JOURNAL_START };
 })();
