@@ -236,150 +236,189 @@
     </svg>`;
   }
 
+  function kira(cx, cy, r, cls) {
+    const m = r * 0.14;
+    return `<path class="panda-sparkle ${cls || ''}" d="M${cx} ${cy - r}C${cx + m} ${cy - m} ${cx + m} ${cy - m} ${cx + r} ${cy}C${cx + m} ${cy + m} ${cx + m} ${cy + m} ${cx} ${cy + r}C${cx - m} ${cy + m} ${cx - m} ${cy + m} ${cx - r} ${cy}C${cx - m} ${cy - m} ${cx - m} ${cy - m} ${cx} ${cy - r}Z" fill="#efe3b8"/>`;
+  }
+  function heartPath(x, y, s, cls) {
+    /* Position am <g>, damit die CSS-Animation das SVG-transform nicht überschreibt. */
+    return `<g transform="translate(${x} ${y}) scale(${s})"><path class="panda-heart ${cls || ''}" d="M0 6c0-4 3.2-6.5 6.4-6.5 2.5 0 4.5 1.5 5.3 4 0.8-2.5 2.8-4 5.3-4C20.2-.5 23.4 2 23.4 6c0 8.2-11.7 14.6-11.7 14.6S0 14.2 0 6z" fill="#d4a0a8"/></g>`;
+  }
+  /* Ein Anime-Auge innerhalb des schwarzen Flecks. */
+  function animeEye(cx, cy, side, mood) {
+    const open = `<g class="panda-eye-open">`;
+    const close = `</g>`;
+    if (mood === 'happy') {
+      return `${open}
+        <ellipse cx="${cx}" cy="${cy}" rx="16.5" ry="19" fill="#f7f4ee"/>
+        <ellipse cx="${cx + (side === 'l' ? 0.6 : -0.6)}" cy="${cy + 1.2}" rx="12.2" ry="13.6" fill="#1c1e21"/>
+        <ellipse cx="${cx + (side === 'l' ? -5.2 : -4.4)}" cy="${cy - 5.8}" rx="5.6" ry="6.6" fill="#fff"/>
+        <circle cx="${cx + (side === 'l' ? 5.4 : 6)}" cy="${cy + 3.6}" r="2.5" fill="#fff"/>
+        <circle cx="${cx + (side === 'l' ? -7.2 : -6.4)}" cy="${cy + 2.2}" r="1.25" fill="#fff"/>
+      ${close}`;
+    }
+    if (mood === 'neutral') {
+      return `${open}
+        <ellipse cx="${cx}" cy="${cy}" rx="12" ry="13.2" fill="#f7f4ee"/>
+        <circle cx="${cx + (side === 'l' ? 0.4 : -0.4)}" cy="${cy + 0.8}" r="7.2" fill="#1c1e21"/>
+        <ellipse cx="${cx + (side === 'l' ? -3.2 : -2.6)}" cy="${cy - 3}" rx="3.2" ry="3.6" fill="#fff"/>
+        <circle cx="${cx + (side === 'l' ? 3.4 : 3.8)}" cy="${cy + 2.4}" r="1.35" fill="#fff"/>
+      ${close}`;
+    }
+    /* sad / verysad: große, wässrige Augen, Pupille etwas tiefer */
+    const drop = mood === 'verysad' ? 5.2 : 3.6;
+    const rx = mood === 'verysad' ? 17.2 : 16.4;
+    const ry = mood === 'verysad' ? 20.5 : 19.2;
+    const pr = mood === 'verysad' ? 8.2 : 9.2;
+    return `${open}
+      <ellipse cx="${cx}" cy="${cy + 1}" rx="${rx}" ry="${ry}" fill="#f7f4ee"/>
+      <ellipse cx="${cx + (side === 'l' ? 0.4 : -0.4)}" cy="${cy + drop}" rx="${pr}" ry="${pr + 1.1}" fill="#1c1e21"/>
+      <ellipse cx="${cx}" cy="${cy + ry * 0.42}" rx="${rx * 0.72}" ry="${ry * 0.28}" fill="#b8d4e8" opacity=".55"/>
+      <ellipse cx="${cx + (side === 'l' ? -4.6 : -4)}" cy="${cy - 4.4}" rx="4.4" ry="5" fill="#fff" opacity=".92"/>
+      <circle cx="${cx + (side === 'l' ? 5 : 5.4)}" cy="${cy + 2}" r="1.7" fill="#fff" opacity=".85"/>
+    ${close}`;
+  }
+
   function pandaSvg(mood) {
     const happyish = mood === 'happy' || mood === 'veryhappy';
     const sadish = mood === 'sad' || mood === 'verysad';
-    const eyesOpen = mood !== 'veryhappy';
 
     let eyes;
     if (mood === 'veryhappy') {
+      /* Geschlossene glückliche Augen (^ ^), dick und rund, auf den Flecken */
       eyes = `
-        <path d="M66 96c8-10 24-10 28 0" fill="none" stroke="#f4f0e6" stroke-width="3.4" stroke-linecap="round"/>
-        <path d="M146 96c-8-10-24-10-28 0" fill="none" stroke="#f4f0e6" stroke-width="3.4" stroke-linecap="round"/>`;
-    } else if (mood === 'sad' || mood === 'verysad') {
-      const y = mood === 'verysad' ? 100 : 98;
-      eyes = `
-        <g class="panda-eye-open">
-          <ellipse cx="78" cy="${y}" rx="7.2" ry="8.2" fill="#f4f0e6"/>
-          <ellipse cx="78.4" cy="${y + 2.4}" rx="4.1" ry="4.6" fill="#1c1e21"/>
-          <circle cx="80.6" cy="${y}" r="1.5" fill="#fff"/>
-        </g>
-        <g class="panda-eye-open">
-          <ellipse cx="122" cy="${y}" rx="7.2" ry="8.2" fill="#f4f0e6"/>
-          <ellipse cx="121.6" cy="${y + 2.4}" rx="4.1" ry="4.6" fill="#1c1e21"/>
-          <circle cx="123.8" cy="${y}" r="1.5" fill="#fff"/>
-        </g>`;
+        <path d="M52 114c10-18 28-18 38 0" fill="none" stroke="#f4f0e6" stroke-width="6.2" stroke-linecap="round"/>
+        <path d="M148 114c-10-18-28-18-38 0" fill="none" stroke="#f4f0e6" stroke-width="6.2" stroke-linecap="round"/>`;
     } else {
-      /* happy / neutral: aufmerksame, runde Augen */
-      const ry = mood === 'happy' ? 8.6 : 9.2;
-      const pupil = mood === 'happy' ? 4.4 : 4.8;
-      eyes = `
-        <g class="panda-eye-open">
-          <ellipse cx="78" cy="96" rx="7.6" ry="${ry}" fill="#f4f0e6"/>
-          <ellipse cx="79" cy="97.2" rx="${pupil}" ry="${pupil + 0.4}" fill="#1c1e21"/>
-          <circle cx="81.4" cy="94.6" r="1.7" fill="#fff"/>
-        </g>
-        <g class="panda-eye-open">
-          <ellipse cx="122" cy="96" rx="7.6" ry="${ry}" fill="#f4f0e6"/>
-          <ellipse cx="123" cy="97.2" rx="${pupil}" ry="${pupil + 0.4}" fill="#1c1e21"/>
-          <circle cx="125.4" cy="94.6" r="1.7" fill="#fff"/>
-        </g>`;
+      eyes = animeEye(69, 114, 'l', mood) + animeEye(131, 114, 'r', mood);
     }
 
     let brows = '';
     if (mood === 'sad') {
-      brows = `<path d="M60 72c7 5 16 6 24 2" fill="none" stroke="#1c1e21" stroke-width="2.2" stroke-linecap="round"/>
-               <path d="M116 74c8 4 17 3 24-2" fill="none" stroke="#1c1e21" stroke-width="2.2" stroke-linecap="round"/>`;
+      brows = `<path d="M52 78c8 6 20 7 30 2" fill="none" stroke="#1c1e21" stroke-width="2.4" stroke-linecap="round"/>
+               <path d="M118 80c10 5 22 4 30-2" fill="none" stroke="#1c1e21" stroke-width="2.4" stroke-linecap="round"/>`;
     } else if (mood === 'verysad') {
-      brows = `<path d="M58 74c8 6 18 7 26 2" fill="none" stroke="#1c1e21" stroke-width="2.3" stroke-linecap="round"/>
-               <path d="M116 76c8 5 18 4 26-2" fill="none" stroke="#1c1e21" stroke-width="2.3" stroke-linecap="round"/>`;
+      brows = `<path d="M50 80c9 8 22 8 32 2" fill="none" stroke="#1c1e21" stroke-width="2.6" stroke-linecap="round"/>
+               <path d="M118 82c10 6 23 5 32-2" fill="none" stroke="#1c1e21" stroke-width="2.6" stroke-linecap="round"/>`;
     }
 
     let mouth;
     if (mood === 'veryhappy') {
-      mouth = `
-        <path d="M88 122c8 14 16 14 24 0" fill="none" stroke="#1c1e21" stroke-width="2.6" stroke-linecap="round"/>
-        <path d="M96 124c4 8 8 8 12 0" fill="#e8a9a4" stroke="#1c1e21" stroke-width="1.2"/>`;
+      mouth = `<path d="M86 154c4 9 10 9 14 0c4 9 10 9 14 0" fill="none" stroke="#1c1e21" stroke-width="2.6" stroke-linecap="round"/>`;
     } else if (mood === 'happy') {
-      mouth = `<path d="M90 122c7 10 13 10 20 0" fill="none" stroke="#1c1e21" stroke-width="2.5" stroke-linecap="round"/>`;
+      mouth = `<path d="M88 154c3.5 8 9 8 12 0c3.5 8 9 8 12 0" fill="none" stroke="#1c1e21" stroke-width="2.5" stroke-linecap="round"/>`;
     } else if (mood === 'neutral') {
-      mouth = `<path d="M94 124c4 5 8 5 12 0" fill="none" stroke="#1c1e21" stroke-width="2.3" stroke-linecap="round"/>`;
+      mouth = `<path d="M94 155c2.6 5 5.4 5 8 0c2.6 5 5.4 5 8 0" fill="none" stroke="#1c1e21" stroke-width="2.2" stroke-linecap="round"/>`;
     } else if (mood === 'sad') {
-      mouth = `<path d="M90 128c7-7 13-7 20 0" fill="none" stroke="#1c1e21" stroke-width="2.4" stroke-linecap="round"/>`;
+      mouth = `<path d="M90 160c3.2-2.4 6.5 2.8 10 0c3.2-2.6 6.5 2.6 10 0" fill="none" stroke="#1c1e21" stroke-width="2.3" stroke-linecap="round"/>`;
     } else {
-      mouth = `<path d="M88 130c8-9 16-9 24 0" fill="none" stroke="#1c1e21" stroke-width="2.5" stroke-linecap="round"/>`;
+      /* verysad: typischer Anime-Schmollmund (へ), kein Lächeln */
+      mouth = `<path d="M88 160l12-9 12 9" fill="none" stroke="#1c1e21" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>`;
     }
 
-    const tear = mood === 'verysad'
-      ? `<path class="panda-tear" d="M58 118c0 0 8 12 0 16-6-2-7-10 0-16z" fill="#8eb4c8" opacity=".9"/>`
-      : '';
+    const blushOp = happyish ? '.8' : (mood === 'neutral' ? '.55' : '.4');
+    const blushLines = happyish ? `
+      <g class="panda-blush-lines" stroke="#e8a9a4" stroke-width="1.7" stroke-linecap="round" opacity=".7">
+        <path d="M30 128l6.5 5.5M26 135l6.5 5.5M35 123l6 5"/>
+        <path d="M164 128l6.5-5.5M168 135l6.5-5.5M159 123l6-5"/>
+      </g>` : '';
 
-    const hearts = mood === 'veryhappy'
-      ? `<g class="panda-hearts" fill="#d4a0a0" aria-hidden="true">
-           <path class="panda-heart h1" d="M10 40c0-5 4-8.5 8.2-8.5 3.2 0 5.8 1.8 6.8 5.2 1-3.4 3.6-5.2 6.8-5.2 4.2 0 8.2 3.5 8.2 8.5 0 10.5-15 18.5-15 18.5S10 50.5 10 40z"/>
-           <path class="panda-heart h2" d="M168 44c0-5 4-8 8-8 3 0 5.5 1.6 6.5 5 1-3.4 3.5-5 6.5-5 4 0 8 3 8 8 0 10-14.5 18-14.5 18S168 54 168 44z"/>
-         </g>`
-      : '';
+    let tears = '';
+    if (mood === 'sad') {
+      tears = `<path class="panda-tear" d="M48 140c0 0 9 14 0 20-7-2.4-8.2-12.5 0-20z" fill="#9fc0d4" opacity=".95"/>
+               <ellipse class="panda-tear" cx="46.6" cy="146" rx="1.7" ry="2.6" fill="#fff" opacity=".45"/>`;
+    } else if (mood === 'verysad') {
+      tears = `
+        <path class="panda-tear-stream" d="M50 138c1 8 0 14-1 20" fill="none" stroke="#9fc0d4" stroke-width="2.4" stroke-linecap="round" opacity=".85"/>
+        <path class="panda-tear" d="M49 158c0 0 7 11 0 15-5.5-1.8-6.4-9.5 0-15z" fill="#9fc0d4"/>
+        <path class="panda-tear-stream" d="M150 138c-1 7 0 13 1 18" fill="none" stroke="#9fc0d4" stroke-width="2.2" stroke-linecap="round" opacity=".7"/>
+        <path class="panda-tear" d="M151 154c0 0 6 9 0 12-4.5-1.5-5.4-7.5 0-12z" fill="#9fc0d4" opacity=".85"/>
+        <!-- Schweißperle, typisch Anime, an der Schläfe -->
+        <g class="panda-sweat">
+          <path d="M26 62c0 0 12 22 0 30C14 84 26 62 26 62z" fill="#b7cdd8" stroke="#9bb0bc" stroke-width=".8"/>
+          <ellipse cx="24" cy="74" rx="2.4" ry="4" fill="#fff" opacity=".5"/>
+        </g>`;
+    }
 
-    /* Arme + Bambus: glücklich hält er eine Stange, sonst ruhen die Pfoten. */
+    const extras = mood === 'veryhappy' ? `
+        ${heartPath(8, 48, 0.85, 'h1')}
+        ${heartPath(154, 24, 0.7, 'h2')}
+        ${heartPath(168, 78, 0.45, 'h1')}
+        ${kira(22, 92, 8, 's1')}
+        ${kira(178, 100, 6, 's2')}
+        ${kira(100, 22, 6.5, 's3')}
+        ${kira(42, 28, 5, 's2')}
+        ${kira(156, 52, 4.5, 's1')}
+      ` : (mood === 'happy' ? `
+        ${kira(24, 86, 5.5, 's1')}
+        ${kira(176, 90, 4.5, 's2')}
+      ` : '');
+
+    /* Stummelarme + Bambus. Glücklich hält er eine Stange neben dem Kopf. */
     let arms, held;
     if (happyish) {
       held = `
         <g class="panda-held-bamboo">
-          <rect x="118" y="148" width="8" height="78" rx="3" transform="rotate(18 122 187)" fill="#6aa57a"/>
-          <path d="M120 162h8M121 186h8M122 208h8" stroke="#24352b" stroke-width="1.1" opacity=".35" transform="rotate(18 122 187)"/>
-          <path d="M148 142c8-8 16-10 16-10s-2 10-9 16c-3 2.6-7 4-10 5 0-4 1-8 3-11z" fill="#8fb89a"/>
-          <path d="M142 136c-7-5-13-6-13-6s1.4 8 7 13c2.6 2.2 6 3.4 8.5 3.8-.2-4-1-8-2.5-10.8z" fill="#8fb89a"/>
+          <rect x="150" y="118" width="7" height="92" rx="3" transform="rotate(16 153.5 164)" fill="#6aa57a"/>
+          <path d="M151 140h7M152 166h7M153 192h7" stroke="#24352b" stroke-width="1.05" opacity=".35" transform="rotate(16 153.5 164)"/>
+          <path d="M172 114c7-8 15-10 15-10s-1.8 10-8.5 16c-2.8 2.4-6.6 3.8-9.6 4.6.2-4 .8-7.4 3.1-10.6z" fill="#8fb89a"/>
+          <path d="M166 108c-6.5-5-13-6-13-6s1.2 8 6.8 13c2.4 2.1 5.6 3.2 8 3.6-.2-3.8-1-7.4-1.8-10.6z" fill="#8fb89a"/>
         </g>`;
       arms = `
-        <ellipse cx="58" cy="188" rx="22" ry="16" transform="rotate(-28 58 188)" fill="#1c1e21"/>
-        <ellipse cx="48" cy="198" rx="14" ry="11" transform="rotate(-10 48 198)" fill="#1c1e21"/>
-        <ellipse cx="142" cy="196" rx="22" ry="16" transform="rotate(32 142 196)" fill="#1c1e21"/>
-        <ellipse cx="154" cy="206" rx="13" ry="10" fill="#1c1e21"/>`;
+        <ellipse cx="60" cy="198" rx="16" ry="13" transform="rotate(-22 60 198)" fill="#1c1e21"/>
+        <ellipse cx="52" cy="206" rx="11" ry="9" fill="#1c1e21"/>
+        <ellipse cx="146" cy="202" rx="16" ry="13" transform="rotate(28 146 202)" fill="#1c1e21"/>
+        <ellipse cx="156" cy="210" rx="11" ry="9" fill="#1c1e21"/>`;
     } else if (sadish) {
       held = '';
       arms = `
-        <ellipse cx="54" cy="200" rx="20" ry="15" transform="rotate(-8 54 200)" fill="#1c1e21"/>
-        <ellipse cx="42" cy="210" rx="13" ry="10" fill="#1c1e21"/>
-        <ellipse cx="146" cy="200" rx="20" ry="15" transform="rotate(8 146 200)" fill="#1c1e21"/>
-        <ellipse cx="158" cy="210" rx="13" ry="10" fill="#1c1e21"/>`;
+        <ellipse cx="58" cy="208" rx="15" ry="12" transform="rotate(-6 58 208)" fill="#1c1e21"/>
+        <ellipse cx="48" cy="216" rx="10" ry="8.5" fill="#1c1e21"/>
+        <ellipse cx="142" cy="208" rx="15" ry="12" transform="rotate(6 142 208)" fill="#1c1e21"/>
+        <ellipse cx="152" cy="216" rx="10" ry="8.5" fill="#1c1e21"/>`;
     } else {
       held = '';
       arms = `
-        <ellipse cx="62" cy="200" rx="20" ry="14" transform="rotate(-22 62 200)" fill="#1c1e21"/>
-        <ellipse cx="58" cy="210" rx="13" ry="10" fill="#1c1e21"/>
-        <ellipse cx="138" cy="200" rx="20" ry="14" transform="rotate(22 138 200)" fill="#1c1e21"/>
-        <ellipse cx="142" cy="210" rx="13" ry="10" fill="#1c1e21"/>`;
+        <ellipse cx="64" cy="206" rx="15" ry="12" transform="rotate(-16 64 206)" fill="#1c1e21"/>
+        <ellipse cx="60" cy="214" rx="10.5" ry="8.5" fill="#1c1e21"/>
+        <ellipse cx="136" cy="206" rx="15" ry="12" transform="rotate(16 136 206)" fill="#1c1e21"/>
+        <ellipse cx="140" cy="214" rx="10.5" ry="8.5" fill="#1c1e21"/>`;
     }
 
-    const cheekOp = happyish ? '.7' : (mood === 'neutral' ? '.45' : '.28');
-
-    return `<svg class="panda-svg mood-${mood}" viewBox="0 0 200 260" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
-      ${hearts}
-      <ellipse class="panda-mat" cx="100" cy="246" rx="74" ry="12" fill="#24352b"/>
-      <!-- Ohren -->
-      <circle cx="46" cy="62" r="24" fill="#1c1e21"/>
-      <circle cx="154" cy="62" r="24" fill="#1c1e21"/>
-      <circle cx="48" cy="65" r="11" fill="#3a3236"/>
-      <circle cx="152" cy="65" r="11" fill="#3a3236"/>
-      <!-- Körper -->
-      <ellipse cx="100" cy="186" rx="62" ry="52" fill="#f4f0e6"/>
-      <!-- schwarze Seiten / Schultern -->
-      <ellipse cx="48" cy="178" rx="22" ry="32" fill="#1c1e21"/>
-      <ellipse cx="152" cy="178" rx="22" ry="32" fill="#1c1e21"/>
+    return `<svg class="panda-svg mood-${mood}" viewBox="0 0 200 250" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+      ${extras}
+      <ellipse class="panda-mat" cx="100" cy="238" rx="62" ry="9" fill="#24352b"/>
+      <!-- Kleine runde Ohren -->
+      <circle cx="50" cy="40" r="17" fill="#1c1e21"/>
+      <circle cx="150" cy="40" r="17" fill="#1c1e21"/>
+      <circle cx="52" cy="42" r="7.5" fill="#5a4548"/>
+      <circle cx="148" cy="42" r="7.5" fill="#5a4548"/>
+      <!-- Winziger, pummeliger Körper -->
+      <ellipse cx="100" cy="202" rx="42" ry="28" fill="#f4f0e6"/>
+      <ellipse cx="100" cy="206" rx="22" ry="16" fill="#fffaf4" opacity=".7"/>
       ${held}
       ${arms}
-      <!-- Füße -->
-      <ellipse cx="70" cy="232" rx="22" ry="14" fill="#1c1e21"/>
-      <ellipse cx="130" cy="232" rx="22" ry="14" fill="#1c1e21"/>
-      <ellipse cx="70" cy="234" rx="8" ry="4.5" fill="#3a3236" opacity=".8"/>
-      <ellipse cx="130" cy="234" rx="8" ry="4.5" fill="#3a3236" opacity=".8"/>
-      <!-- Kopf -->
-      <circle cx="100" cy="92" r="62" fill="#f4f0e6"/>
-      <clipPath id="panda-head-clip"><circle cx="100" cy="92" r="62"/></clipPath>
-      <!-- Augenflecken -->
-      <ellipse cx="76" cy="96" rx="18" ry="22" transform="rotate(-20 76 96)" fill="#1c1e21"/>
-      <ellipse cx="124" cy="96" rx="18" ry="22" transform="rotate(20 124 96)" fill="#1c1e21"/>
+      <!-- Stummel-Füße -->
+      <ellipse cx="76" cy="226" rx="15" ry="8" fill="#1c1e21"/>
+      <ellipse cx="124" cy="226" rx="15" ry="8" fill="#1c1e21"/>
+      <!-- Riesen-Kopf -->
+      <circle cx="100" cy="108" r="76" fill="#f4f0e6"/>
+      <ellipse cx="78" cy="70" rx="28" ry="16" fill="#fff" opacity=".18"/>
+      <clipPath id="panda-head-clip"><circle cx="100" cy="108" r="76"/></clipPath>
+      <!-- Große Augenflecken -->
+      <ellipse cx="68" cy="112" rx="28" ry="34" transform="rotate(-10 68 112)" fill="#1c1e21"/>
+      <ellipse cx="132" cy="112" rx="28" ry="34" transform="rotate(10 132 112)" fill="#1c1e21"/>
       <g clip-path="url(#panda-head-clip)">${brows}</g>
       ${eyes}
-      <!-- Schnauze -->
-      <ellipse cx="100" cy="118" rx="22" ry="16" fill="#fffaf4"/>
-      <ellipse cx="100" cy="112" rx="8" ry="5.6" fill="#1c1e21"/>
-      <ellipse cx="97.6" cy="110.4" rx="2.1" ry="1.4" fill="#efe8dc" opacity=".7"/>
+      <!-- Winzige Nase -->
+      <ellipse cx="100" cy="145" rx="4.2" ry="3.1" fill="#1c1e21"/>
+      <ellipse cx="98.6" cy="144" rx="1.3" ry="0.9" fill="#efe8dc" opacity=".8"/>
       ${mouth}
-      <ellipse cx="58" cy="118" rx="12" ry="7" fill="#e8b4b0" opacity="${cheekOp}"/>
-      <ellipse cx="142" cy="118" rx="12" ry="7" fill="#e8b4b0" opacity="${cheekOp}"/>
-      ${tear}
+      <!-- Rosa Bäckchen -->
+      <ellipse cx="40" cy="140" rx="16" ry="11" fill="#f0b4b0" opacity="${blushOp}"/>
+      <ellipse cx="160" cy="140" rx="16" ry="11" fill="#f0b4b0" opacity="${blushOp}"/>
+      ${blushLines}
+      ${tears}
     </svg>`;
   }
 
