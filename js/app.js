@@ -1,0 +1,170 @@
+/* Abnehm-Tracker – gemeinsame Funktionen. Keine Daten und kein Token in diesem Code. */
+(function () {
+  'use strict';
+  const CFG = {
+    owner: 'KamiShifuji', repo: 'abnehm-tracker-daten', path: 'weights.json',
+    tz: 'Europe/Vienna',
+    slots: { morgens: { label: 'Morgens', time: '09:00', due: 9 * 60 }, abends: { label: 'Abends', time: '19:30', due: 19 * 60 + 30 } },
+    tokenKey: 'abnehm_token_v1'
+  };
+  const WD = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'];
+  const SLOTS = ['morgens', 'abends'];
+
+  /* ---------- Token ---------- */
+  const getToken = () => { try { return localStorage.getItem(CFG.tokenKey) || ''; } catch (e) { return ''; } };
+  const setToken = t => localStorage.setItem(CFG.tokenKey, t.trim());
+  const clearToken = () => localStorage.removeItem(CFG.tokenKey);
+
+  /* ---------- Datum (Europe/Vienna) ---------- */
+  function viennaNow(d) {
+    const p = new Intl.DateTimeFormat('en-CA', { timeZone: CFG.tz, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(d || new Date());
+    const o = {}; p.forEach(x => o[x.type] = x.value);
+    return { date: `${o.year}-${o.month}-${o.day}`, minutes: (+o.hour) * 60 + (+o.minute) };
+  }
+  const P = s => new Date(s + 'T00:00:00Z');
+  const F = d => d.toISOString().slice(0, 10);
+  const addDays = (s, n) => { const d = P(s); d.setUTCDate(d.getUTCDate() + n); return F(d); };
+  const dow = s => (P(s).getUTCDay() + 6) % 7;
+  const weekStart = s => addDays(s, -dow(s));
+  const diffDays = (a, b) => Math.round((P(b) - P(a)) / 86400000);
+  const dm = s => { const [y, m, d] = s.split('-'); return `${d}.${m}.`; };
+  const dmy = s => { const [y, m, d] = s.split('-'); return `${d}.${m}.${y}`; };
+  const wdShort = s => WD[dow(s)];
+  function isoWeek(s) {
+    const d = P(s); const day = (d.getUTCDay() + 6) % 7; d.setUTCDate(d.getUTCDate() - day + 3);
+    const first = new Date(Date.UTC(d.getUTCFullYear(), 0, 4));
+    const wk = 1 + Math.round(((d - first) / 86400000 - 3 + ((first.getUTCDay() + 6) % 7)) / 7);
+    return { year: d.getUTCFullYear(), week: wk };
+  }
+  const fmt1 = n => (Math.round(n * 10) / 10).toFixed(1).replace('.', ',');
+  const sgn = n => (n > 0 ? '+' : n < 0 ? '−' : '±') + fmt1(Math.abs(n));
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const defaultSlot = now => (now.minutes < 14 * 60 ? 'morgens' : 'abends');
+  const isDue = (date, slot, now) => date < now.date || (date === now.date && now.minutes >= CFG.slots[slot].due);
+
+  /* ---------- GitHub Contents API ---------- */
+  const API = () => `https://api.github.com/repos/${CFG.owner}/${CFG.repo}/contents/${CFG.path}`;
+  const headers = () => ({ Authorization: 'Bearer ' + getToken(), Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' });
+  const b64dec = b => { const bin = atob(b.replace(/\s/g, '')); const u = Uint8Array.from(bin, c => c.charCodeAt(0)); return new TextDecoder().decode(u); };
+  const b64enc = s => { const u = new TextEncoder().encode(s); let bin = ''; u.forEach(c => bin += String.fromCharCode(c)); return btoa(bin); };
+  class ApiError extends Error { constructor(msg, status) { super(msg); this.status = status; } }
+  function explain(status) {
+    if (status === 401) return 'Der Zugangs-Token ist ungültig oder abgelaufen. Bitte unter „Einstellungen“ einen neuen Token eintragen.';
+    if (status === 403) return 'Keine Berechtigung (oder zu viele Anfragen). Prüfe unter „Einstellungen“, ob der Token „Contents: Read and write“ hat.';
+    if (status === 404) return 'Daten nicht gefunden. Der Token hat evtl. keinen Zugriff auf das Daten-Repository „abnehm-tracker-daten“.';
+    return 'GitHub-Fehler (' + status + '). Bitte später nochmal versuchen.';
+  }
+  async function load() {
+    let r;
+    try { r = await fetch(API() + '?t=' + Date.now(), { headers: headers(), cache: 'no-store' }); }
+    catch (e) { throw new ApiError('Keine Internetverbindung.', 0); }
+    if (!r.ok) throw new ApiError(explain(r.status), r.status);
+    const j = await r.json();
+    const data = JSON.parse(b64dec(j.content));
+    if (!data.entries) data.entries = [];
+    return { data, sha: j.sha };
+  }
+  async function update(mutator, message) {
+    for (let attempt = 0; attempt < 4; attempt++) {
+      const { data, sha } = await load();
+      mutator(data);
+      data.entries.sort((a, b) => (a.date + a.slot).localeCompare(b.date + b.slot));
+      data.updated = new Date().toISOString();
+      let r;
+      try {
+        r = await fetch(API(), { method: 'PUT', headers: headers(), body: JSON.stringify({ message: message || 'Update', content: b64enc(JSON.stringify(data, null, 2) + '\n'), sha }) });
+      } catch (e) { throw new ApiError('Keine Internetverbindung.', 0); }
+      if (r.ok) return data;
+      if (r.status === 409 || r.status === 422) { await new Promise(res => setTimeout(res, 300 * (attempt + 1))); continue; } // sha-Konflikt: neu laden und nochmal
+      throw new ApiError(explain(r.status), r.status);
+    }
+    throw new ApiError('Speichern hat wegen gleichzeitiger Änderungen nicht geklappt. Bitte nochmal versuchen.', 409);
+  }
+  function parseWeight(str) {
+    const n = parseFloat(String(str).replace(',', '.').trim());
+    return isFinite(n) ? Math.round(n * 10) / 10 : NaN;
+  }
+  async function saveEntry(date, slot, weight) {
+    return update(d => {
+      const e = { date, slot, weight, ts: new Date().toISOString() };
+      const i = d.entries.findIndex(x => x.date === date && x.slot === slot);
+      if (i >= 0) d.entries[i] = e; else d.entries.push(e);
+    }, `Gewicht ${date} ${slot}`);
+  }
+  const find = (data, date, slot) => data.entries.find(e => e.date === date && e.slot === slot);
+
+  /* ---------- Statistik ---------- */
+  function dailyAverages(entries) {
+    const m = {};
+    entries.forEach(e => { (m[e.date] = m[e.date] || []).push(e.weight); });
+    return Object.keys(m).sort().map(date => ({ date, avg: m[date].reduce((a, b) => a + b, 0) / m[date].length }));
+  }
+  function regression(days, startDate) {
+    const n = days.length; if (n < 2) return null;
+    const xs = days.map(d => diffDays(startDate, d.date)), ys = days.map(d => d.avg);
+    const mx = xs.reduce((a, b) => a + b, 0) / n, my = ys.reduce((a, b) => a + b, 0) / n;
+    let sxx = 0, sxy = 0; xs.forEach((x, i) => { sxx += (x - mx) ** 2; sxy += (x - mx) * (ys[i] - my); });
+    if (sxx === 0) return null;
+    const slope = sxy / sxx; return { slope, intercept: my - slope * mx, at: x => my + slope * (x - mx) };
+  }
+  function latest(entries) { return entries.slice().sort((a, b) => (a.date + a.slot).localeCompare(b.date + b.slot)).pop(); }
+  /* Trend, Prognose */
+  function summary(data) {
+    const start = data.start, goal = data.goal;
+    const days = dailyAverages(data.entries);
+    const reg = days.length >= 3 ? regression(days, start.date) : null;
+    const last = latest(data.entries);
+    const cur = last ? last.weight : start.weight;
+    const out = { start, goal, days, reg, cur, lost: start.weight - cur, toGo: Math.max(0, cur - goal), perWeek: null, eta: null, reached: cur <= goal };
+    if (reg) {
+      out.perWeek = reg.slope * 7;
+      if (reg.slope < 0) {
+        const lastX = diffDays(start.date, days[days.length - 1].date);
+        const fitNow = reg.at(lastX);
+        const rest = Math.max(0, (fitNow - goal) / -reg.slope);
+        if (rest < 3650) out.eta = addDays(days[days.length - 1].date, Math.ceil(rest));
+      }
+    }
+    return out;
+  }
+
+  /* ---------- UI ---------- */
+  function nav(active) {
+    const items = [['index.html', 'heute', '⚖️', 'Heute'], ['verlauf.html', 'verlauf', '📉', 'Verlauf'], ['woche.html', 'woche', '📅', 'Woche'], ['rezepte.html', 'rezepte', '🍳', 'Rezepte'], ['einstellungen.html', 'einstellungen', '⚙️', 'Einstellungen']];
+    const n = document.createElement('nav'); n.className = 'tabs';
+    n.innerHTML = items.map(i => `<a href="${i[0]}" class="${i[1] === active ? 'on' : ''}"><span>${i[2]}</span>${i[3]}</a>`).join('');
+    document.body.appendChild(n);
+  }
+  function setupCard() {
+    return `<div class="card warn"><h2>Willkommen! Einmal einrichten 🔑</h2>
+      <p>Damit deine Gewichte sicher gespeichert werden, braucht diese Seite einmalig einen Zugangs-Schlüssel (Token). Das dauert ca. 3 Minuten.</p>
+      <a class="btn" href="einstellungen.html">Jetzt einrichten</a></div>`;
+  }
+  /* lädt Daten oder zeigt Setup/Fehler. Gibt data oder null zurück. */
+  async function ensureData(root) {
+    if (!getToken()) { root.innerHTML = setupCard(); return null; }
+    root.innerHTML = '<div class="card">Lade Daten …</div>';
+    try { const { data } = await load(); return data; }
+    catch (e) {
+      root.innerHTML = `<div class="card bad"><h2>Das hat nicht geklappt</h2><p>${esc(e.message)}</p><a class="btn sec" href="einstellungen.html">Zu den Einstellungen</a><button class="sec" onclick="location.reload()">Nochmal versuchen</button></div>`;
+      return null;
+    }
+  }
+  /* alle Slots (Datum+Slot) einer Woche mit Status */
+  function weekSlots(data, ws, now) {
+    const rows = [];
+    for (let i = 0; i < 7; i++) {
+      const date = addDays(ws, i);
+      const r = { date, slots: {} };
+      SLOTS.forEach(s => {
+        const e = find(data, date, s);
+        const required = date >= data.start.date;
+        const due = isDue(date, s, now);
+        r.slots[s] = { entry: e, required, due, status: e ? 'done' : (required && due ? 'miss' : 'na') };
+      });
+      rows.push(r);
+    }
+    return rows;
+  }
+  window.App = { CFG, SLOTS, getToken, setToken, clearToken, viennaNow, addDays, dow, weekStart, diffDays, dm, dmy, wdShort, isoWeek, fmt1, sgn, esc, defaultSlot, isDue, load, update, saveEntry, find, parseWeight, dailyAverages, regression, summary, nav, ensureData, weekSlots, ApiError };
+})();

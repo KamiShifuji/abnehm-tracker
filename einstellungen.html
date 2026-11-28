@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#d1603d">
+<title>Einstellungen · Abnehm-Tracker</title><link rel="stylesheet" href="css/style.css"></head><body><main>
+<h1>Einstellungen ⚙️</h1>
+<p class="sub">Einmal einrichten, dann läuft alles von selbst.</p>
+<div class="card" id="status"></div>
+<div class="card"><h2>Zugangs-Token eintragen</h2>
+<label for="tok">Token (beginnt mit <code>github_pat_</code>)</label>
+<input type="password" id="tok" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="github_pat_…">
+<button id="save">Speichern &amp; testen</button>
+<button id="del" class="sec">Token von diesem Gerät löschen</button>
+<div id="msg" class="msg"></div>
+<p class="small">Der Token wird nur in diesem Browser auf diesem Gerät gespeichert, nirgends sonst. Auf jedem neuen Handy/PC muss er einmal eingetragen werden.</p></div>
+<div class="card"><h2>So bekommst du den Token (ca. 3 Minuten)</h2>
+<ol class="steps">
+<li>Am PC oder Handy bei GitHub mit dem Konto <b>KamiShifuji</b> einloggen.</li>
+<li>Diese Seite öffnen: <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">github.com/settings/personal-access-tokens/new</a></li>
+<li><b>Token name:</b> z. B. <code>Abnehm-Tracker</code></li>
+<li><b>Expiration:</b> „Custom“ wählen und ein Datum ca. 1 Jahr voraus (oder 90 Tage – dann muss er danach erneuert werden).</li>
+<li><b>Resource owner:</b> <code>KamiShifuji</code> lassen.</li>
+<li><b>Repository access:</b> „<b>Only select repositories</b>“ wählen und <b>nur</b> <code>abnehm-tracker-daten</code> auswählen (nichts anderes!).</li>
+<li>Bei <b>Permissions</b> auf „Add permissions“ → <b>Repository permissions</b> → <b>Contents</b> auf <b>„Read and write“</b> stellen. (Metadata „Read-only“ kommt automatisch dazu.) Sonst nichts ändern.</li>
+<li>Unten auf <b>„Generate token“</b> klicken und bestätigen.</li>
+<li>Den angezeigten Token <b>sofort kopieren</b> (er wird nur einmal gezeigt) und oben einfügen → „Speichern &amp; testen“.</li>
+</ol>
+<p class="small">Tipp: Danach die Seite zum Startbildschirm hinzufügen (Teilen-Menü bzw. Browser-Menü → „Zum Startbildschirm“), dann ist sie wie eine App.</p></div>
+</main>
+<script src="js/app.js"></script><script src="js/einstellungen.js"></script></body></html>
