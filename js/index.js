@@ -1,14 +1,35 @@
 (async function () {
   const A = App; A.nav('heute');
   const root = document.getElementById('root');
-  const data = await A.ensureData(root); if (!data) return;
+  const journalP = A.loadJournal().catch(() => ({ data: A.emptyJournal() }));
+  const data = await A.ensureData(root);
+  const journal = (await journalP).data || A.emptyJournal();
+  const demoMood = Panda.demoFromQuery();
+  if (!data && !demoMood) return;
   const now = A.viennaNow();
   const q = new URLSearchParams(location.search);
   const S = A.CFG.slots;
   let sel = { date: q.get('date') || now.date, slot: q.get('slot') || A.defaultSlot(now) };
   if (!/^\d{4}-\d{2}-\d{2}$/.test(sel.date) || !S[sel.slot]) sel = { date: now.date, slot: A.defaultSlot(now) };
+  let bouncePanda = false;
+
+  function pandaHtml() {
+    return Panda.render({ weightData: data, journal, now, demo: demoMood });
+  }
+  function mountPanda(wrap) {
+    const card = wrap.querySelector('.panda-card');
+    if (bouncePanda && card) card.dataset.bounce = '1';
+    bouncePanda = false;
+    Panda.bind(card);
+  }
 
   function render() {
+    if (demoMood) { const b = document.querySelector('.checkin-banner'); if (b) b.remove(); }
+    if (!data) {
+      root.innerHTML = pandaHtml();
+      mountPanda(root);
+      return;
+    }
     const sum = A.summary(data);
     const t = s => A.find(data, now.date, s);
     const slotBox = s => {
@@ -50,6 +71,8 @@
       <div class="stat"><small>Noch bis ${A.fmt1(sum.goal)} kg</small><b>${A.fmt1(sum.toGo)} kg</b></div>
       <div class="stat wide"><small>Fortschritt zum Ziel</small><div class="bar"><div style="width:${prog}%"></div></div></div>
     </div>`;
+    root.innerHTML = pandaHtml() + root.innerHTML;
+    mountPanda(root);
     bind();
   }
   function bind() {
@@ -77,6 +100,7 @@
         Object.assign(data, nd);
         history.replaceState(null, '', 'index.html');
         sel = { date: now.date, slot: A.defaultSlot(now) };
+        bouncePanda = true;
         render();
         const m = document.getElementById('msg'); m.className = 'msg show ok'; m.textContent = `Gespeichert: ${A.fmt1(val)} kg ✓ Super gemacht!`;
       } catch (e) { btn.disabled = false; btn.textContent = 'Speichern'; show(e.message, 'err'); }

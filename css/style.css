@@ -141,7 +141,8 @@ code{background:var(--inset);padding:1px 6px;border-radius:6px;overflow-wrap:bre
   .chart-box{height:520px}
   #list{grid-template-columns:repeat(3,1fr);gap:18px}
   .page-heute #root{display:grid;grid-template-columns:1.05fr .95fr;gap:18px 22px;align-items:start}
-  .page-heute #root>.card:nth-child(n+3),
+  .page-heute #root>.panda-card,
+  .page-heute #root>.card:nth-child(n+4),
   .page-heute #root>.stats,
   .page-heute #root>.card:only-child{grid-column:1/-1}
   .page-woche #root{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}
@@ -335,4 +336,74 @@ textarea{resize:vertical;min-height:80px}
 @media (max-width: 400px) {
   .water-ctrl .step{width:48px;min-width:48px;max-width:48px;height:48px;flex-basis:48px;font-size:1.5rem}
   .stress-btn .lbl{font-size:.78rem;text-align:center}
+}
+/* Panda-Begleiter (Startseite) */
+.panda-card{overflow:hidden}
+.panda-layout{display:flex;flex-direction:column;align-items:center;gap:4px 20px;text-align:center}
+.panda-hit{width:auto;max-width:none;margin:0;padding:0;border:0;background:transparent;color:inherit;cursor:pointer;border-radius:24px;line-height:0;-webkit-tap-highlight-color:transparent}
+.panda-hit:hover{background:transparent}
+.panda-hit:focus{outline:none}
+.panda-hit:focus-visible{box-shadow:0 0 0 3px rgba(106,165,122,.45)}
+.panda-stage{display:block;width:min(240px,72vw)}
+.panda-svg{width:100%;height:auto;display:block;transform-origin:50% 86%;animation:pandaBreath 3.6s ease-in-out infinite}
+.panda-mat{opacity:.95}
+.panda-bubble{position:relative;background:var(--inset);border:1px solid var(--line);border-radius:18px 18px 18px 6px;padding:12px 16px;color:var(--ink);font-weight:600;line-height:1.45;margin:8px 0 14px}
+.panda-bubble::before{content:"";position:absolute;left:28px;top:-7px;width:14px;height:14px;background:var(--inset);border-left:1px solid var(--line);border-top:1px solid var(--line);transform:rotate(45deg)}
+.panda-feed-label{color:var(--muted);font-size:.92rem;margin:0 0 8px}
+.panda-feed-label b{color:var(--pri-d);font-size:1.05rem}
+.panda-feed-label b.is-zero{color:var(--muted)}
+.panda-feed-label b.is-full{color:var(--ok-ink)}
+.panda-meals{display:flex;justify-content:center;gap:14px}
+.panda-meal{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:64px;color:var(--muted);font-size:.78rem;font-weight:700}
+.panda-meal.done{color:var(--ok-ink)}
+.panda-meal.miss{color:var(--warn-ink)}
+.panda-bamboo-icon{width:28px;height:46px;display:block}
+.panda-streak{margin-top:12px;font-weight:700;color:var(--pri-d)}
+.panda-streak.soft{font-weight:600;color:var(--muted)}
+.panda-heart{transform-origin:center;animation:pandaHeart 3.2s ease-in-out infinite}
+.panda-heart.h2{animation-delay:-1.4s}
+.panda-tear{animation:pandaTear 2.8s ease-in-out infinite}
+
+@keyframes pandaBreath{
+  0%,100%{transform:scale(1,1)}
+  50%{transform:scale(1.015,1.03)}
+}
+@keyframes pandaBlink{
+  0%,88%,96%,100%{transform:scaleY(1)}
+  92%,93.5%{transform:scaleY(.08)}
+}
+@keyframes pandaBounce{
+  0%{transform:translateY(0) scale(1,1)}
+  28%{transform:translateY(-10px) scale(1.03,.96)}
+  55%{transform:translateY(0) scale(.98,1.04)}
+  75%{transform:translateY(-4px) scale(1.01,.99)}
+  100%{transform:translateY(0) scale(1,1)}
+}
+@keyframes pandaHeart{
+  0%,100%{transform:translateY(0);opacity:.85}
+  50%{transform:translateY(-7px);opacity:1}
+}
+@keyframes pandaTear{
+  0%,100%{opacity:.55;transform:translateY(0)}
+  50%{opacity:.95;transform:translateY(3px)}
+}
+.panda-eye-open{transform-box:fill-box;transform-origin:center;animation:pandaBlink 5.6s ease-in-out infinite}
+.panda-card.is-bounce .panda-svg{animation:pandaBounce .7s ease}
+
+@media (min-width:800px){
+  .panda-layout{flex-direction:row;align-items:center;text-align:left;gap:12px 32px}
+  .panda-stage{width:260px;flex:0 0 260px}
+  .panda-meta{flex:1;min-width:0}
+  .panda-bubble{border-radius:18px;margin-top:0;max-width:36rem}
+  .panda-bubble::before{left:-7px;top:22px;border-left:1px solid var(--line);border-top:1px solid var(--line);border-right:0;border-bottom:0}
+  .panda-meals{justify-content:flex-start}
+}
+@media (min-width:1100px){
+  .page-heute #root>.panda-card{grid-column:1/-1}
+  .page-heute #root>.card:nth-child(n+4),
+  .page-heute #root>.stats{grid-column:1/-1}
+}
+
+@media (prefers-reduced-motion:reduce){
+  .panda-svg,.panda-eye-open,.panda-heart,.panda-tear,.panda-card.is-bounce .panda-svg{animation:none}
 }
