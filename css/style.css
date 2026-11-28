@@ -84,3 +84,42 @@ code{background:#f3eadf;padding:1px 6px;border-radius:6px;overflow-wrap:break-wo
 .tips li{margin:.3rem 0}
 .hide{display:none!important}
 .small{font-size:.85rem;color:var(--muted)}
+
+/* Desktop: Seite nutzt den Bildschirm besser, Mobil bleibt einspaltig */
+@media (min-width: 800px) {
+  main{max-width:min(1320px,94vw);padding:24px 32px 40px}
+  h1{font-size:1.85rem}
+  .card{padding:20px 24px}
+  .chart-box{height:440px}
+  td,th{padding:10px 14px;font-size:1rem}
+  .stats{grid-template-columns:repeat(4,1fr);gap:14px}
+  .page-verlauf .stats{grid-template-columns:repeat(3,1fr)}
+  .wk a,.wk span.c{padding:10px 0;min-height:40px;font-size:.9rem}
+  nav.tabs a{font-size:.8rem;padding:8px 0}
+  nav.tabs a span{font-size:1.5rem}
+  #list{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+  #list>.card{margin:0}
+  #list>.card:only-child{grid-column:1/-1}
+}
+@media (min-width: 1100px) {
+  main{max-width:min(1400px,95vw);padding:28px 36px 48px}
+  .chart-box{height:520px}
+  #list{grid-template-columns:repeat(3,1fr);gap:18px}
+  .page-heute #root{display:grid;grid-template-columns:1.05fr .95fr;gap:18px 22px;align-items:start}
+  .page-heute #root>.card:nth-child(n+3),
+  .page-heute #root>.stats,
+  .page-heute #root>.card:only-child{grid-column:1/-1}
+  .page-woche #root{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}
+  .page-woche .stats{grid-template-columns:1fr 1fr}
+  .page-woche #root>details.week{margin:0}
+  .page-einstellungen{display:grid;grid-template-columns:1fr 1fr;gap:0 22px;align-items:start}
+  .page-einstellungen>h1,
+  .page-einstellungen>.sub,
+  .page-einstellungen>#status{grid-column:1/-1}
+  button,.btn{max-width:420px}
+  .page-einstellungen button,.page-einstellungen .btn{max-width:none}
+}
+@media (min-width: 1400px) {
+  #list{grid-template-columns:repeat(4,1fr)}
+  .chart-box{height:560px}
+}
