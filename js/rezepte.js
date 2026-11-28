@@ -32,8 +32,18 @@
       ${r.partner ? `<p class="note">👫 <b>Für den Partner:</b> ${A.esc(r.partner)}</p>` : ''}
       ${r.note ? `<p class="note">💡 ${A.esc(r.note)}</p>` : ''}</details>`;
   }
+  function scheduleFor(r) {
+    const hits = (window.MEAL_SCHEDULE || []).filter(x => r.cats.some(c => x.cats.includes(c)));
+    if (!hits.length) return { pills: '', note: '' };
+    const times = hits.map(x => x.time);
+    const unique = [...new Set(times)];
+    const pills = unique.map(t => `<span class="pill time">🕐 ${A.esc(t)}</span>`).join('');
+    const note = `<p class="note time-hint">🕐 ${A.esc(hits.map(x => x.text).join(' '))}</p>`;
+    return { pills, note };
+  }
   function recipeMeta(r) {
-    return `<div class="meta"><span class="pill">⏱ ${r.time} Min.</span><span class="pill k">ca. ${r.kcal} kcal</span><span class="pill p">ca. ${r.protein} g Eiweiß</span>${r.iron ? '<span class="pill">🩸 eisenreich</span>' : ''}${r.cats.map(c => `<span class="pill">${c}</span>`).join('')}</div>`;
+    const sch = scheduleFor(r);
+    return `<div class="meta"><span class="pill">⏱ ${r.time} Min.</span><span class="pill k">ca. ${r.kcal} kcal</span><span class="pill p">ca. ${r.protein} g Eiweiß</span>${sch.pills}${r.iron ? '<span class="pill">🩸 eisenreich</span>' : ''}${r.cats.map(c => `<span class="pill">${c}</span>`).join('')}</div>${sch.note}`;
   }
 
   function drawAll() {
@@ -69,24 +79,24 @@
     $('plan').innerHTML = WEEK_PLAN.map((day, i) => {
       const date = A.addDays(ws, i);
       const isToday = date === now.date;
-      const meals = day.meals;
+      const meals = day.meals.slice().sort((a, b) => (a.sort || 0) - (b.sort || 0));
       const tot = dayTotals(meals);
       const eatenN = meals.filter(m => plan.eaten[A.eatenKey(date, m.slot)] && plan.eaten[A.eatenKey(date, m.slot)].eaten).length;
       const cards = meals.map(m => {
         const r = byId[m.recipe];
         if (!r) return '';
-        const when = [m.label, m.time].filter(Boolean).join(' · ');
         const sc = m.scale || 1;
         const t = mealTotals(m);
         const sides = (m.sides || []).map(id => byId[id]).filter(Boolean);
         const sideHtml = sides.length ? `<p class="note sides">➕ <b>Dazu:</b> ${sides.map(x => `${A.esc(x.name.replace(/^Beilage: /, ''))} (ca. ${x.kcal} kcal)`).join(' · ')}</p>` : '';
         const scaleHtml = sc !== 1 ? `<span class="pill scale">Portion ×${fmtScale(sc)}</span>` : '';
         const scaleNote = sc !== 1 ? `<p class="note">⚖️ Conny isst ${fmtScale(sc)} Portionen: alle Mengen unten ×${fmtScale(sc)} nehmen.</p>` : '';
+        const timeHint = m.hint ? `<p class="note time-hint">${A.esc(m.hint)}</p>` : '';
         return `<div class="card rec meal" data-rid="${A.esc(r.id)}">
-          <div class="meal-label">${A.esc(when)}</div>
+          <div class="meal-head"><div class="meal-label">${A.esc(m.label)}</div><span class="pill time">🕐 ${A.esc(m.time)}</span></div>
           <h3>${A.esc(r.name)}</h3>
           <div class="meta"><span class="pill">⏱ ${r.time} Min.</span><span class="pill k">ca. ${t.kcal} kcal</span><span class="pill p">ca. ${t.protein} g Eiweiß</span>${scaleHtml}${r.iron ? '<span class="pill">🩸 eisenreich</span>' : ''}</div>
-          ${sideHtml}${scaleNote}${detailsOf(r)}
+          ${timeHint}${sideHtml}${scaleNote}${detailsOf(r)}
           <div class="rec-actions">${rateBar(r.id)}${eatenBox(date, m.slot)}</div>
         </div>`;
       }).join('');
