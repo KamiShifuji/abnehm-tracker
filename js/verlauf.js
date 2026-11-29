@@ -131,6 +131,7 @@
       </div></div>`
       : `<div class="card"><p class="small">Sobald Getrunken eingetragen ist, erscheint hier die Kurve im Vergleich zum Ziel von ${A.fmtL(wGoal)}.</p></div>`}
     <h2 style="margin:1.4rem 0 .6rem">Letzte 7 Tage</h2>
+    <div class="week-well week-well-verlauf">${A.wellbeingTableHtml(journal, win, now)}</div>
     <div class="stress-week">${sw}</div>`;
 
     if (typeof Chart === 'undefined') return;

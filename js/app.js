@@ -364,5 +364,74 @@
     }
     return rows;
   }
-  window.App = { CFG, SLOTS, getToken, setToken, clearToken, viennaNow, addDays, dow, weekStart, diffDays, dm, dmy, wdShort, isoWeek, fmt1, sgn, esc, defaultSlot, isDue, load, update, loadFile, updateFile, saveEntry, find, parseWeight, dailyAverages, regression, summary, nav, ensureData, weekSlots, ApiError, emptyPlan, eatenKey, loadPlan, savePlan, readPlanCache, JOURNAL_PATH, STRESS_KEYS, STRESS_VALS, emptyJournal, raidRequired, requiredStress, parseTime, sleepHours, fmtHours, journalMissing, journalComplete, loadJournal, saveJournal, readJournalCache, mountCheckinBanner, JOURNAL_START, WATER_GLASS, WATER_GOAL, waterLiters, fmtL, waterEntered, hasV2Fields, needsV2, v1Complete };
+
+  /* ---------- Wochen-Tabelle für Stress, Schlaf & Alltag ---------- */
+  const STRESS_FACES = { low: '😌', mid: '😐', high: '😫' };
+  const STRESS_TITLES = { low: 'niedrig', mid: 'mittel', high: 'hoch' };
+  const ENERGY_TITLES = { low: 'viel Energie', mid: 'mittel', high: 'sehr müde' };
+  function wellbeingExpected(date, now) {
+    return date >= JOURNAL_START && date <= now.date;
+  }
+  function wellbeingFace(val, titles) {
+    const t = titles || STRESS_TITLES;
+    if (val && STRESS_FACES[val]) {
+      return `<span class="face" title="${esc(t[val] || val)}">${STRESS_FACES[val]}</span>`;
+    }
+    return '<span class="na">–</span>';
+  }
+  function wellbeingTableHtml(journal, days, now) {
+    const head = `<thead><tr>
+      <th>Tag</th>
+      <th>Schlaf</th>
+      <th>Wasser</th>
+      <th title="Allgemeiner Stress">Allg.</th>
+      <th>Luca</th>
+      <th title="Haushalt">Haush.</th>
+      <th title="Nur Dienstag, Donnerstag und Sonntag">Raid</th>
+      <th>Hunger</th>
+      <th>Energie</th>
+      <th title="Bewegung">Bew.</th>
+      <th title="Periode / Dumping / Eisen">P/D/E</th>
+    </tr></thead>`;
+    const body = days.map(d => {
+      const e = journal.entries && journal.entries[d];
+      const expected = wellbeingExpected(d, now);
+      const complete = expected && journalComplete(e, d);
+      const miss = expected && !complete;
+      const cls = miss ? ' class="miss-soft"' : '';
+      const sl = (e && e.sleep) || {};
+      const hrs = isFinite(+sl.hours) ? +sl.hours : sleepHours(sl.bed, sl.wake);
+      let sleepTd = '<td class="na">–</td>';
+      if (sl.bed || sl.wake || isFinite(hrs)) {
+        const span = (sl.bed && sl.wake) ? `<small>${esc(sl.bed)}–${esc(sl.wake)}</small>` : '';
+        const ht = isFinite(hrs) ? fmtHours(hrs) : '–';
+        sleepTd = `<td class="sleep-cell">${span}${ht}</td>`;
+      }
+      let waterTd = '<td class="na">–</td>';
+      if (e && waterEntered(e.water)) {
+        const lit = e.water.liters != null ? +e.water.liters : waterLiters(e.water.glasses);
+        waterTd = `<td>${fmtL(lit)}</td>`;
+      }
+      const st = (e && e.stress) || {};
+      const raidTd = raidRequired(d)
+        ? `<td>${wellbeingFace(st.raid)}</td>`
+        : '<td class="blank"></td>';
+      let moveTd = '<td class="na">–</td>';
+      if (e && e.movement && e.movement.done === true) {
+        const m = e.movement.minutes ? ` <small>${esc(String(e.movement.minutes))}′</small>` : '';
+        const typ = e.movement.type ? ` (${esc(String(e.movement.type))})` : '';
+        moveTd = `<td class="move-yes" title="Bewegung${typ}">✓${m}</td>`;
+      }
+      const icons = [];
+      if (e && e.period === true) icons.push('<span title="Periode">🌸</span>');
+      if (e && e.dumping && e.dumping.yes === true) icons.push('<span title="Dumping">💧</span>');
+      if (e && e.iron === true) icons.push('<span title="Eisen eingenommen">💊</span>');
+      const pdeTd = icons.length ? `<td class="ico">${icons.join('')}</td>` : '<td class="na">–</td>';
+      return `<tr${cls}><td><a href="tagebuch.html?date=${d}">${wdShort(d)} ${dm(d)}</a></td>${sleepTd}${waterTd}<td>${wellbeingFace(st.allgemein)}</td><td>${wellbeingFace(st.luca)}</td><td>${wellbeingFace(st.haushalt)}</td>${raidTd}<td>${wellbeingFace(e && e.hunger)}</td><td>${wellbeingFace(e && e.energy, ENERGY_TITLES)}</td>${moveTd}${pdeTd}</tr>`;
+    }).join('');
+    const legend = `<p class="well-legend">😌 niedrig · 😐 mittel · 😫 hoch<br>✓ Bewegung · 🌸 Periode · 💧 Dumping · 💊 Eisen · Raid nur Di/Do/So · fehlende Werte: –</p>`;
+    return `<div class="well-scroll"><table class="well-table">${head}<tbody>${body}</tbody></table></div>${legend}`;
+  }
+
+  window.App = { CFG, SLOTS, getToken, setToken, clearToken, viennaNow, addDays, dow, weekStart, diffDays, dm, dmy, wdShort, isoWeek, fmt1, sgn, esc, defaultSlot, isDue, load, update, loadFile, updateFile, saveEntry, find, parseWeight, dailyAverages, regression, summary, nav, ensureData, weekSlots, ApiError, emptyPlan, eatenKey, loadPlan, savePlan, readPlanCache, JOURNAL_PATH, STRESS_KEYS, STRESS_VALS, emptyJournal, raidRequired, requiredStress, parseTime, sleepHours, fmtHours, journalMissing, journalComplete, loadJournal, saveJournal, readJournalCache, mountCheckinBanner, JOURNAL_START, WATER_GLASS, WATER_GOAL, waterLiters, fmtL, waterEntered, hasV2Fields, needsV2, v1Complete, STRESS_FACES, STRESS_TITLES, ENERGY_TITLES, wellbeingExpected, wellbeingFace, wellbeingTableHtml };
 })();

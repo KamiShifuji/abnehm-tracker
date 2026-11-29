@@ -145,9 +145,10 @@ code{background:var(--inset);padding:1px 6px;border-radius:6px;overflow-wrap:bre
   .page-heute #root>.card:nth-child(n+4),
   .page-heute #root>.stats,
   .page-heute #root>.card:only-child{grid-column:1/-1}
-  .page-woche #root{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}
-  .page-woche .stats{grid-template-columns:1fr 1fr}
-  .page-woche #root>details.week{margin:0}
+  .page-woche #root{display:block}
+  .page-woche #root>details.week{margin:0 0 14px}
+  .page-woche .stats{grid-template-columns:repeat(4,1fr)}
+  .page-woche .week-well .stats.compact{grid-template-columns:repeat(5,1fr)}
   .page-einstellungen{display:grid;grid-template-columns:1fr 1fr;gap:0 22px;align-items:start}
   .page-einstellungen>h1,
   .page-einstellungen>.sub,
@@ -304,6 +305,46 @@ textarea{resize:vertical;min-height:80px}
 .stress-week .sw b{display:block;margin-bottom:6px}
 .sw-bar{display:flex;gap:6px;flex-wrap:wrap;font-size:.9rem}
 .week-well{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+.week-well-verlauf{margin-top:0;padding-top:0;border-top:0;margin-bottom:12px}
+.well-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:0 0 8px;max-width:100%}
+.well-table{width:max-content;min-width:100%;border-collapse:separate;border-spacing:0;font-size:.82rem}
+.well-table th,.well-table td{padding:6px 7px;border-bottom:1px solid var(--line);text-align:center;vertical-align:middle;white-space:nowrap;background:var(--card)}
+.well-table th{color:var(--muted);font-size:.75rem;font-weight:700}
+.well-table th:first-child,.well-table td:first-child{
+  text-align:left;position:sticky;left:0;z-index:2;background:var(--card);
+  min-width:4.6rem;padding-left:8px;padding-right:10px;
+  border-right:1px solid var(--line);
+  box-shadow:3px 0 0 var(--card)
+}
+.well-table thead th{background:var(--card);position:relative;z-index:1}
+.well-table thead th:first-child{z-index:3}
+.well-table .sleep-cell{white-space:normal;line-height:1.2;min-width:5.4rem;font-weight:600}
+.well-table .sleep-cell small{display:block;color:var(--muted);font-size:.72rem;font-weight:600}
+.well-table .face{font-size:1.15rem;line-height:1}
+.well-table .ico{font-size:1rem;letter-spacing:.12em;line-height:1.2}
+.well-table .ico small{letter-spacing:0;color:var(--muted);font-weight:600}
+.well-table .move-yes{color:var(--ok-ink);font-weight:700;letter-spacing:0}
+.well-table .move-yes small{color:var(--ok-ink);font-weight:700}
+.well-table td.blank{background:transparent}
+.well-table td.na,.well-table .na{color:var(--muted);font-weight:400}
+.well-table tr.miss-soft td{background:#322e2a}
+.well-table tr.miss-soft td:first-child{background:#322e2a;z-index:2;box-shadow:3px 0 0 #322e2a}
+.well-table tr.miss-soft td:first-child a{color:var(--warn-ink)}
+.well-legend{font-size:.75rem;color:var(--muted);margin:0 0 10px;line-height:1.4}
+.week-well .stats.compact{gap:8px}
+.week-well .stats.compact .stat{padding:8px 10px;box-shadow:none;background:var(--inset)}
+.week-well .stats.compact .stat b{font-size:1.05rem}
+@media (min-width:800px){
+  .well-table{font-size:.88rem}
+  .well-table th,.well-table td{padding:8px 10px}
+  .well-table th{font-size:.8rem}
+  .week-well .stats.compact{grid-template-columns:repeat(5,1fr)}
+}
+@media (max-width:400px){
+  .well-table{font-size:.78rem}
+  .well-table th,.well-table td{padding:6px 6px}
+  .well-table th:first-child,.well-table td:first-child{min-width:3.8rem}
+}
 @media (min-width: 800px) {
   .chart-box-sm{height:300px}
   .stress-week{grid-template-columns:repeat(4,1fr)}

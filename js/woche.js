@@ -23,12 +23,11 @@
     const opt = journal.optimalSleepHours || 7;
     let done = 0, miss = 0, hours = [];
     days.forEach(d => {
-      if (d > now.date) return;
       const e = journal.entries[d];
-      if (A.journalComplete(e, d)) {
-        done++;
-        if (e.sleep && isFinite(+e.sleep.hours)) hours.push(+e.sleep.hours);
-      } else miss++;
+      if (e && e.sleep && isFinite(+e.sleep.hours)) hours.push(+e.sleep.hours);
+      if (!A.wellbeingExpected(d, now)) return;
+      if (A.journalComplete(e, d)) done++;
+      else miss++;
     });
     if (!done && !miss) return '';
     const avg = hours.length ? hours.reduce((a, b) => a + b, 0) / hours.length : null;
@@ -65,10 +64,12 @@
     const avgW = waters.length ? waters.reduce((a, b) => a + b, 0) / waters.length : null;
     const hung = lvlCounts(e => e && e.hunger);
     const ener = lvlCounts(e => e && e.energy);
+    const table = A.wellbeingTableHtml(journal, days, now);
     return `<div class="week-well">
       <h3>Stress, Schlaf &amp; Alltag</h3>
       <p class="small" style="margin:0 0 8px">${missTxt} · ${done} von ${done + miss} Tagen</p>
-      <div class="stats">
+      ${table}
+      <div class="stats compact">
         <div class="stat"><small>Schlaf-Ø</small><b>${avg != null ? A.fmtHours(avg) : '–'}</b></div>
         <div class="stat"><small>vs. Optimal ${A.fmtHours(opt)}</small><b>${dlt}</b></div>
         <div class="stat"><small>Wasser-Ø</small><b>${avgW != null ? A.fmtL(avgW) : '–'}</b></div>
