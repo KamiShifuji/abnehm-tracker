@@ -1,17 +1,17 @@
 /* Essenszeiten und Slot-Meta. Der Wochenplan selbst liegt in data/wochenplan.json
-   und wird von rezepte.js geladen (vom Generator build_week.py erzeugt). */
+   und wird von rezepte.js geladen (vom Generator build_week.py erzeugt).
+   Tagesstruktur seit KW 49/2026: Shake plus + Hauptmahlzeit fix, zwei optionale Snacks. */
 (function () {
   window.MEAL_SCHEDULE = [
-    { cats: ['Frühstück'], time: '9:00', text: 'Ideale Zeit: 9:00 (Frühstücks-Shake).' },
-    { cats: ['Mittag'], time: 'ca. 12:30', text: 'Ideale Zeit: ca. 12:30.' },
-    { cats: ['Snack'], time: 'ca. 15:00 oder 19:00', text: 'Snack 1 ca. 15:00, Snack 2 ca. 19:00 (leicht, mindestens 2 Stunden vor dem Schlafengehen).' },
-    { cats: ['Abendessen'], time: '17:00', text: 'Ideale Zeit: 17:00, gemeinsam.' }
+    { cats: ['Frühstück'], time: 'ab 9:00', text: 'Shake plus ab 9:00 – darf bis Mittag nebenbei getrunken werden.' },
+    { cats: ['Snack'], time: 'ca. 12–13 oder 20:00', text: 'Optionaler Mini-Snack ca. 12–13 Uhr oder Abend-Snack ca. 20:00 – nur wenn du magst.' },
+    { cats: ['Abendessen'], time: '17:00', text: 'Hauptmahlzeit um 17:00, gemeinsam. Was nicht reinpasst: einpacken und um 20:00 essen.' },
+    { cats: ['Mittag'], time: 'nach Lust', text: 'Gerade nicht im Wochenplan – zum Nachkochen, z. B. statt der Hauptmahlzeit.' }
   ];
   window.SLOT_META = {
-    fruehstueck: { label: 'Frühstück', time: '9:00', sort: 1 },
-    mittag: { label: 'Mittag', time: 'ca. 12:30', sort: 2 },
-    snack: { label: 'Snack 1', time: 'ca. 15:00', sort: 3 },
-    abend: { label: 'Abendessen', time: '17:00', sort: 4, hint: 'Gemeinsames Abendessen: Conny ihre Portion, Kami die größere Variante (nur diese Mahlzeit).' },
-    snack2: { label: 'Snack 2', time: 'ca. 19:00', sort: 5, hint: 'Leicht, mindestens 2 Stunden vor dem Schlafengehen.' }
+    fruehstueck: { label: 'Shake plus', time: 'ab 9:00 (bis Mittag)', sort: 1 },
+    zwischen: { label: 'Mini-Snack', time: 'ca. 12–13 Uhr', sort: 2, optional: true },
+    abend: { label: 'Hauptmahlzeit', time: '17:00', sort: 3, hint: 'Gemeinsam mit Kami (er isst die größere Variante).' },
+    spaet: { label: 'Abend-Snack / Teil 2', time: 'ca. 20:00', sort: 4, optional: true }
   };
 })();

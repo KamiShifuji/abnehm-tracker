@@ -414,3 +414,9 @@ textarea{resize:vertical;min-height:80px}
 @media (prefers-reduced-motion:reduce){
   .panda-svg,.panda-eye-open,.panda-heart,.panda-tear,.panda-tear-stream,.panda-sweat,.panda-sparkle,.panda-card.is-bounce .panda-svg{animation:none}
 }
+/* Optionale Snacks: leichter, nie als „fehlt“ markiert */
+.meal.optional{background:transparent;border:1px dashed var(--line);box-shadow:none;opacity:.92}
+.meal.optional h3{font-weight:600;color:var(--muted)}
+.meal.optional .meal-label{color:var(--muted)}
+.rec .pill.opt-tag{background:transparent;border:1px dashed var(--muted);color:var(--muted);font-weight:600}
+.meal.part2 h3{color:var(--ink)}

@@ -157,6 +157,8 @@
       return a;
     }, { kcal: 0, protein: 0 });
   }
+  const isCore = m => m.slot === 'fruehstueck' || m.slot === 'abend' || !!m.part2 || (!m.optional && !['zwischen', 'spaet', 'snack', 'snack2'].includes(m.slot));
+  const isOptional = m => !!m.optional || ['zwischen', 'spaet'].includes(m.slot);
   function kamiDinnerTotals(meals) {
     return meals.reduce((a, m) => {
       if (m.slot !== 'abend') return a;
@@ -180,12 +182,31 @@
       const isToday = date === now.date;
       const meals = day.meals.slice().sort((a, b) => (a.sort || 0) - (b.sort || 0));
       const tot = dayTotals(meals);
+      const ctot = dayTotals(meals.filter(isCore).map(m => (m.part2 ? Object.assign({}, m, { sides: [] }) : m)));
       const ktot = kamiDinnerTotals(meals);
-      const eatenN = meals.filter(m => plan.eaten[A.eatenKey(date, m.slot)] && plan.eaten[A.eatenKey(date, m.slot)].eaten).length;
+      const ate = m => !!(plan.eaten[A.eatenKey(date, m.slot)] && plan.eaten[A.eatenKey(date, m.slot)].eaten);
+      const fixed = meals.filter(m => !isOptional(m));
+      const fixedN = fixed.filter(ate).length;
+      const optN = meals.filter(m => isOptional(m) && ate(m)).length;
       const cards = meals.map(m => {
         const r = byId[m.recipe];
         if (!r) return '';
         const sc = m.scale || 1;
+        const opt = isOptional(m);
+        const optTag = opt ? '<span class="pill opt-tag">optional – wenn du magst</span>' : '';
+        if (m.part2) {
+          const t2 = mealTotals(m);
+          const sides2 = (m.sides || []).map(id => byId[id]).filter(Boolean);
+          return `<div class="card rec meal optional part2" data-rid="${A.esc(r.id)}">
+          <div class="meal-head"><div class="meal-label">${A.esc(m.label)}</div><span class="pill time">🕐 ${A.esc(m.time)}</span></div>
+          <h3>🍱 Rest von: ${A.esc(r.name)}</h3>
+          <div class="meta">${optTag}<span class="pill k">ca. ${t2.kcal} kcal</span><span class="pill p">ca. ${t2.protein} g Eiweiß</span><span class="pill scale">×${fmtScale(sc)}</span></div>
+          ${m.hint ? `<p class="note time-hint">${A.esc(m.hint)}</p>` : ''}
+          ${sides2.length ? `<p class="note sides">➕ <b>Dazu, wenn du magst:</b> ${sides2.map(x => `${A.esc(x.name.replace(/^Beilage: /, ''))} (ca. ${x.kcal} kcal)`).join(' · ')}</p>` : ''}
+          <div class="rec-actions">${eatenBox(date, m.slot)}</div>
+        </div>`;
+        }
+        const cookSc = (m.split && m.split.total) || sc;
         const isDinner = m.slot === 'abend';
         const k = isDinner && window.kamiOf ? window.kamiOf(r) : null;
         const useK = who === 'kami' && k;
@@ -194,31 +215,34 @@
         const sideHtml = (!useK && sides.length)
           ? `<p class="note sides">➕ <b>Dazu (Conny):</b> ${sides.map(x => `${A.esc(x.name.replace(/^Beilage: /, ''))} (ca. ${x.kcal} kcal)`).join(' · ')}</p>`
           : '';
-        const scaleHtml = !useK && sc !== 1 ? `<span class="pill scale">Portion ×${fmtScale(sc)}</span>` : (useK && k.scale && k.scale !== 1 && !k.fixed ? `<span class="pill scale">Kami ×${fmtScale(k.scale)}</span>` : '');
+        const scaleHtml = (!useK && m.split) ? `<span class="pill scale">kochen ×${fmtScale(m.split.total)} · 17:00 ×${fmtScale(sc)}</span>` : !useK && sc !== 1 ? `<span class="pill scale">Portion ×${fmtScale(sc)}</span>` : (useK && k.scale && k.scale !== 1 && !k.fixed ? `<span class="pill scale">Kami ×${fmtScale(k.scale)}</span>` : '');
         const scaleNote = useK
           ? ''
-          : (sc !== 1 ? `<p class="note">⚖️ Conny isst ${fmtScale(sc)} Portionen: alle Mengen unten ×${fmtScale(sc)} nehmen.</p>` : '');
+          : (m.split
+            ? `<p class="note">🍱 <b>Aufteilen statt Riesenportion:</b> Für Conny ×${fmtScale(m.split.total)} kochen (Mengen unten). Um 17:00 nur 1 Portion plus Beilage, den Rest (×${fmtScale(m.split.later)}) gleich in eine Dose – das ist Teil 2 um 20:00.</p>`
+            : (sc !== 1 ? `<p class="note">⚖️ Conny isst ${fmtScale(sc)} Portionen: alle Mengen unten ×${fmtScale(sc)} nehmen.</p>` : ''));
         const timeHint = m.hint ? `<p class="note time-hint">${A.esc(m.hint)}</p>` : '';
         const variantHtml = m.variant ? `<p class="note">✨ ${A.esc(m.variant)}</p>` : '';
         const title = useK && k.fixed
           ? A.esc(k.name)
           : A.esc(r.name);
         const titleNote = useK && k.fixed ? `<p class="note">Statt des Shakes, während Conny frühstückt.</p>` : '';
-        return `<div class="card rec meal" data-rid="${A.esc(r.id)}">
+        return `<div class="card rec meal${opt ? ' optional' : ''}" data-rid="${A.esc(r.id)}">
           <div class="meal-head"><div class="meal-label">${A.esc(m.label)}</div><span class="pill time">🕐 ${A.esc(m.time)}</span></div>
           ${k ? whoBar() : ''}
           <h3>${title}</h3>${titleNote}
-          <div class="meta"><span class="pill">⏱ ${r.time} Min.</span><span class="pill k">ca. ${t.kcal} kcal</span><span class="pill p">ca. ${t.protein} g Eiweiß</span>${scaleHtml}${r.iron ? '<span class="pill">🩸 eisenreich</span>' : ''}</div>
-          ${timeHint}${variantHtml}${sideHtml}${scaleNote}${detailsOf(r, { scale: sc, who: who })}
+          <div class="meta">${optTag}<span class="pill">⏱ ${r.time} Min.</span><span class="pill k">ca. ${t.kcal} kcal</span><span class="pill p">ca. ${t.protein} g Eiweiß</span>${scaleHtml}${r.iron ? '<span class="pill">🩸 eisenreich</span>' : ''}</div>
+          ${timeHint}${variantHtml}${sideHtml}${scaleNote}${detailsOf(r, { scale: cookSc, who: who })}
           <div class="rec-actions">${rateBar(r.id)}${eatenBox(date, m.slot)}</div>
         </div>`;
       }).join('');
       return `<details class="day ${isToday ? 'today' : ''}" ${isToday ? 'open' : ''}>
         <summary><span><b>${WD_LONG[i]}</b> · ${A.dm(date)}${isToday ? ' · heute' : ''}</span>
           <span class="day-sum">
-            <span class="day-who-sum"><span class="pill who-pill">Conny</span> <span class="pill k">ca. ${tot.kcal} kcal</span> <span class="pill p">ca. ${tot.protein} g</span></span>
+            <span class="day-who-sum"><span class="pill who-pill">Conny Basis</span> <span class="pill k">ca. ${ctot.kcal} kcal</span> <span class="pill p">ca. ${ctot.protein} g</span></span>
+            <span class="day-who-sum"><span class="pill who-pill">mit allem</span> <span class="pill k">ca. ${tot.kcal} kcal</span> <span class="pill p">ca. ${tot.protein} g</span></span>
             <span class="day-who-sum"><span class="pill who-pill">Kami Abend</span> <span class="pill k">ca. ${ktot.kcal} kcal</span> <span class="pill p">ca. ${ktot.protein} g</span></span>
-            <span class="badge ${eatenN === meals.length ? 'ok' : 'grey'}">${eatenN}/${meals.length} gegessen</span>
+            <span class="badge ${fixedN === fixed.length ? 'ok' : 'grey'}">${fixedN}/${fixed.length} Hauptmahlzeiten</span>${optN ? `<span class="badge ok">+${optN} optional ✓</span>` : ''}
           </span>
         </summary>
         <div class="day-meals">${cards}</div>
