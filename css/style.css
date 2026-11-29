@@ -142,7 +142,8 @@ code{background:var(--inset);padding:1px 6px;border-radius:6px;overflow-wrap:bre
   #list{grid-template-columns:repeat(3,1fr);gap:18px}
   .page-heute #root{display:grid;grid-template-columns:1.05fr .95fr;gap:18px 22px;align-items:start}
   .page-heute #root>.panda-card,
-  .page-heute #root>.card:nth-child(n+4),
+  .page-heute #root>.checkin-progress,
+  .page-heute #root>.card-week,
   .page-heute #root>.stats,
   .page-heute #root>.card:only-child{grid-column:1/-1}
   .page-woche #root{display:block}
@@ -447,8 +448,9 @@ textarea{resize:vertical;min-height:80px}
   .panda-meals{justify-content:flex-start}
 }
 @media (min-width:1100px){
-  .page-heute #root>.panda-card{grid-column:1/-1}
-  .page-heute #root>.card:nth-child(n+4),
+  .page-heute #root>.panda-card,
+  .page-heute #root>.checkin-progress,
+  .page-heute #root>.card-week{grid-column:1/-1}
   .page-heute #root>.stats{grid-column:1/-1}
 }
 
@@ -461,3 +463,49 @@ textarea{resize:vertical;min-height:80px}
 .meal.optional .meal-label{color:var(--muted)}
 .rec .pill.opt-tag{background:transparent;border:1px dashed var(--muted);color:var(--muted);font-weight:600}
 .meal.part2 h3{color:var(--ink)}
+
+/* Teil-Speichern & Check-in-Fortschritt */
+.checkin-progress .btn,.checkin-progress .btn.sec{width:auto;max-width:none;margin-top:10px;display:inline-block}
+.checkin-prog-row{display:flex;gap:16px;align-items:center}
+.checkin-prog-row.compact{gap:12px}
+.checkin-prog-text{flex:1;min-width:0}
+.checkin-prog-text h2{margin:0 0 4px}
+.checkin-ring{
+  --p:0;
+  width:88px;height:88px;flex:0 0 88px;
+  border-radius:50%;
+  background:conic-gradient(var(--pri) calc(var(--p) * 1%), var(--bar) 0);
+  display:grid;place-items:center;
+}
+.checkin-ring>span{
+  width:64px;height:64px;border-radius:50%;
+  background:var(--card);
+  display:grid;place-items:center;
+  font-weight:800;font-size:1.05rem;color:var(--ink);
+}
+.checkin-ring.is-done{background:conic-gradient(var(--pri) 100%, var(--pri) 0)}
+.checkin-ring.is-done>span{color:var(--ok-ink);background:var(--ok-bg)}
+.checkin-progress.is-done .checkin-ring>span{background:var(--ok-bg)}
+.checkin-ring.sm{width:68px;height:68px;flex:0 0 68px}
+.checkin-ring.sm>span{width:50px;height:50px;font-size:.9rem}
+.save-status{margin:12px 0 16px;padding:12px;background:var(--inset);border-radius:14px}
+.save-line{margin:0 0 4px;font-weight:700}
+.save-status .small{margin:0}
+.save-actions{display:flex;flex-direction:column;gap:8px;margin-top:14px}
+.save-actions button{margin-top:0;width:100%;max-width:none}
+.well-table .teilweise{
+  display:inline-block;margin-left:4px;font-size:.65rem;font-weight:700;
+  letter-spacing:.02em;text-transform:uppercase;color:var(--warn-ink);
+  background:var(--warn-bg);border-radius:99px;padding:1px 6px;vertical-align:middle
+}
+.well-table tr.partial td{background:#2f322c}
+.well-table tr.partial td:first-child{background:#2f322c;z-index:2;box-shadow:3px 0 0 #2f322c}
+.well-table tr.partial td:first-child a{color:var(--ink)}
+@media (min-width:600px){
+  .save-actions{flex-direction:row}
+  .save-actions button{flex:1}
+}
+@media (max-width:400px){
+  .checkin-ring{width:76px;height:76px;flex-basis:76px}
+  .checkin-ring>span{width:54px;height:54px;font-size:.95rem}
+}

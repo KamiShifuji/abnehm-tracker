@@ -232,23 +232,156 @@
     if (hasV2Fields(entry)) return true;
     try { return date >= viennaNow().date; } catch (e) { return true; }
   }
-  function journalMissing(entry, date) {
-    const miss = [];
-    const st = (entry && entry.stress) || {};
-    requiredStress(date).forEach(k => { if (STRESS_VALS.indexOf(st[k]) < 0) miss.push(k); });
-    const sl = (entry && entry.sleep) || {};
-    if (!isFinite(parseTime(sl.bed))) miss.push('bed');
-    if (!isFinite(parseTime(sl.wake))) miss.push('wake');
-    const hrs = sleepHours(sl.bed, sl.wake);
-    if (isFinite(parseTime(sl.bed)) && isFinite(parseTime(sl.wake)) && !(hrs >= 2 && hrs <= 16)) miss.push('hours');
-    if (needsV2(entry, date)) {
-      if (STRESS_VALS.indexOf((entry || {}).hunger) < 0) miss.push('hunger');
-      if (STRESS_VALS.indexOf((entry || {}).energy) < 0) miss.push('energy');
-      if (!waterEntered((entry || {}).water)) miss.push('water');
-    }
-    return miss;
+  const JOURNAL_PENDING = 'abnehm_tagebuch_pending_v1';
+  const JOURNAL_MISS_LABELS = {
+    allgemein: 'Stress allgemein', luca: 'Stress Luca', haushalt: 'Stress Haushalt', raid: 'Stress Raid',
+    bed: 'Eingeschlafen', wake: 'Aufgewacht', hours: 'Schlafdauer (bitte 2–16 Stunden)',
+    hunger: 'Hunger/Heißhunger', energy: 'Energie/Müdigkeit', water: 'Getrunken'
+  };
+
+  function readJournalPending() {
+    try {
+      const raw = localStorage.getItem(JOURNAL_PENDING);
+      const v = raw ? JSON.parse(raw) : [];
+      return Array.isArray(v) ? v.filter(Boolean) : [];
+    } catch (e) { return []; }
   }
-  function journalComplete(entry, date) { return journalMissing(entry, date).length === 0; }
+  function writeJournalPending(dates) {
+    try {
+      const uniq = Array.from(new Set((dates || []).filter(Boolean)));
+      if (uniq.length) localStorage.setItem(JOURNAL_PENDING, JSON.stringify(uniq));
+      else localStorage.removeItem(JOURNAL_PENDING);
+    } catch (e) {}
+  }
+  function markJournalPending(date) { writeJournalPending(readJournalPending().concat([date])); }
+  function clearJournalPending(date) { writeJournalPending(readJournalPending().filter(d => d !== date)); }
+
+  function journalFieldFilled(entry, key) {
+    if (!entry) return false;
+    const st = entry.stress || {};
+    const sl = entry.sleep || {};
+    if (key === 'allgemein' || key === 'luca' || key === 'haushalt' || key === 'raid') return STRESS_VALS.indexOf(st[key]) >= 0;
+    if (key === 'bed') return isFinite(parseTime(sl.bed));
+    if (key === 'wake') return isFinite(parseTime(sl.wake));
+    if (key === 'hours') {
+      const hrs = isFinite(+sl.hours) ? +sl.hours : sleepHours(sl.bed, sl.wake);
+      return hrs >= 2 && hrs <= 16;
+    }
+    if (key === 'hunger' || key === 'energy') return STRESS_VALS.indexOf(entry[key]) >= 0;
+    if (key === 'water') return waterEntered(entry.water);
+    return false;
+  }
+  function journalBonusFilled(entry) {
+    if (!entry) return [];
+    const filled = [];
+    if (entry.movement && (entry.movement.done === true || entry.movement.done === false)) filled.push('movement');
+    if (entry.period === true || entry.period === false) filled.push('period');
+    if (entry.dumping && (entry.dumping.yes === true || entry.dumping.yes === false)) filled.push('dumping');
+    if (entry.iron === true || entry.iron === false) filled.push('iron');
+    return filled;
+  }
+  function journalRequired(date, entry) {
+    const keys = requiredStress(date).concat(['bed', 'wake']);
+    if (needsV2(entry, date)) keys.push('hunger', 'energy', 'water');
+    const sl = (entry && entry.sleep) || {};
+    const hrs = sleepHours(sl.bed, sl.wake);
+    if (isFinite(parseTime(sl.bed)) && isFinite(parseTime(sl.wake)) && !(hrs >= 2 && hrs <= 16)) keys.push('hours');
+    return keys;
+  }
+  function journalProgress(entry, date) {
+    const required = journalRequired(date, entry);
+    const missing = required.filter(k => !journalFieldFilled(entry, k));
+    const total = required.length;
+    const filled = total - missing.length;
+    const complete = missing.length === 0 && total > 0;
+    const percent = complete ? 100 : (total ? Math.round((filled / total) * 100) : 0);
+    return { required, missing, filled, total, percent, complete, bonus: journalBonusFilled(entry).length };
+  }
+  function journalMissing(entry, date) { return journalProgress(entry, date).missing; }
+  function journalComplete(entry, date) { return journalProgress(entry, date).complete; }
+  function journalMissLabels(keys) { return (keys || []).map(k => JOURNAL_MISS_LABELS[k] || k); }
+  function hasJournalContent(entry) {
+    if (!entry || typeof entry !== 'object') return false;
+    const st = entry.stress || {};
+    if (STRESS_KEYS.some(k => STRESS_VALS.indexOf(st[k]) >= 0)) return true;
+    const sl = entry.sleep || {};
+    if (sl.bed || sl.wake) return true;
+    if (STRESS_VALS.indexOf(entry.hunger) >= 0 || STRESS_VALS.indexOf(entry.energy) >= 0) return true;
+    if (waterEntered(entry.water)) return true;
+    if (journalBonusFilled(entry).length) return true;
+    if (String(entry.note || '').trim()) return true;
+    return false;
+  }
+  function finalizeJournalEntry(entry, date) {
+    const out = entry && typeof entry === 'object' ? Object.assign({}, entry) : {};
+    if (out.stress) out.stress = Object.assign({}, out.stress);
+    if (out.sleep) {
+      out.sleep = Object.assign({}, out.sleep);
+      const hrs = sleepHours(out.sleep.bed, out.sleep.wake);
+      if (isFinite(hrs)) out.sleep.hours = hrs;
+    }
+    if (out.water) out.water = Object.assign({}, out.water);
+    if (out.movement) out.movement = Object.assign({}, out.movement);
+    if (out.dumping) out.dumping = Object.assign({}, out.dumping);
+    const p = journalProgress(out, date);
+    out.schema = out.schema || 2;
+    out.complete = p.complete;
+    out.percent = p.percent;
+    if (!out.ts) out.ts = new Date().toISOString();
+    return out;
+  }
+  function mergeJournalEntry(base, incoming) {
+    const out = base && typeof base === 'object' ? Object.assign({}, base) : {};
+    if (!incoming || typeof incoming !== 'object') return out;
+    if (incoming.stress && typeof incoming.stress === 'object') {
+      out.stress = Object.assign({}, out.stress || {});
+      Object.keys(incoming.stress).forEach(k => {
+        const v = incoming.stress[k];
+        if (STRESS_VALS.indexOf(v) >= 0) out.stress[k] = v;
+      });
+    }
+    if (incoming.sleep && typeof incoming.sleep === 'object') {
+      out.sleep = Object.assign({}, out.sleep || {});
+      if (incoming.sleep.bed) out.sleep.bed = incoming.sleep.bed;
+      if (incoming.sleep.wake) out.sleep.wake = incoming.sleep.wake;
+      const hrs = sleepHours(out.sleep.bed, out.sleep.wake);
+      if (isFinite(hrs)) out.sleep.hours = hrs;
+      else if (out.sleep.hours != null) delete out.sleep.hours;
+    }
+    if (incoming.water && typeof incoming.water === 'object') out.water = Object.assign({}, incoming.water);
+    if (STRESS_VALS.indexOf(incoming.hunger) >= 0) out.hunger = incoming.hunger;
+    if (STRESS_VALS.indexOf(incoming.energy) >= 0) out.energy = incoming.energy;
+    if (incoming.movement && typeof incoming.movement === 'object') out.movement = Object.assign({}, incoming.movement);
+    if (incoming.period === true || incoming.period === false) out.period = incoming.period;
+    if (incoming.dumping && typeof incoming.dumping === 'object') out.dumping = Object.assign({}, incoming.dumping);
+    if (incoming.iron === true || incoming.iron === false) out.iron = incoming.iron;
+    if (Object.prototype.hasOwnProperty.call(incoming, 'note')) {
+      const n = String(incoming.note || '').trim();
+      if (n) out.note = n.slice(0, 500);
+      else delete out.note;
+    }
+    if (incoming.schema) out.schema = incoming.schema;
+    if (incoming.ts) out.ts = incoming.ts;
+    return out;
+  }
+  function cacheJournalLocal(data) {
+    const d = data || emptyJournal();
+    if (!d.entries) d.entries = {};
+    d.version = 2;
+    if (!d.optimalSleepHours) d.optimalSleepHours = 7;
+    if (!d.waterGoalLiters) d.waterGoalLiters = 2;
+    d.updated = new Date().toISOString();
+    writeJournalCache(d);
+    return d;
+  }
+  function cacheJournalEntry(date, entry) {
+    const cached = readJournalCache() || emptyJournal();
+    if (!cached.entries) cached.entries = {};
+    cached.entries[date] = finalizeJournalEntry(mergeJournalEntry(cached.entries[date], entry), date);
+    cacheJournalLocal(cached);
+    markJournalPending(date);
+    return cached;
+  }
   function v1Complete(entry, date) {
     if (!entry) return false;
     const st = entry.stress || {};
@@ -256,6 +389,41 @@
     const sl = entry.sleep || {};
     const hrs = sleepHours(sl.bed, sl.wake);
     return isFinite(parseTime(sl.bed)) && isFinite(parseTime(sl.wake)) && hrs >= 2 && hrs <= 16;
+  }
+  async function flushJournalPending(remoteData) {
+    const pending = readJournalPending();
+    const cached = readJournalCache();
+    if (!pending.length || !cached || !cached.entries) return remoteData;
+    const data = remoteData ? remoteData : emptyJournal();
+    if (!data.entries) data.entries = {};
+    pending.forEach(date => {
+      if (cached.entries[date]) {
+        data.entries[date] = finalizeJournalEntry(mergeJournalEntry(data.entries[date], cached.entries[date]), date);
+      }
+    });
+    if (!getToken()) {
+      cacheJournalLocal(data);
+      return data;
+    }
+    try {
+      const saved = await updateFile(JOURNAL_PATH, d => {
+        if (!d.entries) d.entries = {};
+        if (!d.optimalSleepHours) d.optimalSleepHours = 7;
+        if (!d.waterGoalLiters) d.waterGoalLiters = 2;
+        d.version = 2;
+        pending.forEach(date => {
+          if (cached.entries[date]) {
+            d.entries[date] = finalizeJournalEntry(mergeJournalEntry(d.entries[date], cached.entries[date]), date);
+          }
+        });
+      }, 'Check-in Abgleich', emptyJournal);
+      writeJournalCache(saved);
+      writeJournalPending([]);
+      return saved;
+    } catch (e) {
+      cacheJournalLocal(data);
+      return data;
+    }
   }
   async function loadJournal() {
     const cached = readJournalCache();
@@ -265,10 +433,19 @@
       if (!data.entries) data.entries = {};
       if (!data.optimalSleepHours) data.optimalSleepHours = 7;
       if (!data.waterGoalLiters) data.waterGoalLiters = 2;
+      if (readJournalPending().length && cached && cached.entries) {
+        const flushed = await flushJournalPending(data);
+        return { data: flushed, source: readJournalPending().length ? 'cache' : 'remote' };
+      }
       writeJournalCache(data);
       return { data, source: 'remote' };
     } catch (e) {
-      if (e.status === 404) return { data: cached || emptyJournal(), source: 'new' };
+      if (e.status === 404) {
+        if (readJournalPending().length && cached) {
+          return { data: await flushJournalPending(cached), source: 'new' };
+        }
+        return { data: cached || emptyJournal(), source: 'new' };
+      }
       if (cached) return { data: cached, source: 'cache', error: e };
       throw e;
     }
@@ -294,6 +471,25 @@
     writeJournalCache(data);
     return { data, source: 'remote' };
   }
+  async function saveJournalEntry(date, entry, message) {
+    const incoming = entry && typeof entry === 'object' ? entry : {};
+    const cached = cacheJournalEntry(date, incoming);
+    if (!getToken()) return { data: cached, source: 'local', pending: true };
+    try {
+      const data = await updateFile(JOURNAL_PATH, d => {
+        if (!d.entries) d.entries = {};
+        if (!d.optimalSleepHours) d.optimalSleepHours = 7;
+        if (!d.waterGoalLiters) d.waterGoalLiters = 2;
+        d.version = 2;
+        d.entries[date] = finalizeJournalEntry(mergeJournalEntry(d.entries[date], incoming), date);
+      }, message || ('Check-in ' + date), emptyJournal);
+      writeJournalCache(data);
+      clearJournalPending(date);
+      return { data, source: 'remote' };
+    } catch (e) {
+      return { data: cached, source: 'local', error: e, pending: true };
+    }
+  }
   async function mountCheckinBanner() {
     const main = document.querySelector('main');
     if (!main) return;
@@ -312,7 +508,13 @@
     el.setAttribute('role', 'status');
     let body = '';
     if (todayMiss) {
-      body += `<p><b>Tages-Check-in fehlt noch</b><br>Bitte Stress und Schlaf für heute eintragen – das ist Pflicht.</p>`;
+      const p = journalProgress(tEntry, today);
+      if (p.filled > 0) {
+        const offen = journalMissLabels(p.missing).join(', ');
+        body += `<p><b>Tages-Check-in: ${p.percent} % ausgefüllt</b><br>Noch offen: ${esc(offen)}. Du kannst den Rest später ergänzen.</p>`;
+      } else {
+        body += `<p><b>Tages-Check-in fehlt noch</b><br>Bitte Stress und Schlaf für heute eintragen – das ist Pflicht. Einzelne Werte kannst du schon zwischenspeichern.</p>`;
+      }
     }
     if (yestMiss) {
       body += todayMiss
@@ -331,7 +533,7 @@
     const n = document.createElement('nav'); n.className = 'tabs';
     n.innerHTML = items.map(i => `<a href="${i[0]}" class="${i[1] === active ? 'on' : ''}"><span>${i[2]}</span>${i[3]}</a>`).join('');
     document.body.appendChild(n);
-    if (active !== 'tag') mountCheckinBanner().catch(() => {});
+    if (active !== 'tag' && active !== 'heute') mountCheckinBanner().catch(() => {});
   }
   function setupCard() {
     return `<div class="card warn"><h2>Willkommen! Einmal einrichten 🔑</h2>
@@ -396,9 +598,12 @@
     const body = days.map(d => {
       const e = journal.entries && journal.entries[d];
       const expected = wellbeingExpected(d, now);
-      const complete = expected && journalComplete(e, d);
+      const prog = journalProgress(e, d);
+      const complete = expected && prog.complete;
+      const partial = expected && hasJournalContent(e) && !prog.complete;
       const miss = expected && !complete;
-      const cls = miss ? ' class="miss-soft"' : '';
+      const cls = partial ? ' class="partial"' : (miss ? ' class="miss-soft"' : '');
+      const teil = partial ? ' <span class="teilweise">teilweise</span>' : '';
       const sl = (e && e.sleep) || {};
       const hrs = isFinite(+sl.hours) ? +sl.hours : sleepHours(sl.bed, sl.wake);
       let sleepTd = '<td class="na">–</td>';
@@ -427,11 +632,44 @@
       if (e && e.dumping && e.dumping.yes === true) icons.push('<span title="Dumping">💧</span>');
       if (e && e.iron === true) icons.push('<span title="Eisen eingenommen">💊</span>');
       const pdeTd = icons.length ? `<td class="ico">${icons.join('')}</td>` : '<td class="na">–</td>';
-      return `<tr${cls}><td><a href="tagebuch.html?date=${d}">${wdShort(d)} ${dm(d)}</a></td>${sleepTd}${waterTd}<td>${wellbeingFace(st.allgemein)}</td><td>${wellbeingFace(st.luca)}</td><td>${wellbeingFace(st.haushalt)}</td>${raidTd}<td>${wellbeingFace(e && e.hunger)}</td><td>${wellbeingFace(e && e.energy, ENERGY_TITLES)}</td>${moveTd}${pdeTd}</tr>`;
+      return `<tr${cls}><td><a href="tagebuch.html?date=${d}">${wdShort(d)} ${dm(d)}</a>${teil}</td>${sleepTd}${waterTd}<td>${wellbeingFace(st.allgemein)}</td><td>${wellbeingFace(st.luca)}</td><td>${wellbeingFace(st.haushalt)}</td>${raidTd}<td>${wellbeingFace(e && e.hunger)}</td><td>${wellbeingFace(e && e.energy, ENERGY_TITLES)}</td>${moveTd}${pdeTd}</tr>`;
     }).join('');
     const legend = `<p class="well-legend">😌 niedrig · 😐 mittel · 😫 hoch<br>✓ Bewegung · 🌸 Periode · 💧 Dumping · 💊 Eisen · Raid nur Di/Do/So · fehlende Werte: –</p>`;
     return `<div class="well-scroll"><table class="well-table">${head}<tbody>${body}</tbody></table></div>${legend}`;
   }
 
-  window.App = { CFG, SLOTS, getToken, setToken, clearToken, viennaNow, addDays, dow, weekStart, diffDays, dm, dmy, wdShort, isoWeek, fmt1, sgn, esc, defaultSlot, isDue, load, update, loadFile, updateFile, saveEntry, find, parseWeight, dailyAverages, regression, summary, nav, ensureData, weekSlots, ApiError, emptyPlan, eatenKey, loadPlan, savePlan, readPlanCache, JOURNAL_PATH, STRESS_KEYS, STRESS_VALS, emptyJournal, raidRequired, requiredStress, parseTime, sleepHours, fmtHours, journalMissing, journalComplete, loadJournal, saveJournal, readJournalCache, mountCheckinBanner, JOURNAL_START, WATER_GLASS, WATER_GOAL, waterLiters, fmtL, waterEntered, hasV2Fields, needsV2, v1Complete, STRESS_FACES, STRESS_TITLES, ENERGY_TITLES, wellbeingExpected, wellbeingFace, wellbeingTableHtml };
+  function checkinProgressHtml(journal, now) {
+    const date = now.date;
+    const e = journal && journal.entries ? journal.entries[date] : null;
+    const p = journalProgress(e, date);
+    const done = p.complete;
+    const miss = journalMissLabels(p.missing);
+    const ring = `<div class="checkin-ring${done ? ' is-done' : ''}" style="--p:${p.percent}" aria-hidden="true"><span>${done ? '✓' : p.percent + ' %'}</span></div>`;
+    let title, body, btn;
+    if (done) {
+      title = 'Tages-Check-in: 100 %';
+      body = 'Alles ausgefüllt – danke! Du kannst den Eintrag jederzeit ändern.';
+      btn = '<a class="btn sec" href="tagebuch.html">Ansehen</a>';
+    } else if (p.filled > 0) {
+      title = 'Tages-Check-in: ' + p.percent + ' %';
+      body = 'Noch offen: ' + miss.join(', ') + '. Du kannst den Rest später ergänzen.';
+      btn = '<a class="btn" href="tagebuch.html">Weiter ausfüllen</a>';
+    } else {
+      title = 'Tages-Check-in: 0 %';
+      body = 'Stress, Schlaf, Hunger, Wasser und Energie – du kannst auch nur einzelne Werte eintragen und später weitermachen.';
+      btn = '<a class="btn" href="tagebuch.html">Jetzt ausfüllen</a>';
+    }
+    return `<div class="card checkin-progress${done ? ' ok is-done' : ''}" id="checkin-progress">
+      <div class="checkin-prog-row">
+        ${ring}
+        <div class="checkin-prog-text">
+          <h2>${title}</h2>
+          <p class="small">${esc(body)}</p>
+          ${btn}
+        </div>
+      </div>
+    </div>`;
+  }
+
+  window.App = { CFG, SLOTS, getToken, setToken, clearToken, viennaNow, addDays, dow, weekStart, diffDays, dm, dmy, wdShort, isoWeek, fmt1, sgn, esc, defaultSlot, isDue, load, update, loadFile, updateFile, saveEntry, find, parseWeight, dailyAverages, regression, summary, nav, ensureData, weekSlots, ApiError, emptyPlan, eatenKey, loadPlan, savePlan, readPlanCache, JOURNAL_PATH, JOURNAL_PENDING, JOURNAL_MISS_LABELS, STRESS_KEYS, STRESS_VALS, emptyJournal, raidRequired, requiredStress, parseTime, sleepHours, fmtHours, journalMissing, journalComplete, journalRequired, journalProgress, journalMissLabels, hasJournalContent, mergeJournalEntry, finalizeJournalEntry, cacheJournalEntry, loadJournal, saveJournal, saveJournalEntry, readJournalCache, readJournalPending, mountCheckinBanner, checkinProgressHtml, JOURNAL_START, WATER_GLASS, WATER_GOAL, waterLiters, fmtL, waterEntered, hasV2Fields, needsV2, v1Complete, STRESS_FACES, STRESS_TITLES, ENERGY_TITLES, wellbeingExpected, wellbeingFace, wellbeingTableHtml };
 })();

@@ -53,6 +53,11 @@
 
   let draft = null;
   let editing = false;
+  let saveState = 'idle';
+  let lastStatusDetail = '';
+  let lastSavedJson = '';
+  let saveTimer = null;
+  let saveChain = Promise.resolve();
 
   function entry(date) { return (data.entries && data.entries[date]) || null; }
   function yest() { return A.addDays(now.date, -1); }
@@ -84,6 +89,7 @@
     };
     if (draft.waterZero) draft.waterGlasses = 0;
     editing = !A.journalComplete(e, date);
+    lastSavedJson = e && Object.keys(e).length ? JSON.stringify(currentAsEntry()) : '';
   }
 
   function currentAsEntry() {
@@ -118,7 +124,7 @@
       out.dumping = { yes: false };
     }
     if (draft.iron === true || draft.iron === false) out.iron = draft.iron;
-    if (String(draft.note || '').trim()) out.note = String(draft.note).trim().slice(0, 500);
+    out.note = String(draft.note || '').trim().slice(0, 500);
     return out;
   }
 
@@ -259,16 +265,56 @@
     return '';
   }
 
+  function progressOfDraft() { return A.journalProgress(currentAsEntry(), draft.date); }
+
+  function statusHtml() {
+    const p = progressOfDraft();
+    const miss = A.journalMissLabels(p.missing);
+    const missTxt = p.complete
+      ? 'Alles ausgefüllt – du kannst den Check-in abschließen.'
+      : (p.filled ? 'Noch offen: ' + miss.join(', ') : 'Einzelne Werte werden automatisch zwischengespeichert.');
+    let line;
+    if (saveState === 'saving') line = 'Speichere … · ' + p.percent + ' % ausgefüllt';
+    else if (saveState === 'error') line = 'Auf diesem Gerät gespeichert · Abgleich später · ' + p.percent + ' % ausgefüllt';
+    else if (saveState === 'local') line = 'Gespeichert auf diesem Gerät ✓ · ' + p.percent + ' % ausgefüllt';
+    else if (saveState === 'saved') line = 'Gespeichert ✓ · ' + p.percent + ' % ausgefüllt';
+    else if (p.filled > 0) line = p.percent + ' % ausgefüllt';
+    else line = 'Noch nichts gespeichert';
+    const err = (saveState === 'error' && lastStatusDetail) ? `<p class="small">${A.esc(lastStatusDetail)}</p>` : '';
+    return `<div class="save-status" id="save-status" role="status">
+      <div class="checkin-prog-row compact">
+        <div class="checkin-ring sm${p.complete ? ' is-done' : ''}" style="--p:${p.percent}" aria-hidden="true"><span>${p.complete ? '✓' : p.percent + ' %'}</span></div>
+        <div>
+          <p class="save-line">${A.esc(line)}</p>
+          <p class="small">${A.esc(missTxt)}</p>
+          ${err}
+        </div>
+      </div>
+    </div>`;
+  }
+
+  function refreshStatus() {
+    const el = document.getElementById('save-status');
+    if (!el) return;
+    const wrap = document.createElement('div');
+    wrap.innerHTML = statusHtml();
+    el.replaceWith(wrap.firstElementChild);
+    const p = progressOfDraft();
+    const doneBtn = document.getElementById('go-done');
+    if (doneBtn) doneBtn.disabled = !p.complete;
+    const go = document.getElementById('go');
+    if (go && saveState !== 'saving') { go.disabled = false; go.textContent = 'Zwischenspeichern'; }
+  }
+
   function formCard() {
     const raid = A.raidRequired(draft.date);
-    const e = currentAsEntry();
-    const miss = A.journalMissing(e, draft.date);
-    const missTxt = miss.length ? 'Pflichtfelder fehlen: ' + miss.map(k => MISS_TXT[k] || k).join(', ') : '';
+    const p = progressOfDraft();
     const whose = draft.date === now.date ? 'heute' : draft.date === yest() ? 'gestern' : A.wdShort(draft.date) + ', ' + A.dmy(draft.date);
     const yMiss = draft.date === now.date && !A.journalComplete(entry(yest()), yest()) && yest() >= minDate;
     return `<div class="card">
       <h2>Check-in für ${whose}</h2>
       ${yMiss ? `<p class="small">Der Check-in von gestern fehlt noch. <a href="tagebuch.html?date=${yest()}">Nachtragen</a></p>` : ''}
+      ${statusHtml()}
       ${stressRow('allgemein')}
       ${stressRow('luca')}
       ${stressRow('haushalt')}
@@ -289,8 +335,11 @@
       ${ynRow('iron', 'Eisen eingenommen', 'Nur falls verschrieben.', draft.iron)}
       <label for="note">Notiz (freiwillig)</label>
       <textarea id="note" rows="3" maxlength="500" placeholder="Was sonst noch wichtig war …">${A.esc(draft.note)}</textarea>
-      <button type="button" id="go" ${miss.length ? 'disabled' : ''}>Speichern</button>
-      <div id="msg" class="msg${miss.length ? ' show info' : ''}">${missTxt}</div>
+      <div class="save-actions">
+        <button type="button" id="go" class="sec">Zwischenspeichern</button>
+        <button type="button" id="go-done" ${p.complete ? '' : 'disabled'}>Check-in abschließen</button>
+      </div>
+      <div id="msg" class="msg"></div>
     </div>`;
   }
 
@@ -370,20 +419,24 @@
     root.querySelectorAll('.stress-btn[data-k]').forEach(b => b.addEventListener('click', () => {
       draft.stress[b.getAttribute('data-k')] = b.getAttribute('data-v');
       renderFormOnly();
+      scheduleAutosave();
     }));
     root.querySelectorAll('.stress-btn[data-field]').forEach(b => b.addEventListener('click', () => {
       draft[b.getAttribute('data-field')] = b.getAttribute('data-v');
       renderFormOnly();
+      scheduleAutosave();
     }));
     root.querySelectorAll('.yn-btn').forEach(b => b.addEventListener('click', () => {
       const key = b.getAttribute('data-yn');
       const val = b.getAttribute('data-v') === 'yes';
       draft[key] = val;
       renderFormOnly();
+      scheduleAutosave();
     }));
     root.querySelectorAll('[data-mtype]').forEach(b => b.addEventListener('click', () => {
       draft.moveType = b.getAttribute('data-mtype');
       renderFormOnly();
+      scheduleAutosave();
     }));
     const wPlus = document.getElementById('w-plus'), wMinus = document.getElementById('w-minus'), wZero = document.getElementById('w-zero');
     if (wPlus) wPlus.addEventListener('click', () => {
@@ -391,28 +444,33 @@
       draft.waterGlasses = Math.min(24, g + 1);
       draft.waterZero = false;
       renderFormOnly();
+      scheduleAutosave();
     });
     if (wMinus) wMinus.addEventListener('click', () => {
       if (draft.waterGlasses == null) return;
       draft.waterGlasses = Math.max(0, draft.waterGlasses - 1);
       draft.waterZero = false;
       renderFormOnly();
+      scheduleAutosave();
     });
     if (wZero) wZero.addEventListener('click', () => {
       draft.waterGlasses = 0;
       draft.waterZero = true;
       renderFormOnly();
+      scheduleAutosave();
     });
     const mPlus = document.getElementById('m-plus'), mMinus = document.getElementById('m-minus');
-    if (mPlus) mPlus.addEventListener('click', () => { draft.moveMin = Math.min(300, (draft.moveMin || 0) + 5); renderFormOnly(); });
-    if (mMinus) mMinus.addEventListener('click', () => { draft.moveMin = Math.max(0, (draft.moveMin || 0) - 5); renderFormOnly(); });
+    if (mPlus) mPlus.addEventListener('click', () => { draft.moveMin = Math.min(300, (draft.moveMin || 0) + 5); renderFormOnly(); scheduleAutosave(); });
+    if (mMinus) mMinus.addEventListener('click', () => { draft.moveMin = Math.max(0, (draft.moveMin || 0) - 5); renderFormOnly(); scheduleAutosave(); });
     const bed = document.getElementById('bed'), wake = document.getElementById('wake'), note = document.getElementById('note'), dump = document.getElementById('dumpNote');
-    if (bed) bed.addEventListener('input', () => { syncText(); renderFormOnly(true); });
-    if (wake) wake.addEventListener('input', () => { syncText(); renderFormOnly(true); });
-    if (note) note.addEventListener('input', () => { draft.note = note.value; });
-    if (dump) dump.addEventListener('input', () => { draft.dumpNote = dump.value; });
+    if (bed) bed.addEventListener('input', () => { syncText(); renderFormOnly(true); scheduleAutosave(); });
+    if (wake) wake.addEventListener('input', () => { syncText(); renderFormOnly(true); scheduleAutosave(); });
+    if (note) note.addEventListener('input', () => { draft.note = note.value; scheduleAutosave(); });
+    if (dump) dump.addEventListener('input', () => { draft.dumpNote = dump.value; scheduleAutosave(); });
     const go = document.getElementById('go');
-    if (go) go.addEventListener('click', save);
+    if (go) go.addEventListener('click', () => persist({ auto: false }));
+    const goDone = document.getElementById('go-done');
+    if (goDone) goDone.addEventListener('click', () => persist({ auto: false, finish: true }));
   }
 
   function renderFormOnly(keepFocus) {
@@ -431,33 +489,64 @@
 
   function jump(date) {
     if (!date || date > now.date || date < minDate) return;
-    sel = date;
-    editing = false;
-    resetDraft(sel);
-    history.replaceState(null, '', date === now.date ? 'tagebuch.html' : 'tagebuch.html?date=' + date);
-    render();
+    persist({ auto: false }).finally(() => {
+      sel = date;
+      editing = false;
+      saveState = 'idle';
+      lastStatusDetail = '';
+      resetDraft(sel);
+      history.replaceState(null, '', date === now.date ? 'tagebuch.html' : 'tagebuch.html?date=' + date);
+      render();
+    });
   }
 
-  async function save() {
+  function scheduleAutosave() {
+    const e = currentAsEntry();
+    if (!A.hasJournalContent(e)) return;
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(() => { persist({ auto: true }); }, 1500);
+  }
+
+  function persist({ auto, finish } = {}) {
+    clearTimeout(saveTimer);
     syncText();
     const e = currentAsEntry();
-    const miss = A.journalMissing(e, draft.date);
-    const msg = document.getElementById('msg');
-    if (miss.length) {
-      if (msg) { msg.className = 'msg show info'; msg.textContent = 'Pflichtfelder fehlen: ' + miss.map(k => MISS_TXT[k] || k).join(', '); }
-      return;
-    }
-    const btn = document.getElementById('go');
-    if (btn) { btn.disabled = true; btn.textContent = 'Speichere …'; }
-    try {
-      const res = await A.saveJournal(d => { d.entries[draft.date] = e; }, 'Check-in ' + draft.date);
-      data = res.data;
-      editing = false;
-      render();
-    } catch (err) {
-      if (btn) { btn.disabled = false; btn.textContent = 'Speichern'; }
-      if (msg) { msg.className = 'msg show err'; msg.textContent = err.message; }
-    }
+    if (!A.hasJournalContent(e) && !entry(draft.date)) return Promise.resolve();
+    const json = JSON.stringify(e);
+    if (auto && json === lastSavedJson && !finish) return Promise.resolve();
+    const run = async () => {
+      saveState = 'saving';
+      refreshStatus();
+      const btn = document.getElementById('go');
+      const doneBtn = document.getElementById('go-done');
+      if (!auto) {
+        if (btn) { btn.disabled = true; btn.textContent = 'Speichere …'; }
+        if (doneBtn) doneBtn.disabled = true;
+      }
+      try {
+        const res = await A.saveJournalEntry(draft.date, e, 'Check-in ' + draft.date);
+        data = res.data;
+        pack = Object.assign(pack || {}, res);
+        lastSavedJson = json;
+        if (res.source === 'remote') { saveState = 'saved'; lastStatusDetail = ''; }
+        else if (res.error) { saveState = 'error'; lastStatusDetail = res.error.message; }
+        else { saveState = 'local'; lastStatusDetail = ''; }
+        if (finish && A.journalComplete((data.entries || {})[draft.date], draft.date)) {
+          editing = false;
+          render();
+          return;
+        }
+      } catch (err) {
+        saveState = 'error';
+        lastStatusDetail = err.message;
+        const msg = document.getElementById('msg');
+        if (msg && !auto) { msg.className = 'msg show err'; msg.textContent = err.message; }
+      }
+      if (btn) { btn.disabled = false; btn.textContent = 'Zwischenspeichern'; }
+      refreshStatus();
+    };
+    saveChain = saveChain.then(run, run);
+    return saveChain;
   }
 
   function chartOpts(yTitle, yMin, yMax, fmt) {
@@ -508,6 +597,17 @@
       });
     }
   }
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') persist({ auto: false });
+  });
+  window.addEventListener('pagehide', () => {
+    try {
+      syncText();
+      const e = currentAsEntry();
+      if (A.hasJournalContent(e)) A.cacheJournalEntry(draft.date, e);
+    } catch (err) {}
+  });
 
   resetDraft(sel);
   render();

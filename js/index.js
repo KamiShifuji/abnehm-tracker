@@ -62,7 +62,7 @@
         <div id="msg" class="msg"></div>
       </form></div>
     <div class="card"><h2>Heute</h2><div class="slots">${slotBox('morgens')}${slotBox('abends')}</div></div>
-    <div class="card ${missing ? 'bad' : 'ok'}"><h2>Diese Woche ${missing ? '· ' + missing + ' fehlt' + (missing > 1 ? 'en' : '') : '· alles eingetragen 🎉'}</h2>
+    <div class="card card-week ${missing ? 'bad' : 'ok'}"><h2>Diese Woche ${missing ? '· ' + missing + ' fehlt' + (missing > 1 ? 'en' : '') : '· alles eingetragen 🎉'}</h2>
       <div style="margin-bottom:8px" class="small">Oben morgens, unten abends. Tippen zum Nachtragen oder Korrigieren.</div>${grid}</div>
     <div class="stats">
       <div class="stat"><small>Start</small><b>${A.fmt1(sum.start.weight)} kg</b></div>
@@ -71,7 +71,7 @@
       <div class="stat"><small>Noch bis ${A.fmt1(sum.goal)} kg</small><b>${A.fmt1(sum.toGo)} kg</b></div>
       <div class="stat wide"><small>Fortschritt zum Ziel</small><div class="bar"><div style="width:${prog}%"></div></div></div>
     </div>`;
-    root.innerHTML = pandaHtml() + root.innerHTML;
+    root.innerHTML = pandaHtml() + A.checkinProgressHtml(journal, now) + root.innerHTML;
     mountPanda(root);
     bind();
   }
