@@ -69,7 +69,7 @@
   function renderSleep(journal, now) {
     const box = document.getElementById('sleep-section');
     if (!box) return;
-    const opt = journal.optimalSleepHours || 8;
+    const opt = journal.optimalSleepHours || 7;
     const start = '2026-11-28';
     const days = [];
     for (let d = start; d <= now.date; d = A.addDays(d, 1)) days.push(d);

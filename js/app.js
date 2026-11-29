@@ -191,7 +191,7 @@
   const JOURNAL_PATH = 'tagebuch.json', JOURNAL_CACHE = 'abnehm_tagebuch_v1', JOURNAL_START = '2026-11-28';
   const STRESS_KEYS = ['allgemein', 'luca', 'haushalt', 'raid'];
   const STRESS_VALS = ['low', 'mid', 'high'];
-  const emptyJournal = () => ({ version: 2, timezone: CFG.tz, optimalSleepHours: 8, waterGoalLiters: 2, entries: {} });
+  const emptyJournal = () => ({ version: 2, timezone: CFG.tz, optimalSleepHours: 7, waterGoalLiters: 2, entries: {} });
   function readJournalCache() {
     try { const raw = localStorage.getItem(JOURNAL_CACHE); return raw ? JSON.parse(raw) : null; } catch (e) { return null; }
   }
@@ -263,7 +263,7 @@
     try {
       const { data } = await loadFile(JOURNAL_PATH);
       if (!data.entries) data.entries = {};
-      if (!data.optimalSleepHours) data.optimalSleepHours = 8;
+      if (!data.optimalSleepHours) data.optimalSleepHours = 7;
       if (!data.waterGoalLiters) data.waterGoalLiters = 2;
       writeJournalCache(data);
       return { data, source: 'remote' };
@@ -286,7 +286,7 @@
     }
     const data = await updateFile(JOURNAL_PATH, d => {
       if (!d.entries) d.entries = {};
-      if (!d.optimalSleepHours) d.optimalSleepHours = 8;
+      if (!d.optimalSleepHours) d.optimalSleepHours = 7;
       if (!d.waterGoalLiters) d.waterGoalLiters = 2;
       d.version = 2;
       mutator(d);

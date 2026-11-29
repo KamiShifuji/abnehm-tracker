@@ -20,7 +20,7 @@
   const CATS = [['allgemein', 'Allgemein'], ['luca', 'Luca'], ['haushalt', 'Haushalt'], ['raid', 'Raid']];
   function weekWell(ws) {
     const days = []; for (let i = 0; i < 7; i++) days.push(A.addDays(ws, i));
-    const opt = journal.optimalSleepHours || 8;
+    const opt = journal.optimalSleepHours || 7;
     let done = 0, miss = 0, hours = [];
     days.forEach(d => {
       if (d > now.date) return;

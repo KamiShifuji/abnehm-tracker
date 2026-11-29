@@ -244,7 +244,7 @@
     const whose = date === now.date ? 'Heute' : date === yest() ? 'Gestern' : A.wdShort(date) + ' ' + A.dmy(date);
     return `<div class="card ok checkin-done">
       <h2>✓ Check-in für ${whose} erledigt</h2>
-      <p>Schlaf ${sl.bed || '–'}–${sl.wake || '–'} · <b>${A.fmtHours(sl.hours)}</b> (Optimal ${A.fmtHours(data.optimalSleepHours || 8)})</p>
+      <p>Schlaf ${sl.bed || '–'}–${sl.wake || '–'} · <b>${A.fmtHours(sl.hours)}</b> (Optimal ${A.fmtHours(data.optimalSleepHours || 7)})</p>
       <div class="stats">${rows}${extra}</div>
       ${optTxt}${note}
       <button type="button" class="sec" id="edit">Eintrag ändern</button>
@@ -314,7 +314,7 @@
     const last7w = waters.slice(-7).filter(x => x != null);
     const avgS = last7s.length ? last7s.reduce((a, b) => a + b, 0) / last7s.length : null;
     const avgW = last7w.length ? last7w.reduce((a, b) => a + b, 0) / last7w.length : null;
-    const opt = data.optimalSleepHours || 8;
+    const opt = data.optimalSleepHours || 7;
     const countLvl = (key, map) => {
       const c = { low: 0, mid: 0, high: 0 };
       days.slice(-7).forEach(d => { const v = entry(d) && entry(d)[key]; if (c[v] != null) c[v]++; });
@@ -482,7 +482,7 @@
     const sleepC = document.getElementById('sleep-mini');
     if (sleepC) {
       const actual = days.map(d => { const e = entry(d); return e && e.sleep && isFinite(e.sleep.hours) ? e.sleep.hours : null; });
-      const opt = data.optimalSleepHours || 8;
+      const opt = data.optimalSleepHours || 7;
       new Chart(sleepC, {
         type: 'line',
         data: { labels: days, datasets: [
