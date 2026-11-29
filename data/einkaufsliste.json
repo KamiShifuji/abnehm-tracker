@@ -1,13 +1,13 @@
 {
   "version": 1,
-  "stand": "2026-11-28",
+  "stand": "2026-11-29",
   "titel": "Einkaufsliste für den Zeitraum",
   "einkauf": "Montag, 30.11.2026 (für 30.11.–4.12.)",
   "einkauf_iso": "2026-11-30",
   "zeitraum_start": "2026-11-30",
   "zeitraum_ende": "2026-12-04",
   "einkauf_hinweis": "Für fünf Tage (30.11.–4.12.). Die nächste Liste kommt am 4.12. für den 5.–11.12., danach immer samstags für Samstag bis Freitag.",
-  "hinweis": "Mengen für 5 Tage (30.11.–04.12.2026): Connys Mahlzeiten plus Kamis Abendessen um 17:00 (nicht zwei gleiche Conny-Portionen). Frühstück, Mittag und Snacks nur für Conny. Kamis Sättigung kommt vor allem von Reis, Kartoffeln und Brot. Preise in Euro. „ca.“ heißt: Preis geschätzt oder nicht ganz aktuell. Keine Leber, Innereien, Garnelen, Meeresfrüchte, Sterz, Rosenkohl oder Wirsing. Blattsalat für Salate in der Filiale dazu nehmen, nicht in der Summe.",
+  "hinweis": "Mengen für 5 Tage (30.11.–04.12.2026): Connys Mahlzeiten plus Kamis Abendessen um 17:00 (nicht zwei gleiche Conny-Portionen). Shake und Snacks nur für Conny. Kamis Sättigung kommt vor allem von Reis, Kartoffeln und Brot. Die Snacks sind optional und bewusst lange haltbar (Skyr, Topfen, Protein-Pudding, Eier, Reiswaffeln, Äpfel, TK-Beeren): Was liegen bleibt, wird nicht weggeworfen, sondern beim nächsten Einkauf als Vorrat abgezogen. Kurz zu Hause in den Kühlschrank schauen. Preise in Euro. „ca.“ heißt: Preis geschätzt oder nicht ganz aktuell. Keine Leber, Innereien, Garnelen, Meeresfrüchte, Sterz, Rosenkohl oder Wirsing. Blattsalat für Salate in der Filiale dazu nehmen, nicht in der Summe.",
   "quellen": [
     "hofer.at (Produkt- und Kategorieseiten, Stand 28.11.2026)",
     "Hofer-Flugblatt 27.11.–03.12.2026",
@@ -26,21 +26,21 @@
           "id": "hendlbrust",
           "gruppe": "Fleisch & Fisch",
           "name": "Hendlbrustfilet",
-          "menge": "ca. 0,85 kg (nach Gewicht)",
+          "menge": "ca. 0,40 kg (nach Gewicht)",
           "anzahl": 1,
-          "einzelpreis": 6.37,
+          "einzelpreis": 3.0,
           "ca": true,
-          "hinweis": "Aktion 7,49 €/kg (sonst ca. 7,99 €). Ca. 0,80 kg nötig, etwas Puffer eingeplant."
+          "hinweis": "Aktion 7,49 €/kg (sonst ca. 7,99 €). Ca. 0,36 kg nötig, etwas Puffer eingeplant."
         },
         {
           "id": "rinderfaschiert",
           "gruppe": "Fleisch & Fisch",
           "name": "Rinderfaschiertes",
           "menge": "500 g Packung",
-          "anzahl": 1,
+          "anzahl": 2,
           "einzelpreis": 6.49,
           "ca": false,
-          "hinweis": "Ca. 450 g nötig."
+          "hinweis": "Ca. 650 g nötig."
         },
         {
           "id": "lachs",
@@ -60,47 +60,37 @@
           "anzahl": 1,
           "einzelpreis": 6.99,
           "ca": true,
-          "hinweis": "Ca. 358 g nötig."
+          "hinweis": "Ca. 455 g nötig."
         },
         {
           "id": "thunfisch",
           "gruppe": "Fleisch & Fisch",
           "name": "Thunfisch im eigenen Saft",
           "menge": "195 g Dose",
-          "anzahl": 1,
+          "anzahl": 2,
           "einzelpreis": 1.79,
           "ca": true,
-          "hinweis": "Abgetropft ca. 130 g je Dose. Ca. 130 g nötig."
-        },
-        {
-          "id": "putenaufschnitt",
-          "gruppe": "Fleisch & Fisch",
-          "name": "Putenaufschnitt (Putenschinken)",
-          "menge": "150 g Packung",
-          "anzahl": 2,
-          "einzelpreis": 2.99,
-          "ca": true,
-          "hinweis": "Ca. 160 g nötig."
+          "hinweis": "Abgetropft ca. 130 g je Dose. Ca. 260 g nötig."
         },
         {
           "id": "skyr",
           "gruppe": "Milch & Eier",
           "name": "Skyr natur (Milsani)",
           "menge": "500 g Becher",
-          "anzahl": 1,
+          "anzahl": 2,
           "einzelpreis": 1.69,
           "ca": false,
-          "hinweis": "Ca. 500 g nötig."
+          "hinweis": "Ca. 780 g nötig."
         },
         {
           "id": "mandeldrink",
           "gruppe": "Milch & Eier",
           "name": "Mandeldrink ungesüßt",
           "menge": "1 l Packung",
-          "anzahl": 1,
+          "anzahl": 2,
           "einzelpreis": 1.29,
           "ca": true,
-          "hinweis": "Ca. 950 ml für Connys Shakes."
+          "hinweis": "Ca. 1150 ml für Connys Shakes."
         },
         {
           "id": "eier",
@@ -110,7 +100,7 @@
           "anzahl": 1,
           "einzelpreis": 3.99,
           "ca": true,
-          "hinweis": "Ca. 10 Stück für den Zeitraum."
+          "hinweis": "Ca. 4 Stück für den Zeitraum."
         },
         {
           "id": "brot",
@@ -127,30 +117,30 @@
           "gruppe": "Obst & Gemüse",
           "name": "Paprika, bunt",
           "menge": "500 g Packung",
-          "anzahl": 3,
+          "anzahl": 2,
           "einzelpreis": 1.99,
           "ca": true,
-          "hinweis": "Ca. 1028 g nötig."
+          "hinweis": "Ca. 878 g nötig."
         },
         {
           "id": "gurke",
           "gruppe": "Obst & Gemüse",
           "name": "Salatgurke",
           "menge": "Stück",
-          "anzahl": 2,
+          "anzahl": 1,
           "einzelpreis": 0.79,
           "ca": true,
-          "hinweis": "Ca. 380 g nötig."
+          "hinweis": "Ca. 240 g nötig."
         },
         {
           "id": "zucchini",
           "gruppe": "Obst & Gemüse",
           "name": "Zucchini",
-          "menge": "ca. 1,05 kg, lose",
+          "menge": "ca. 1,0 kg, lose",
           "anzahl": 1,
-          "einzelpreis": 2.45,
+          "einzelpreis": 2.33,
           "ca": true,
-          "hinweis": "Ca, 0,97 kg nötig, Preis aus 2,33 €/kg (wie zuvor 3,50 € / 1,5 kg)."
+          "hinweis": "Ca, 0,94 kg nötig, Preis aus 2,33 €/kg (wie zuvor 3,50 € / 1,5 kg)."
         },
         {
           "id": "cherrytomaten",
@@ -160,17 +150,7 @@
           "anzahl": 1,
           "einzelpreis": 2.29,
           "ca": true,
-          "hinweis": "Ca. 320 g nötig."
-        },
-        {
-          "id": "karotten",
-          "gruppe": "Obst & Gemüse",
-          "name": "Karotten",
-          "menge": "1 kg Sackerl",
-          "anzahl": 1,
-          "einzelpreis": 1.29,
-          "ca": true,
-          "hinweis": "Ca. 135 g nötig."
+          "hinweis": "Ca. 240 g nötig."
         },
         {
           "id": "zwiebeln",
@@ -180,34 +160,54 @@
           "anzahl": 1,
           "einzelpreis": 0.99,
           "ca": true,
-          "hinweis": "Ca. 192 g nötig."
+          "hinweis": "Ca. 252 g nötig."
         },
         {
           "id": "avocado",
           "gruppe": "Obst & Gemüse",
           "name": "Avocado, reif",
           "menge": "Stück",
-          "anzahl": 3,
+          "anzahl": 2,
           "einzelpreis": 1.29,
           "ca": true,
-          "hinweis": "Ca. 350 g nötig."
+          "hinweis": "Ca. 280 g nötig."
         },
         {
           "id": "aepfel",
           "gruppe": "Obst & Gemüse",
           "name": "Äpfel (Österreich)",
           "menge": "1 kg",
-          "anzahl": 1,
+          "anzahl": 2,
           "einzelpreis": 1.99,
           "ca": true,
-          "hinweis": "Ca. 300 g nötig."
+          "hinweis": "Ca. 1430 g nötig."
+        },
+        {
+          "id": "banane",
+          "gruppe": "Obst & Gemüse",
+          "name": "Banane",
+          "menge": "1 Stück",
+          "anzahl": 1,
+          "einzelpreis": 0.3,
+          "ca": true,
+          "hinweis": "Ca. 50 g nötig."
+        },
+        {
+          "id": "kiwi",
+          "gruppe": "Obst & Gemüse",
+          "name": "Kiwi",
+          "menge": "1 Stück",
+          "anzahl": 1,
+          "einzelpreis": 0.39,
+          "ca": true,
+          "hinweis": "Ca. 75 g nötig."
         },
         {
           "id": "zitronen",
           "gruppe": "Obst & Gemüse",
           "name": "Zitronen",
           "menge": "Stück",
-          "anzahl": 3,
+          "anzahl": 2,
           "einzelpreis": 0.49,
           "ca": true
         },
@@ -219,35 +219,7 @@
           "anzahl": 2,
           "einzelpreis": 1.29,
           "ca": true,
-          "hinweis": "Ca. 1420 g nötig."
-        },
-        {
-          "id": "spinat",
-          "gruppe": "Obst & Gemüse",
-          "name": "Blattspinat, frisch oder tiefgekühlt",
-          "menge": "ca. 500–750 g Packung",
-          "anzahl": 1,
-          "einzelpreis": 1.99,
-          "ca": true,
-          "hinweis": "Ca. 200 g nötig."
-        },
-        {
-          "id": "sellerie",
-          "gruppe": "Obst & Gemüse",
-          "name": "Stangensellerie",
-          "menge": "kleiner Bund",
-          "anzahl": 1,
-          "einzelpreis": 1.49,
-          "ca": true
-        },
-        {
-          "id": "kraeuter",
-          "gruppe": "Obst & Gemüse",
-          "name": "Schnittlauch oder Petersilie",
-          "menge": "Topf",
-          "anzahl": 1,
-          "einzelpreis": 1.29,
-          "ca": true
+          "hinweis": "Ca. 1640 g nötig."
         },
         {
           "id": "reis",
@@ -257,27 +229,17 @@
           "anzahl": 1,
           "einzelpreis": 1.19,
           "ca": true,
-          "hinweis": "Ca. 466 g nötig."
-        },
-        {
-          "id": "linsen",
-          "gruppe": "Vorrat & Tiefkühl",
-          "name": "Rote Linsen",
-          "menge": "500 g",
-          "anzahl": 1,
-          "einzelpreis": 1.69,
-          "ca": true,
-          "hinweis": "Ca. 50 g nötig."
+          "hinweis": "Ca. 474 g nötig."
         },
         {
           "id": "passata",
           "gruppe": "Vorrat & Tiefkühl",
           "name": "Passierte Tomaten",
           "menge": "500 g Packung",
-          "anzahl": 1,
+          "anzahl": 2,
           "einzelpreis": 0.69,
           "ca": true,
-          "hinweis": "Ca. 250 g nötig."
+          "hinweis": "Ca. 925 g nötig."
         },
         {
           "id": "tomaten-dose",
@@ -287,7 +249,17 @@
           "anzahl": 1,
           "einzelpreis": 0.69,
           "ca": true,
-          "hinweis": "Ca. 400 g nötig."
+          "hinweis": "Ca. 350 g nötig."
+        },
+        {
+          "id": "tomatenmark",
+          "gruppe": "Vorrat & Tiefkühl",
+          "name": "Tomatenmark",
+          "menge": "200 g Tube",
+          "anzahl": 1,
+          "einzelpreis": 0.99,
+          "ca": true,
+          "hinweis": "Ca. 49 g nötig."
         },
         {
           "id": "reiswaffeln",
@@ -297,16 +269,7 @@
           "anzahl": 1,
           "einzelpreis": 1.79,
           "ca": true,
-          "hinweis": "Ca. 4 Stück nötig."
-        },
-        {
-          "id": "bruehe",
-          "gruppe": "Vorrat & Tiefkühl",
-          "name": "Gemüsebrühe (Würfel oder Pulver)",
-          "menge": "1 Packung",
-          "anzahl": 1,
-          "einzelpreis": 0.79,
-          "ca": true
+          "hinweis": "Ca. 8 Stück nötig."
         },
         {
           "id": "beeren-tk",
@@ -316,7 +279,7 @@
           "anzahl": 1,
           "einzelpreis": 2.99,
           "ca": true,
-          "hinweis": "Ca. 440 g nötig."
+          "hinweis": "Ca. 80 g nötig."
         },
         {
           "id": "proteinpulver",
@@ -331,20 +294,7 @@
       ]
     }
   ],
-  "optional": [
-    {
-      "name": "Erdnussmus 100 %",
-      "hinweis": "Nur 8 g in einem Rezept. Kann nickelreich sein.",
-      "preis": 2.99,
-      "ca": true
-    },
-    {
-      "name": "Kakaopulver ungesüßt",
-      "hinweis": "Nur 5 g in einem Rezept. Kann nickelreich sein.",
-      "preis": 1.49,
-      "ca": true
-    }
-  ],
+  "optional": [],
   "bei_bedarf": [
     "Salz und Pfeffer",
     "Paprikapulver",
