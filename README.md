@@ -20,7 +20,7 @@ Alle Nährwertangaben sind Schätzungen. Kein Ersatz für ärztliche Beratung.
 
 ## Einkaufsliste
 
-`einkaufsliste.html` zeigt die Wocheneinkaufsliste aus `data/einkaufsliste.json` (Haken nur lokal im Browser). Dieselbe Datei wird von `post_shopping.py` für den Discord-Post genutzt. Preise sind Schätzungen („ca.“), Stand steht in der Datei.
+`einkaufsliste.html` zeigt die Wocheneinkaufsliste aus `data/einkaufsliste.json` (Häkchen geräteübergreifend in `einkauf_status.json`, privat). Eingekauft wird samstags für die folgende Woche Mo–So (einmalig 5.12. für 5.–13.12.); die Liste baut `build_week.py --shop` am Freitagabend. Nicht in Discord. „Nicht kaufen“ zeigt Vorrat/Weggelassenes aus `vorrat.json` (privat). Preise sind Schätzungen („ca.“), Stand steht in der Datei.
 
 ## Finanzen
 
@@ -28,7 +28,7 @@ Alle Nährwertangaben sind Schätzungen. Kein Ersatz für ärztliche Beratung.
 
 ## Kalender
 
-`kalender.html`: Familienkalender (Monat/Liste, Conny/Kami/Luca/Familie farbig, wöchentliche Wiederholung, .ics-Export). Daten in `kalender.json` im **privaten** Daten-Repo, gespeichert über den Token. `suche.html` durchsucht Apps, Rezepte, Einkaufsliste und Termine; `benachrichtigungen.html` zeigt offene Punkte und Termine der nächsten 14 Tage.
+`kalender.html`: Familienkalender (Monat/Liste, Conny/Kami/Luca/Familie farbig, wöchentliche Wiederholung, .ics-Export). Daten in `kalender.json` im **privaten** Daten-Repo, gespeichert über den Token. `suche.html` durchsucht Apps, Rezepte, Einkaufsliste und Termine; `benachrichtigungen.html` zeigt offene Punkte (Gewicht, Budget) und Termine der nächsten 14 Tage. Der Tages-Check-in-Hinweis steht nur am Startbildschirm. Neue Termine speichern `von` (PIN-Profil); diese Person bekommt ca. 2 h vorher einen Discord-Ping (GitHub-Actions-Workflow im privaten Daten-Repo). Gewicht und Verlauf sind seit 30.11.2026 eine Seite (`heute.html`, `verlauf.html` leitet weiter).
 
 ## PIN-Anmeldung
 
@@ -36,7 +36,7 @@ Alle Nährwertangaben sind Schätzungen. Kein Ersatz für ärztliche Beratung.
 
 ## Bons hochladen
 
-Auf der Finanzseite (und über „Bon hochladen“ auf dem Startbildschirm) lassen sich Kassenbons als Foto oder PDF hochladen.
+Nur auf der Einkaufsliste (`einkaufsliste.html#bon`) lassen sich Kassenbons als Foto oder PDF hochladen; die Finanzseite verlinkt nur dorthin.
 Fotos werden am Gerät auf unter 2 MB verkleinert. Pro Upload entsteht im **privaten** Daten-Repo ein Branch `bon/<zeit>-<profil>`
 mit den Dateien unter `rechnungen/eingang/` (plus je eine kleine JSON mit Laden, Notiz, wer hochgeladen hat) und ein
 Pull Request „Bon: <Laden> <Datum>“. Der geöffnete Pull Request ist die Benachrichtigung – es wird nirgends regelmäßig nachgeschaut.
