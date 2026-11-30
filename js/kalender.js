@@ -26,7 +26,7 @@
 
   /* Personen-Filter */
   function drawWho() {
-    $('who').innerHTML = Object.entries(P).map(([k, p]) => `<button type="button" class="who-chip ${shown.has(k) ? 'on' : ''}" data-who="${k}" style="--c:${p.color}" aria-pressed="${shown.has(k)}"><i></i>${p.name}</button>`).join('');
+    $('who').innerHTML = Object.entries(P).map(([k, p]) => `<button type="button" class="who-chip ${shown.has(k) ? 'on' : ''}${p.split ? ' split' : ''}" data-who="${k}" style="--c:${p.color}${p.color2 ? ';--c2:' + p.color2 : ''}" aria-pressed="${shown.has(k)}"><i${p.split ? ' class="split"' : ''}></i>${p.name}</button>`).join('');
   }
   $('who').addEventListener('click', e => {
     const b = e.target.closest('[data-who]'); if (!b) return;
@@ -36,15 +36,33 @@
   });
   document.querySelectorAll('input[name=v]').forEach(r => r.addEventListener('change', () => { view = r.value; render(); }));
 
-  /* Fahrzeit (Feld „fahrt“, rechnet der GitHub-Workflow fahrzeiten im Daten-Repo) + Google-Maps-Link.
-     Kami: Auto (OSRM); Conny/Luca/Familie: Öffis. Die Heimadresse steht NICHT im Code, sondern in einstellungen.json im privaten Daten-Repo.
-     Die Zeile und der Maps-Knopf gelten für JEDEN Termin mit Ort, in beiden Profilen (Erinnerungen bleiben getrennt). */
+  /* Fahrzeit + Google-Maps-Link (für jeden Termin mit Ort, in beiden Profilen).
+     Conny/Luca/Familie: Öffis ab zuhause (Workflow). Kami & Conny: Auto ab zuhause (OSRM).
+     Kamis eigene Termine: Auto ab aktuellem Standort (nur im Profil Kami, Geolocation + OSRM im Browser;
+     Standort wird nie gespeichert). Fallback ohne Standort: gespeicherte Zeit ab zuhause.
+     Heimadresse nur aus einstellungen.json im privaten Daten-Repo, nie im öffentlichen Code. */
   let heim = null;
   try { if (A.getToken()) heim = ((await A.loadFile('einstellungen.json')).data.heim || {}).adresse || null; } catch (e) { heim = null; }
   const zielTxt = ort => { let s = String(ort).replace(/\s*\([^)]*\)/g, '').replace(/^[\s,]+|[\s,]+$/g, ''); if (!/wien/i.test(s) && !/\b1\d\d0\b/.test(s)) s += ', Wien'; return s; };
-  const istAuto = t => (t.fahrt && t.fahrt.modus) ? t.fahrt.modus === 'auto' : t.wer === 'kami';
-  const mapsUrl = (ort, t) => 'https://www.google.com/maps/dir/?api=1' + (heim ? '&origin=' + encodeURIComponent(heim) : '') + '&destination=' + encodeURIComponent(zielTxt(ort)) + '&travelmode=' + (istAuto(t) ? 'driving' : 'transit');
+  const istKamiTermin = t => t.wer === 'kami';
+  const istBeideAuto = t => t.wer === 'kami_conny';
+  const istAuto = t => (t.fahrt && t.fahrt.modus) ? t.fahrt.modus === 'auto' : (istKamiTermin(t) || istBeideAuto(t));
+  const mapsUrl = (ort, t) => {
+    const auto = istAuto(t), abStandort = istKamiTermin(t);
+    return 'https://www.google.com/maps/dir/?api=1' + (!abStandort && heim ? '&origin=' + encodeURIComponent(heim) : '') + '&destination=' + encodeURIComponent(zielTxt(ort)) + '&travelmode=' + (auto ? 'driving' : 'transit');
+  };
   const hm = s => String(s || '').replace(/^0(\d)/, '$1');
+  const POS_TTL = 3 * 60 * 1000;
+  const standort = { status: 'idle', pos: null, at: 0, min: {}, err: null };
+  let liveQueue = [];
+  function liveMoeglich() { return !!(A.profile() && A.profile().id === 'kami' && navigator.geolocation); }
+  function homeAutoLine(f, o, suffix) {
+    const los = f && f.datum === o.date && f.losfahren ? ` · losfahren <b>${esc(hm(f.losfahren))}</b>` : '';
+    return `<span>🚗 ca. ${+f.min} min mit dem Auto${suffix}${los}</span>`;
+  }
+  function fahrtBereit(f, t, auto) {
+    return f && f.ort === t.ort && f.start === t.start && (f.fehler || f.min != null) && (!f.modus || f.modus === (auto ? 'auto' : 'oeffi'));
+  }
   let wartet = false;
   function fahrtHtml(o) {
     const t = o.t, f = t.fahrt, auto = istAuto(t);
@@ -52,11 +70,21 @@
     const startMin = t.start ? (+t.start.slice(0, 2)) * 60 + (+t.start.slice(3, 5)) : 0;
     const kommend = o.date > now.date || (o.date === now.date && startMin > A.viennaNow().minutes);
     if (!t.ganztags && t.start && kommend) {
-      if (!f || f.ort !== t.ort || f.start !== t.start || (!f.fehler && f.min == null) || (f.modus && f.modus !== (auto ? 'auto' : 'oeffi'))) { line = '<span class="fz-wait">⏳ Fahrzeit wird berechnet …</span>'; wartet = true; }
+      if (istKamiTermin(t) && liveMoeglich()) {
+        const k = zielTxt(t.ort);
+        const live = standort.min[k];
+        if (typeof live === 'number') line = `<span>🚗 ca. ${live} min mit dem Auto ab deinem Standort</span>`;
+        else if (live === 'fail' || standort.status === 'denied' || standort.err === 'denied' || standort.status === 'error') {
+          line = fahrtBereit(f, t, true) && !f.fehler ? homeAutoLine(f, o, ' ab zuhause') : (standort.status === 'denied' || standort.err === 'denied' ? '<span class="fz-err">🚗 Standort nicht erlaubt – Fahrzeit ab zuhause nicht verfügbar</span>' : '<span class="fz-err">🚗 Fahrzeit ab Standort nicht ermittelt</span>');
+        } else {
+          line = '<span class="fz-wait">⏳ Fahrzeit ab deinem Standort wird ermittelt …</span>';
+          liveQueue.push({ t, key: k });
+        }
+      } else if (!fahrtBereit(f, t, auto)) { line = '<span class="fz-wait">⏳ Fahrzeit wird berechnet …</span>'; wartet = true; }
       else if (f.fehler) line = `<span class="fz-err">${auto ? '🚗' : '🚋'} Fahrzeit nicht gefunden – Ort genauer angeben?</span>`;
-      else if (auto) {
-        line = `<span>🚗 ca. ${+f.min} min mit dem Auto${f.datum === o.date ? ` · losfahren <b>${esc(hm(f.losfahren))}</b>` : ''}</span>`;
-      } else {
+      else if (istKamiTermin(t)) line = homeAutoLine(f, o, ' ab zuhause');
+      else if (auto) line = homeAutoLine(f, o, '');
+      else {
         const lin = (f.linien || []).length ? ` (${esc(f.linien.join(', '))})` : '';
         line = `<span>🚋 ca. ${+f.min} min mit Öffis${lin}${f.datum === o.date ? ` · losfahren <b>${esc(hm(f.losfahren))}</b>, Abfahrt ${esc(hm(f.ab))}` : ''}</span>`;
       }
@@ -64,13 +92,67 @@
     return `<div class="occ-fahrt">${line}<a class="maps-btn" href="${esc(mapsUrl(t.ort, t))}" target="_blank" rel="noopener">🗺️ In Google Maps öffnen</a></div>`;
   }
 
+  async function geocodeZiel(ort) {
+    const q = encodeURIComponent(zielTxt(ort));
+    const r = await fetch('https://photon.komoot.io/api/?limit=1&lang=de&q=' + q);
+    const d = await r.json();
+    const f = (d.features || [])[0];
+    if (!f) return null;
+    const c = f.geometry.coordinates;
+    return { lon: c[0], lat: c[1] };
+  }
+  async function osrmMin(pos, t) {
+    let lat = t.fahrt && t.fahrt.ziel_lat, lon = t.fahrt && t.fahrt.ziel_lon;
+    if (lat == null || lon == null) {
+      const g = await geocodeZiel(t.ort);
+      if (!g) return null;
+      lat = g.lat; lon = g.lon;
+    }
+    const r = await fetch('https://router.project-osrm.org/route/v1/driving/' + pos.lon + ',' + pos.lat + ';' + lon + ',' + lat + '?overview=false');
+    const d = await r.json();
+    if (d.code !== 'Ok' || !d.routes || !d.routes[0]) return null;
+    return Math.max(1, Math.round(d.routes[0].duration / 60));
+  }
+  function getPos() {
+    if (standort.pos && Date.now() - standort.at < POS_TTL) return Promise.resolve(standort.pos);
+    return new Promise((resolve, reject) => {
+      navigator.geolocation.getCurrentPosition(
+        p => resolve({ lat: p.coords.latitude, lon: p.coords.longitude }),
+        reject,
+        { enableHighAccuracy: false, timeout: 10000, maximumAge: POS_TTL }
+      );
+    });
+  }
+  async function holeStandortRouten() {
+    if (!liveQueue.length || !liveMoeglich() || standort.status === 'pending' || standort.status === 'denied' || standort.status === 'error') return;
+    const jobs = liveQueue.slice();
+    standort.status = 'pending';
+    try {
+      const pos = await getPos();
+      standort.pos = pos;
+      standort.at = Date.now();
+      standort.err = null;
+      for (const j of jobs) {
+        if (typeof standort.min[j.key] === 'number') continue;
+        const m = await osrmMin(pos, j.t);
+        if (m != null) standort.min[j.key] = m; else standort.min[j.key] = 'fail';
+      }
+      standort.status = 'ready';
+    } catch (e) {
+      standort.status = (e && e.code === 1) ? 'denied' : 'error';
+      standort.err = standort.status;
+    }
+    if (!document.querySelector('.sheet:not([hidden])')) render();
+  }
+
   function occRow(o) {
     const t = o.t, p = P[t.wer] || P.familie;
-    const btn = `<button type="button" class="occ" data-id="${esc(t.id)}" data-d="${o.date}" style="--c:${p.color}">
+    const split = p.split ? ' is-split' : '';
+    const btn = `<button type="button" class="occ${split}" data-id="${esc(t.id)}" data-d="${o.date}" style="--c:${p.color}">
       <span class="occ-time">${t.ganztags ? 'ganztägig' : esc(t.start || '')}${!t.ganztags && t.ende ? `<small>bis ${esc(t.ende)}</small>` : ''}</span>
       <span class="occ-tx"><b>${esc(t.titel)}${t.wiederholung ? ' <span class="rep" title="wiederholt sich">↻</span>' : ''}</b>
-      <small><span class="who-dot" style="background:${p.color}"></span>${esc(p.name)}${t.ort ? ' · ' + esc(t.ort) : ''}</small></span></button>`;
-    return t.ort ? `<div class="occ-wrap" style="--c:${p.color}">${btn}${fahrtHtml(o)}</div>` : btn;
+      <small><span class="who-dot${p.split ? ' split' : ''}" style="background:${Fam.whoBg(p)}"></span>${esc(p.name)}${t.ort ? ' · ' + esc(t.ort) : ''}</small></span></button>`;
+    return t.ort ? `<div class="occ-wrap${split}" style="--c:${p.color}">${btn}${fahrtHtml(o)}</div>` : btn;
   }
   /* Solange eine Fahrzeit noch berechnet wird: alle 45 s (max. 5×) frisch laden */
   let nachlade = 0;
@@ -87,9 +169,11 @@
     if (!canEdit()) notes.push(`<div class="card warn"><b>Nur ansehen</b><p class="small" style="margin:.3rem 0 0">Zum Eintragen braucht dieses Gerät einmalig den Zugangs-Schlüssel. <a href="einstellungen.html">Jetzt einrichten</a></p></div>`);
     else if (loadErr) notes.push(`<div class="card bad"><b>Termine konnten nicht frisch geladen werden</b><p class="small" style="margin:.3rem 0 0">${esc(loadErr.message)}${source === 'cache' ? ' Angezeigt wird der zuletzt gespeicherte Stand.' : ''}</p></div>`);
     wartet = false;
+    liveQueue = [];
     if (view === 'monat') root.innerHTML = notes.join('') + monthHtml();
     else root.innerHTML = notes.join('') + listHtml();
     nachladen();
+    holeStandortRouten();
   }
 
   function monthHtml() {
@@ -102,8 +186,8 @@
     for (let d = gs; d <= ge; d = A.addDays(d, 1)) {
       const list = byDay[d] || [];
       const cls = [d.slice(0, 7) !== month ? 'out' : '', d === now.date ? 'today' : '', d === sel ? 'sel' : '', A.dow(d) >= 5 ? 'we' : ''].join(' ');
-      const dots = list.slice(0, 4).map(o => `<i style="background:${col(o.t)}"></i>`).join('') + (list.length > 4 ? '<em>+</em>' : '');
-      const mini = list.slice(0, 3).map(o => `<span class="mini" style="--c:${col(o.t)}">${o.t.ganztags ? '' : esc(o.t.start || '') + ' '}${esc(o.t.titel)}</span>`).join('') + (list.length > 3 ? `<span class="mini more">+${list.length - 3} weitere</span>` : '');
+      const dots = list.slice(0, 4).map(o => { const p = P[o.t.wer] || P.familie; return `<i class="${p.split ? 'split' : ''}" style="background:${Fam.whoBg(p)}"></i>`; }).join('') + (list.length > 4 ? '<em>+</em>' : '');
+      const mini = list.slice(0, 3).map(o => { const p = P[o.t.wer] || P.familie; return `<span class="mini${p.split ? ' split' : ''}" style="--c:${p.color}">${o.t.ganztags ? '' : esc(o.t.start || '') + ' '}${esc(o.t.titel)}</span>`; }).join('') + (list.length > 3 ? `<span class="mini more">+${list.length - 3} weitere</span>` : '');
       cells += `<button type="button" class="cal-cell ${cls}" data-d="${d}" aria-label="${esc(Fam.dayLabel(d, now.date))}${list.length ? ', ' + list.length + ' Termin' + (list.length > 1 ? 'e' : '') : ''}"><span class="num">${+d.slice(8, 10)}</span><span class="dots">${dots}</span><span class="minis">${mini}</span></button>`;
     }
     const dayList = byDay[sel] || occIn(sel, sel);
@@ -172,7 +256,7 @@
     if (min === undefined) min = vorlaufOf(t);
     if (wer === undefined) wer = t ? t.wer : null;
     if (!min) return '🔕 Keine Discord-Erinnerung für diesen Termin.';
-    const beide = wer === 'luca' || wer === 'familie' || /luca/i.test(titel !== undefined ? titel : ((t && t.titel) || ''));
+    const beide = wer === 'luca' || wer === 'familie' || wer === 'kami_conny' || /luca/i.test(titel !== undefined ? titel : ((t && t.titel) || ''));
     const ziel = (wer === 'kami' || wer === 'conny') && P[wer] ? P[wer].name : who;   // für wen der Termin ist
     const an = beide ? 'Kami und Conny bekommen' : (ziel ? `${esc(ziel)} bekommt` : 'Du bekommst');
     return (t && who ? `Eingetragen von ${esc(who)}. ` : '') + `🔔 ${an} ${vorlaufTxt(min)} vor Beginn eine Erinnerung in Discord (nicht bei ganztägigen Terminen).`;
@@ -186,7 +270,8 @@
     sheet.innerHTML = `<div class="sheet-head"><button type="button" class="sheet-x" data-close aria-label="Schließen">✕</button><h2 id="sheet-title">${t ? (ro ? 'Termin' : 'Termin bearbeiten') : 'Neuer Termin'}</h2><span></span></div>
       <form id="tf" novalidate>
         <label for="f-titel">Titel</label><input type="text" id="f-titel" value="${esc(v.titel)}" placeholder="z. B. Kinderarzt" maxlength="80" ${ro ? 'disabled' : ''} required>
-        <label>Für wen?</label><div class="who-pick">${Object.entries(P).map(([k, p]) => `<input type="radio" name="wer" id="w-${k}" value="${k}" ${v.wer === k ? 'checked' : ''} ${ro ? 'disabled' : ''}><label for="w-${k}" style="--c:${p.color}"><i></i>${p.name}</label>`).join('')}</div>
+        <label>Für wen?</label><div class="who-pick">${Object.entries(P).map(([k, p]) => `<input type="radio" name="wer" id="w-${k}" value="${k}" ${v.wer === k ? 'checked' : ''} ${ro ? 'disabled' : ''}><label for="w-${k}" class="${p.split ? 'split' : ''}" style="--c:${p.color}${p.color2 ? ';--c2:' + p.color2 : ''}"><i${p.split ? ' class="split"' : ''}></i>${p.name}</label>`).join('')}</div>
+        <p class="small" id="wer-hint"></p>
         <label for="f-datum">Datum</label><input type="date" id="f-datum" value="${esc(v.datum)}" ${ro ? 'disabled' : ''}>
         <label class="switch"><input type="checkbox" id="f-ganz" ${v.ganztags ? 'checked' : ''} ${ro ? 'disabled' : ''}><span>Ganztägig</span></label>
         <div class="time-row" id="times" ${v.ganztags ? 'hidden' : ''}><div><label for="f-start">Beginn</label><input type="time" id="f-start" value="${esc(v.start || '')}" ${ro ? 'disabled' : ''}></div>
@@ -213,7 +298,16 @@
     /* Erinnerung-Schalter: Standard folgt Titel/Wiederholung, bis man ihn selbst umlegt */
     let erinnAngefasst = !!(t && ('erinnerung_min' in t || typeof t.erinnerung === 'boolean'));
     const werNow = () => { const r = f.querySelector('[name=wer]:checked'); return r ? r.value : null; };
-    const showRemind = () => { $('f-remind').innerHTML = remindTxt(t, +$('f-erinn').value, werNow(), $('f-titel').value); };
+    const showWerHint = () => {
+      const el = $('wer-hint'); if (!el) return;
+      const w = werNow();
+      el.textContent = w === 'kami' ? '🚗 Auto ab deinem aktuellen Standort. Maps startet bei dir (kein Losfahr-Ping, der Standort bleibt nur auf dem Handy).'
+        : w === 'kami_conny' ? '🚗 Auto ab zuhause. Erinnerung und Losfahr-Ping gehen an Kami und Conny.'
+        : w === 'conny' ? '🚋 Öffis ab zuhause. Erinnerung nur an Conny.'
+        : (w === 'luca' || w === 'familie') ? '🚋 Öffis ab zuhause. Erinnerung an Kami und Conny (außer wiederkehrende Einkäufe).'
+        : '';
+    };
+    const showRemind = () => { $('f-remind').innerHTML = remindTxt(t, +$('f-erinn').value, werNow(), $('f-titel').value); showWerHint(); };
     function autoErinn() { if (!erinnAngefasst && !ro) $('f-erinn').value = istEinkaufsSerie($('f-titel').value, $('f-rep').value === 'woechentlich') ? '0' : '120'; showRemind(); }
     $('f-erinn').addEventListener('change', () => { erinnAngefasst = true; showRemind(); });
     $('f-titel').addEventListener('input', autoErinn);

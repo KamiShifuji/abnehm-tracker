@@ -7,9 +7,11 @@
   const PEOPLE = {
     conny: { name: 'Conny', color: '#FF6FA8' },
     kami: { name: 'Kami', color: '#0A84FF' },
+    kami_conny: { name: 'Kami & Conny', color: '#FF6FA8', color2: '#0A84FF', split: true },
     luca: { name: 'Luca', color: '#FF9F0A' },
     familie: { name: 'Familie', color: '#10B981' }
   };
+  const whoBg = p => (p && p.split) ? 'linear-gradient(90deg,#FF6FA8 50%,#0A84FF 50%)' : (p || PEOPLE.familie).color;
   const WD_LONG = ['Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag', 'Sonntag'];
   const MON = ['Jänner', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
   const emptyCal = () => ({ version: 1, timezone: 'Europe/Vienna', termine: [] });
@@ -135,5 +137,5 @@
     return { alerts, termine, fin: f, count: alerts.length + todayCount, todayCount };
   }
 
-  window.Fam = { PEOPLE, WD_LONG, MON, CAL_PATH, emptyCal, loadCal, saveCal, newId, expand, timeTxt, dayLabel, repeatTxt, ics, downloadIcs, finStatus, notes, eur };
+  window.Fam = { PEOPLE, whoBg, WD_LONG, MON, CAL_PATH, emptyCal, loadCal, saveCal, newId, expand, timeTxt, dayLabel, repeatTxt, ics, downloadIcs, finStatus, notes, eur };
 })();

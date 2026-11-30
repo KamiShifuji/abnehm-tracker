@@ -30,7 +30,7 @@
       const p = Fam.PEOPLE[o.t.wer] || Fam.PEOPLE.familie;
       const head = o.date !== last ? `<div class="res-day">${A.esc(Fam.dayLabel(o.date, now.date))}</div>` : '';
       last = o.date;
-      return head + `<a class="res" href="kalender.html?datum=${o.date}"><span class="res-time">${A.esc(Fam.timeTxt(o.t))}</span><span class="res-tx" style="border-left:4px solid ${p.color};padding-left:10px"><b>${A.esc(o.t.titel)}</b><small>${A.esc(p.name)}${o.t.ort ? ' · ' + A.esc(o.t.ort) : ''}</small></span><span class="go">›</span></a>`;
+      return head + `<a class="res" href="kalender.html?datum=${o.date}"><span class="res-time">${A.esc(Fam.timeTxt(o.t))}</span><span class="res-tx" style="border-left:4px solid transparent;border-image:${Fam.whoBg(p)} 1;padding-left:10px"><b>${A.esc(o.t.titel)}</b><small>${A.esc(p.name)}${o.t.ort ? ' · ' + A.esc(o.t.ort) : ''}</small></span><span class="go">›</span></a>`;
     }).join('') + '</div>';
   }
   html += `<p class="small res-hint">Diese Seite zeigt den aktuellen Stand, sobald du sie öffnest. Kalender-Erinnerungen kommen über Discord und – wenn aktiviert – als Push aufs Handy: <a href="einstellungen.html#push">Push auf diesem Gerät einrichten</a>.</p>`;

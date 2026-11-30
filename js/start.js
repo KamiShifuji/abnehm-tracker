@@ -54,7 +54,7 @@
       <a class="hw-panda" href="heute.html" aria-label="Zum Panda und Gewicht">${Panda.svg(st.mood)}</a>
       <div class="hw-text">${me && me.id !== 'conny' ? '<span class="hw-owner">Connys Panda</span>' : ''}<b>${A.esc(st.line)}</b>
         <small>Heute gefüttert ${st.food.done}/${st.food.total}${st.streak > 1 ? ' · ' + st.streak + ' Tage in Folge' : ''}</small>
-        ${next ? `<a class="hw-next" href="kalender.html?datum=${next.date}"><i style="background:${(Fam.PEOPLE[next.t.wer] || Fam.PEOPLE.familie).color}"></i>${A.esc(Fam.dayLabel(next.date, now.date))} ${A.esc(Fam.timeTxt(next.t))} · ${A.esc(next.t.titel)}</a>` : ''}
+        ${next ? `<a class="hw-next" href="kalender.html?datum=${next.date}"><i style="background:${Fam.whoBg(Fam.PEOPLE[next.t.wer] || Fam.PEOPLE.familie)}"></i>${A.esc(Fam.dayLabel(next.date, now.date))} ${A.esc(Fam.timeTxt(next.t))} · ${A.esc(next.t.titel)}</a>` : ''}
       </div>${A.fuelltCheckin() ? ring : ''}</section>`;
   }
   widget.innerHTML = html;

@@ -700,6 +700,13 @@ nav.tabs.apptabs .tab-badge{position:absolute;top:0;left:calc(50% + 6px);min-wid
 .who-chip.on{color:var(--ink);border-color:var(--c);background:var(--card)}
 .who-chip.on i{opacity:1}
 .who-chip:hover{background:var(--card)}
+.who-chip i.split,.who-pick label i.split,.who-dot.split,.cal-cell .dots i.split{background:linear-gradient(90deg,#FF6FA8 50%,#0A84FF 50%)!important}
+.who-chip.split.on{border-color:#0A84FF;background:linear-gradient(90deg,color-mix(in srgb,#FF6FA8 20%,var(--card)),color-mix(in srgb,#0A84FF 20%,var(--card)))}
+.who-pick input:checked+label.split{border-color:#0A84FF;background:linear-gradient(90deg,color-mix(in srgb,#FF6FA8 22%,var(--card)),color-mix(in srgb,#0A84FF 22%,var(--card)))}
+.occ-wrap.is-split,.occ.is-split{border-left-color:transparent;position:relative}
+.occ-wrap.is-split::before,.occ.is-split::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;border-radius:12px 0 0 12px;background:linear-gradient(180deg,#FF6FA8 50%,#0A84FF 50%)}
+.cal-cell .mini.split{border-image:linear-gradient(180deg,#FF6FA8 50%,#0A84FF 50%) 1}
+
 .cal-card{padding:12px}
 .cal-nav{display:flex;align-items:center;gap:8px;margin:0 0 10px}
 .cal-nav>div{flex:1;text-align:center}
