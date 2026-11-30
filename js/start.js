@@ -32,7 +32,7 @@
     if (miss) badges.heute = { txt: String(miss), aria: miss + ' Gewicht offen' };
   }
   const p = A.journalProgress(journal.entries ? journal.entries[now.date] : null, now.date);
-  if (!p.complete) badges.tag = { txt: p.percent + '%', cls: 'pct', aria: p.percent + ' Prozent ausgefüllt' };
+  if (!p.complete && A.fuelltCheckin()) badges.tag = { txt: p.percent + '%', cls: 'pct', aria: p.percent + ' Prozent ausgefüllt' };
   if (n.todayCount) badges.kalender = { txt: String(n.todayCount), cls: 'info', aria: n.todayCount + ' Termine heute' };
   if (n.fin && (n.fin.le >= n.fin.bl * n.fin.th || n.fin.su >= n.fin.bs * n.fin.th)) badges.finanzen = { txt: '!', aria: 'Budget wird knapp' };
   if (!hasToken) badges.einstellungen = { txt: '!', aria: 'Zugang einrichten' };
@@ -55,7 +55,7 @@
       <div class="hw-text">${me && me.id !== 'conny' ? '<span class="hw-owner">Connys Panda</span>' : ''}<b>${A.esc(st.line)}</b>
         <small>Heute gefüttert ${st.food.done}/${st.food.total}${st.streak > 1 ? ' · ' + st.streak + ' Tage in Folge' : ''}</small>
         ${next ? `<a class="hw-next" href="kalender.html?datum=${next.date}"><i style="background:${(Fam.PEOPLE[next.t.wer] || Fam.PEOPLE.familie).color}"></i>${A.esc(Fam.dayLabel(next.date, now.date))} ${A.esc(Fam.timeTxt(next.t))} · ${A.esc(next.t.titel)}</a>` : ''}
-      </div>${ring}</section>`;
+      </div>${A.fuelltCheckin() ? ring : ''}</section>`;
   }
   widget.innerHTML = html;
 })();

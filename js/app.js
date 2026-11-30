@@ -562,6 +562,7 @@
   ];
   const TABS = [['index.html', 'start', 'home', 'Start'], ['suche.html', 'suche', 'search', 'Suchen'], ['benachrichtigungen.html', 'mitteilungen', 'bell', 'Benachrichtigungen'], ['einstellungen.html', 'einstellungen', 'user', 'Profil']];
   const profile = () => (window.Profil && window.Profil.get()) || null;
+  const fuelltCheckin = () => { const p = profile(); return !p || p.id === 'conny'; };
   const avatarHtml = (p, cls) => p ? `<span class="avatar ${cls || ''}" style="--c:${p.color}" aria-hidden="true">${esc(p.name[0])}</span>` : '';
   /* Connys Tracker-Seiten: für Kami klar als „Connys …“ beschriften */
   const CONNY_PAGES = { heute: ['Connys Gewicht & Verlauf ⚖️', 'Connys Gewicht & Verlauf'], tag: ['Connys Tages-Check-in 📔', 'Connys Check-in'], verlauf: ['Connys Verlauf 📉', 'Connys Verlauf'], woche: ['Connys Wochenübersicht 📅', 'Connys Woche'] };
@@ -588,7 +589,8 @@
       document.body.insertBefore(bar, document.body.firstChild);
     }
     /* Tages-Check-in-Hinweis nur noch auf der Hauptseite (Startbildschirm), seit 30.11.2026 */
-    if (active === 'start') mountCheckinBanner().catch(() => {});
+    /* Tages-Check-in füllt nur Conny aus: Banner („Jetzt ausfüllen“) nur in ihrem Profil (Kachel bleibt für alle) */
+    if (active === 'start' && fuelltCheckin()) mountCheckinBanner().catch(() => {});
   }
   function setTabBadge(tab, n) {
     const b = document.querySelector(`nav.apptabs a[data-tab="${tab}"] .tab-badge`);
@@ -731,5 +733,5 @@
     </div>`;
   }
 
-  window.App = { profile, avatarHtml, ICONS, icon, APPS, setTabBadge, CFG, SLOTS, getToken, setToken, clearToken, viennaNow, addDays, dow, weekStart, diffDays, dm, dmy, wdShort, isoWeek, fmt1, sgn, esc, defaultSlot, isDue, load, update, loadFile, updateFile, saveEntry, find, parseWeight, dailyAverages, regression, summary, nav, ensureData, weekSlots, ApiError, emptyPlan, eatenKey, loadPlan, savePlan, readPlanCache, JOURNAL_PATH, JOURNAL_PENDING, JOURNAL_MISS_LABELS, STRESS_KEYS, STRESS_VALS, emptyJournal, raidRequired, requiredStress, parseTime, sleepHours, fmtHours, journalMissing, journalComplete, journalRequired, journalProgress, journalMissLabels, hasJournalContent, mergeJournalEntry, finalizeJournalEntry, cacheJournalEntry, loadJournal, saveJournal, saveJournalEntry, readJournalCache, readJournalPending, mountCheckinBanner, checkinProgressHtml, JOURNAL_START, WATER_GLASS, WATER_GOAL, waterLiters, fmtL, waterEntered, hasV2Fields, needsV2, v1Complete, STRESS_FACES, STRESS_TITLES, ENERGY_TITLES, wellbeingExpected, wellbeingFace, wellbeingTableHtml };
+  window.App = { profile, fuelltCheckin, avatarHtml, ICONS, icon, APPS, setTabBadge, CFG, SLOTS, getToken, setToken, clearToken, viennaNow, addDays, dow, weekStart, diffDays, dm, dmy, wdShort, isoWeek, fmt1, sgn, esc, defaultSlot, isDue, load, update, loadFile, updateFile, saveEntry, find, parseWeight, dailyAverages, regression, summary, nav, ensureData, weekSlots, ApiError, emptyPlan, eatenKey, loadPlan, savePlan, readPlanCache, JOURNAL_PATH, JOURNAL_PENDING, JOURNAL_MISS_LABELS, STRESS_KEYS, STRESS_VALS, emptyJournal, raidRequired, requiredStress, parseTime, sleepHours, fmtHours, journalMissing, journalComplete, journalRequired, journalProgress, journalMissLabels, hasJournalContent, mergeJournalEntry, finalizeJournalEntry, cacheJournalEntry, loadJournal, saveJournal, saveJournalEntry, readJournalCache, readJournalPending, mountCheckinBanner, checkinProgressHtml, JOURNAL_START, WATER_GLASS, WATER_GOAL, waterLiters, fmtL, waterEntered, hasV2Fields, needsV2, v1Complete, STRESS_FACES, STRESS_TITLES, ENERGY_TITLES, wellbeingExpected, wellbeingFace, wellbeingTableHtml };
 })();
