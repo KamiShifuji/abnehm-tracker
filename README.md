@@ -29,3 +29,7 @@ Alle Nährwertangaben sind Schätzungen. Kein Ersatz für ärztliche Beratung.
 ## Kalender
 
 `kalender.html`: Familienkalender (Monat/Liste, Conny/Kami/Luca/Familie farbig, wöchentliche Wiederholung, .ics-Export). Daten in `kalender.json` im **privaten** Daten-Repo, gespeichert über den Token. `suche.html` durchsucht Apps, Rezepte, Einkaufsliste und Termine; `benachrichtigungen.html` zeigt offene Punkte und Termine der nächsten 14 Tage.
+
+## PIN-Anmeldung
+
+`js/pin.js` sperrt jede Seite, bis ein Profil (Conny oder Kami) per 4-stelliger PIN gewählt ist. Gespeichert sind nur gesalzene SHA-256-Werte. Weil die Seite öffentlich und statisch ist, ist das nur ein Schutz vor Verwechseln und Hineintippen, keine echte Sicherheit. Die privaten Daten schützt weiterhin der GitHub-Token. Angemeldet bleibt man auf dem Gerät bis „Abmelden“ (Profil) bzw. bis 7 Tage ohne Nutzung; nach 5 falschen PINs 30 s Sperre.

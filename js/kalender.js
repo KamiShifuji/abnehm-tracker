@@ -118,7 +118,7 @@
   let editing = null, occDate = null;
   function openForm(t, date) {
     editing = t; occDate = date;
-    const v = t || { titel: '', datum: date, ganztags: false, start: '', ende: '', wer: 'familie', ort: '', notiz: '', wiederholung: null };
+    const v = t || { titel: '', datum: date, ganztags: false, start: '', ende: '', wer: (A.profile() && P[A.profile().id]) ? A.profile().id : 'familie', ort: '', notiz: '', wiederholung: null };
     const w = v.wiederholung || { typ: 'nie', tage: [A.dow(v.datum)], bis: '' };
     const ro = !canEdit();
     sheet.innerHTML = `<div class="sheet-head"><button type="button" class="sheet-x" data-close aria-label="Schließen">✕</button><h2 id="sheet-title">${t ? (ro ? 'Termin' : 'Termin bearbeiten') : 'Neuer Termin'}</h2><span></span></div>
@@ -176,10 +176,10 @@
       const stamp = new Date().toISOString();
       if (editing) {
         const id = editing.id;
-        persist(d => { const x = d.termine.find(y => y.id === id); if (x) Object.assign(x, obj, { geaendert: stamp }); else d.termine.push(Object.assign({ id, erstellt: stamp }, obj)); }, 'Gespeichert ✓', obj.datum);
+        persist(d => { const x = d.termine.find(y => y.id === id); if (x) Object.assign(x, obj, { geaendert: stamp, geaendert_von: A.profile() ? A.profile().id : null }); else d.termine.push(Object.assign({ id, erstellt: stamp }, obj)); }, 'Gespeichert ✓', obj.datum);
       } else {
         const id = Fam.newId();
-        persist(d => { d.termine.push(Object.assign({ id, erstellt: stamp }, obj, { ausnahmen: [] })); }, 'Termin eingetragen ✓', obj.datum);
+        persist(d => { d.termine.push(Object.assign({ id, erstellt: stamp, erstellt_von: A.profile() ? A.profile().id : null }, obj, { ausnahmen: [] })); }, 'Termin eingetragen ✓', obj.datum);
       }
     });
     if (!t && !ro) setTimeout(() => $('f-titel').focus(), 250);

@@ -1,5 +1,15 @@
 (function () {
   const A = App; A.nav('einstellungen');
+  (function profileCard() {
+    const me = A.profile(); if (!me) return;
+    const seit = me.seit ? new Date(me.seit).toLocaleString('de-AT', { timeZone: 'Europe/Vienna', dateStyle: 'medium', timeStyle: 'short' }) : '';
+    const card = document.createElement('div'); card.className = 'card'; card.id = 'profil';
+    card.innerHTML = `<div class="profile-card">${A.avatarHtml(me)}<div><h2>${A.esc(me.name)} ${me.emoji}</h2><p class="small">Auf diesem Gerät angemeldet${seit ? ' seit ' + A.esc(seit) : ''}. Nach 7 Tagen ohne Nutzung wird die PIN wieder abgefragt.</p></div></div>
+      <button type="button" class="sec" id="logout">Abmelden / Profil wechseln</button>`;
+    const h1 = document.querySelector('main h1'); const sub = h1.nextElementSibling;
+    (sub && sub.classList.contains('sub') ? sub : h1).after(card);
+    card.querySelector('#logout').addEventListener('click', () => window.Profil.logout());
+  })();
   const $ = id => document.getElementById(id);
   const msg = (t, c) => { $('msg').className = 'msg show ' + c; $('msg').textContent = t; };
   function status() { $('status').innerHTML = A.getToken() ? '<b>🔑 Token ist auf diesem Gerät gespeichert.</b> Du kannst unten testen oder ihn ersetzen.' : '<b>⚠️ Noch kein Token eingetragen.</b> Folge der Anleitung unten und füge den Token ein.'; }

@@ -40,7 +40,10 @@
   A.setTabBadge('mitteilungen', n.count);
 
   // Widget: kleiner Panda + Check-in-Ring + nächster Termin
-  let html = '';
+  const me = A.profile();
+  const hour = Math.floor(now.minutes / 60);
+  const gruss = hour < 11 ? 'Guten Morgen' : hour < 18 ? 'Schönen Tag' : 'Schönen Abend';
+  let html = me ? `<a class="home-hello" href="einstellungen.html" style="text-decoration:none;color:inherit">${A.avatarHtml(me)}<span><b>Hallo ${A.esc(me.name)} ${me.emoji}</b><small>${gruss}! Tippen für Profil</small></span></a>` : '';
   if (!hasToken) html += `<a class="home-note warn" href="einstellungen.html"><b>Einmal einrichten 🔑</b><span>Zugangs-Schlüssel eintragen, damit Gewicht, Check-in, Kalender und Finanzen laden.</span></a>`;
   else if (w && w._err) html += `<div class="home-note bad"><b>Daten konnten nicht geladen werden</b><span>${A.esc(w._err.message)}</span></div>`;
   if (weights || demo) {
@@ -49,7 +52,7 @@
     const ring = `<a class="mini-ring checkin-ring sm${p.complete ? ' is-done' : ''}" href="tagebuch.html" style="--p:${p.percent}" aria-label="Check-in ${p.percent} Prozent"><span>${p.complete ? '✓' : p.percent + '%'}</span></a>`;
     html += `<section class="home-widget mood-${st.mood}">
       <a class="hw-panda" href="heute.html" aria-label="Zum Panda und Gewicht">${Panda.svg(st.mood)}</a>
-      <div class="hw-text"><b>${A.esc(st.line)}</b>
+      <div class="hw-text">${me && me.id !== 'conny' ? '<span class="hw-owner">Connys Panda</span>' : ''}<b>${A.esc(st.line)}</b>
         <small>Heute gefüttert ${st.food.done}/${st.food.total}${st.streak > 1 ? ' · ' + st.streak + ' Tage in Folge' : ''}</small>
         ${next ? `<a class="hw-next" href="kalender.html?datum=${next.date}"><i style="background:${(Fam.PEOPLE[next.t.wer] || Fam.PEOPLE.familie).color}"></i>${A.esc(Fam.dayLabel(next.date, now.date))} ${A.esc(Fam.timeTxt(next.t))} · ${A.esc(next.t.titel)}</a>` : ''}
       </div>${ring}</section>`;

@@ -562,9 +562,25 @@
     { id: 'einstellungen', href: 'einstellungen.html', label: 'Einstellungen', title: 'Profil & Einstellungen', icon: 'settings', color: '#8E8E93', words: 'einstellungen profil token zugang' }
   ];
   const TABS = [['index.html', 'start', 'home', 'Start'], ['suche.html', 'suche', 'search', 'Suchen'], ['benachrichtigungen.html', 'mitteilungen', 'bell', 'Benachrichtigungen'], ['einstellungen.html', 'einstellungen', 'user', 'Profil']];
+  const profile = () => (window.Profil && window.Profil.get()) || null;
+  const avatarHtml = (p, cls) => p ? `<span class="avatar ${cls || ''}" style="--c:${p.color}" aria-hidden="true">${esc(p.name[0])}</span>` : '';
+  /* Connys Tracker-Seiten: für Kami klar als „Connys …“ beschriften */
+  const CONNY_PAGES = { heute: ['Connys Gewicht ⚖️', 'Connys Gewicht'], tag: ['Connys Tages-Check-in 📔', 'Connys Check-in'], verlauf: ['Connys Verlauf 📉', 'Connys Verlauf'], woche: ['Connys Wochenübersicht 📅', 'Connys Woche'] };
   function nav(active) {
+    const me = profile();
+    if (me && me.id !== 'conny' && CONNY_PAGES[active]) {
+      const h1 = document.querySelector('main h1');
+      if (h1) {
+        h1.textContent = CONNY_PAGES[active][0];
+        const note = document.createElement('p'); note.className = 'as-kami-note';
+        note.textContent = `Du bist als ${me.name} angemeldet. Das ist Connys Tracker – was du hier einträgst, zählt für Conny.`;
+        const sub = h1.nextElementSibling && h1.nextElementSibling.classList.contains('sub') ? h1.nextElementSibling : h1;
+        sub.after(note);
+      }
+      document.title = CONNY_PAGES[active][1] + ' · Familie';
+    }
     const n = document.createElement('nav'); n.className = 'tabs apptabs'; n.setAttribute('aria-label', 'Hauptmenü');
-    n.innerHTML = TABS.map(t => `<a href="${t[0]}" class="${t[1] === active ? 'on' : ''}" data-tab="${t[1]}" ${t[1] === active ? 'aria-current="page"' : ''}>${icon(t[2])}<span class="lbl">${t[3]}</span><i class="tab-badge" hidden></i></a>`).join('');
+    n.innerHTML = TABS.map(t => `<a href="${t[0]}" class="${t[1] === active ? 'on' : ''}" data-tab="${t[1]}" ${t[1] === active ? 'aria-current="page"' : ''}>${t[1] === 'einstellungen' && me ? avatarHtml(me) : icon(t[2])}<span class="lbl">${t[1] === 'einstellungen' && me ? esc(me.name) : t[3]}</span><i class="tab-badge" hidden></i></a>`).join('');
     document.body.appendChild(n);
     if (!['start', 'suche', 'mitteilungen'].includes(active)) {
       const title = (document.title.split(' · ')[0] || '').trim();
@@ -715,5 +731,5 @@
     </div>`;
   }
 
-  window.App = { ICONS, icon, APPS, setTabBadge, CFG, SLOTS, getToken, setToken, clearToken, viennaNow, addDays, dow, weekStart, diffDays, dm, dmy, wdShort, isoWeek, fmt1, sgn, esc, defaultSlot, isDue, load, update, loadFile, updateFile, saveEntry, find, parseWeight, dailyAverages, regression, summary, nav, ensureData, weekSlots, ApiError, emptyPlan, eatenKey, loadPlan, savePlan, readPlanCache, JOURNAL_PATH, JOURNAL_PENDING, JOURNAL_MISS_LABELS, STRESS_KEYS, STRESS_VALS, emptyJournal, raidRequired, requiredStress, parseTime, sleepHours, fmtHours, journalMissing, journalComplete, journalRequired, journalProgress, journalMissLabels, hasJournalContent, mergeJournalEntry, finalizeJournalEntry, cacheJournalEntry, loadJournal, saveJournal, saveJournalEntry, readJournalCache, readJournalPending, mountCheckinBanner, checkinProgressHtml, JOURNAL_START, WATER_GLASS, WATER_GOAL, waterLiters, fmtL, waterEntered, hasV2Fields, needsV2, v1Complete, STRESS_FACES, STRESS_TITLES, ENERGY_TITLES, wellbeingExpected, wellbeingFace, wellbeingTableHtml };
+  window.App = { profile, avatarHtml, ICONS, icon, APPS, setTabBadge, CFG, SLOTS, getToken, setToken, clearToken, viennaNow, addDays, dow, weekStart, diffDays, dm, dmy, wdShort, isoWeek, fmt1, sgn, esc, defaultSlot, isDue, load, update, loadFile, updateFile, saveEntry, find, parseWeight, dailyAverages, regression, summary, nav, ensureData, weekSlots, ApiError, emptyPlan, eatenKey, loadPlan, savePlan, readPlanCache, JOURNAL_PATH, JOURNAL_PENDING, JOURNAL_MISS_LABELS, STRESS_KEYS, STRESS_VALS, emptyJournal, raidRequired, requiredStress, parseTime, sleepHours, fmtHours, journalMissing, journalComplete, journalRequired, journalProgress, journalMissLabels, hasJournalContent, mergeJournalEntry, finalizeJournalEntry, cacheJournalEntry, loadJournal, saveJournal, saveJournalEntry, readJournalCache, readJournalPending, mountCheckinBanner, checkinProgressHtml, JOURNAL_START, WATER_GLASS, WATER_GOAL, waterLiters, fmtL, waterEntered, hasV2Fields, needsV2, v1Complete, STRESS_FACES, STRESS_TITLES, ENERGY_TITLES, wellbeingExpected, wellbeingFace, wellbeingTableHtml };
 })();
