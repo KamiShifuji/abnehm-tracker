@@ -15,6 +15,31 @@
     root.innerHTML = `<div class="card bad"><h2>Die Liste konnte nicht geladen werden</h2><p>${esc(e.message)}</p><button onclick="location.reload()">Nochmal versuchen</button></div>`;
     return;
   }
+  /* Privater Einkaufsstatus (was laut Kassenbon schon gekauft ist) – nur mit Token, aus dem Daten-Repo */
+  let bought = [], extras = [], statusInfo = '';
+  if (A.getToken()) {
+    try {
+      const stat = (await A.loadFile('einkauf_status.json')).data;
+      const lst = stat && stat.listen ? stat.listen[data.stand] : null;
+      if (lst) {
+        const it = lst.items || {};
+        data.stores.forEach(st => {
+          st.items = st.items.flatMap(x => {
+            const s = it[x.id];
+            if (!s) return [x];
+            if (s.status === 'teilweise' && s.gekauft_anzahl < x.anzahl) {
+              bought.push({ item: x, s });
+              return [Object.assign({}, x, { anzahl: x.anzahl - s.gekauft_anzahl, teil: true, hinweis: (s.notiz ? s.notiz + ' ' : '') + (x.hinweis || '') })];
+            }
+            bought.push({ item: x, s });
+            return [];
+          });
+        });
+        extras = lst.extras || [];
+        statusInfo = 'ok';
+      }
+    } catch (e) { if (e.status !== 404) statusInfo = 'err'; }
+  }
   const KEY = 'abnehm_einkauf_v1:' + data.stand;
   let checked = {};
   try { checked = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { checked = {}; }
@@ -39,7 +64,7 @@
           const on = !!checked[it.id];
           const qty = it.anzahl > 1 ? `${it.anzahl} × ${esc(it.menge)} à ${it.ca ? 'ca. ' : ''}${eur(it.einzelpreis)}` : esc(it.menge);
           return `<li class="${on ? 'done' : ''}"><label class="row"><input type="checkbox" data-id="${esc(it.id)}" ${on ? 'checked' : ''}>
-            <span class="what"><b>${esc(it.name)}</b><small>${qty}</small>${it.hinweis ? `<small class="hint">${esc(it.hinweis)}</small>` : ''}</span>
+            <span class="what"><b>${esc(it.name)}</b>${it.teil ? '<span class="tag-part">Rest</span>' : ''}<small>${qty}</small>${it.hinweis ? `<small class="hint">${esc(it.hinweis)}</small>` : ''}</span>
             <span class="price">${it.ca ? '<i>ca.</i> ' : ''}${eur(lineSum(it))}</span></label></li>`;
         }).join('') + '</ul>';
       }).join('');
@@ -62,13 +87,20 @@
       const m4 = bm ? `4 Einkäufe wie diese Liste: ca. ${eur(grand * 4)} von ${eur(bm)}` : '';
       const m5 = bm ? `Bei 5 Einkäufen im Monat wären es ca. ${eur(grand * 5)} – dann Vorrat nutzen oder die Liste etwas kürzen.` : '';
       budget = `<div class="card ${over ? 'warn' : 'ok'} budget"><h2>Budget</h2>
-        <p><b>Woche:</b> ${anyCa ? 'ca. ' : ''}${eur(grand)} von ${eur(bw)} · ${dtxt}</p>
+        <p><b>${bought.length ? 'Rest der Liste' : 'Woche'}:</b> ${anyCa ? 'ca. ' : ''}${eur(grand)} von ${eur(bw)} · ${dtxt}</p>${bought.length ? '<p class="small" style="margin:0">Das schon Gekaufte ist hier nicht mehr drin – die echten Ausgaben stehen unter <a href="finanzen.html">Finanzen</a>.</p>' : ''}
         <div class="bar" aria-hidden="true"><div style="width:${pct.toFixed(1)}%"></div></div>
         ${m4 ? `<p class="small" style="margin:.6rem 0 0"><b>Monat:</b> Ziel ${eur(bm)}. ${m4}.</p>` : ''}
         ${m5 ? `<p class="small">${esc(m5)}</p>` : ''}</div>`;
     }
-    root.innerHTML = `<div class="card ok sumbox"><div><small>Gesamt${anyCa ? ' (ca.)' : ''}</small><b>${eur(grand)}</b></div><div><small>Wochenbudget</small><b>${bw ? eur(bw) : '–'}</b></div><div><small>Noch offen</small><b>${eur(left)}</b></div><div><small>Im Wagen</small><b>${allDone}/${allItems}</b></div></div>
-      ${budget}<p class="small hint0">${esc(data.hinweis || '')}${data.einkauf_hinweis ? ' ' + esc(data.einkauf_hinweis) : ''}</p>${storeHtml}${opt}${need}
+    const shops = { billa: 'Billa', hofer: 'Hofer', spar: 'Spar' };
+    const lbl = { gekauft: '', teilweise: '<span class="tag-part">teilweise</span>', ersetzt: '<span class="tag-sub">ersetzt</span>' };
+    const boughtHtml = bought.length ? `<details class="card tips bought-card"><summary>✅ Schon gekauft (${bought.length})</summary>
+      <p class="small">Laut Kassenbon erledigt – steht oben nicht mehr bzw. nur noch der Rest. Genaue Preise siehe <a href="finanzen.html">Finanzen</a>.</p><ul class="plain">` +
+      bought.map(({ item, s }) => `<li><b>${esc(item.name)}</b>${lbl[s.status] || ''}<br><span class="small">→ ${esc(s.artikel || '')} · ${esc(shops[s.laden] || s.laden || '')}${s.datum ? ', ' + dmy(s.datum) : ''}${s.notiz ? ' · ' + esc(s.notiz) : ''}</span></li>`).join('') + '</ul>' +
+      (extras.length ? '<p class="small"><b>Zusätzlich gekauft (nicht auf der Liste):</b></p><ul class="plain">' + extras.map(x => `<li><span class="small">${esc(x.artikel)}${x.notiz ? ' · ' + esc(x.notiz) : ''}</span></li>`).join('') + '</ul>' : '') + '</details>' : '';
+    const statusNote = statusInfo === 'err' ? '<p class="small hint0">Hinweis: Der Stand „schon gekauft“ konnte nicht geladen werden, darum steht hier die ganze Liste.</p>' : '';
+    root.innerHTML = `${statusNote}<div class="card ok sumbox"><div><small>${bought.length ? 'Noch zu kaufen' : 'Gesamt'}${anyCa ? ' (ca.)' : ''}</small><b>${eur(grand)}</b></div><div><small>Wochenbudget</small><b>${bw ? eur(bw) : '–'}</b></div><div><small>Noch offen</small><b>${eur(left)}</b></div><div><small>Im Wagen</small><b>${allDone}/${allItems}</b></div></div>
+      ${budget}<p class="small hint0">${esc(data.hinweis || '')}${data.einkauf_hinweis ? ' ' + esc(data.einkauf_hinweis) : ''}</p>${storeHtml}${boughtHtml}${opt}${need}
       <button class="sec" id="reset" type="button">Alle Häkchen zurücksetzen</button>${src}`;
     root.querySelectorAll('input[type=checkbox]').forEach(cb => cb.addEventListener('change', () => {
       if (cb.checked) checked[cb.dataset.id] = true; else delete checked[cb.dataset.id];

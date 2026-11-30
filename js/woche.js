@@ -88,7 +88,7 @@
     const delta = (s.avg != null && prev && prev.avg != null) ? s.avg - prev.avg : null;
     const badge = s.missing ? `<span class="badge bad">${s.missing} fehlt${s.missing > 1 ? 'en' : ''}</span>` : s.future ? `<span class="badge grey">läuft noch</span>` : `<span class="badge ok">komplett ✓</span>`;
     const cell = (r, sl) => {
-      const c = r.slots[sl], link = `index.html?date=${r.date}&slot=${sl}`;
+      const c = r.slots[sl], link = `heute.html?date=${r.date}&slot=${sl}`;
       if (c.status === 'done') return `<td class="done"><a href="${link}">${A.fmt1(c.entry.weight)}</a></td>`;
       if (c.status === 'miss') return `<td class="miss"><a href="${link}">fehlt</a></td>`;
       return `<td class="na">–</td>`;

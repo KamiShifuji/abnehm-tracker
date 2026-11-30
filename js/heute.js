@@ -40,7 +40,7 @@
     const rows = A.weekSlots(data, ws, now);
     let missing = 0;
     const cell = (r, s) => {
-      const c = r.slots[s]; const link = `index.html?date=${r.date}&slot=${s}`;
+      const c = r.slots[s]; const link = `heute.html?date=${r.date}&slot=${s}`;
       if (c.status === 'done') return `<a class="done" href="${link}">${A.fmt1(c.entry.weight)}</a>`;
       if (c.status === 'miss') { missing++; return `<a class="miss" href="${link}">fehlt</a>`; }
       return `<span class="c">–</span>`;
@@ -98,7 +98,7 @@
       try {
         const nd = await A.saveEntry(c.date, c.slot, val);
         Object.assign(data, nd);
-        history.replaceState(null, '', 'index.html');
+        history.replaceState(null, '', 'heute.html');
         sel = { date: now.date, slot: A.defaultSlot(now) };
         bouncePanda = true;
         render();

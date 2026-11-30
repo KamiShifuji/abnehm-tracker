@@ -2,9 +2,11 @@
 <html lang="de"><head><meta charset="utf-8"><link rel="icon" href="data:,">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#1e2124">
-<title>Heute · Abnehm-Tracker</title><link rel="stylesheet" href="css/style.css"></head><body><main class="page-heute">
+<script>/* alte Links index.html?date=…&slot=… zum Gewicht-Eintragen führen weiter auf heute.html */
+(function(){var q=new URLSearchParams(location.search);if(q.has('date')||q.has('slot'))location.replace('heute.html'+location.search);})();</script>
+<title>Start · Abnehm-Tracker</title><link rel="stylesheet" href="css/style.css"></head><body><main class="page-start">
 <h1>Hallo Conny 🌼</h1>
-<p class="sub" id="sub">Jeden Tag zweimal wiegen: morgens um 9:00 und abends um 19:30.</p>
+<p class="sub" id="sub">Schön, dass du da bist. Wohin möchtest du?</p>
 <div id="root"></div>
 </main>
-<script src="js/app.js"></script><script src="js/panda.js"></script><script src="js/index.js"></script></body></html>
+<script src="js/app.js"></script><script src="js/panda.js"></script><script src="js/start.js"></script></body></html>

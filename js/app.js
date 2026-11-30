@@ -529,11 +529,11 @@
 
   /* ---------- UI ---------- */
   function nav(active) {
-    const items = [['index.html', 'heute', '⚖️', 'Heute'], ['tagebuch.html', 'tag', '📔', 'Tag'], ['verlauf.html', 'verlauf', '📉', 'Verlauf'], ['woche.html', 'woche', '📅', 'Woche'], ['rezepte.html', 'rezepte', '🍳', 'Rezepte'], ['einkaufsliste.html', 'einkauf', '🛒', 'Einkauf'], ['einstellungen.html', 'einstellungen', '⚙️', 'Mehr']];
+    const items = [['index.html', 'start', '🏠', 'Start'], ['heute.html', 'heute', '⚖️', 'Heute'], ['tagebuch.html', 'tag', '📔', 'Tag'], ['verlauf.html', 'verlauf', '📉', 'Verlauf'], ['woche.html', 'woche', '📅', 'Woche'], ['rezepte.html', 'rezepte', '🍳', 'Rezepte'], ['einkaufsliste.html', 'einkauf', '🛒', 'Einkauf'], ['finanzen.html', 'finanzen', '💶', 'Finanzen']];
     const n = document.createElement('nav'); n.className = 'tabs';
     n.innerHTML = items.map(i => `<a href="${i[0]}" class="${i[1] === active ? 'on' : ''}"><span>${i[2]}</span>${i[3]}</a>`).join('');
     document.body.appendChild(n);
-    if (active !== 'tag' && active !== 'heute') mountCheckinBanner().catch(() => {});
+    if (active !== 'tag' && active !== 'heute' && active !== 'start') mountCheckinBanner().catch(() => {});
   }
   function setupCard() {
     return `<div class="card warn"><h2>Willkommen! Einmal einrichten 🔑</h2>
