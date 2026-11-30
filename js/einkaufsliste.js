@@ -1,5 +1,5 @@
 /* Einkaufsliste: liest data/einkaufsliste.json (gleiche Datei nutzt post_shopping.py).
-   Häkchen werden nur auf diesem Gerät gespeichert (localStorage), je Listen-Stand. */
+   Häkchen: sofort lokal (localStorage, je Listen-Stand) und mit Token ins private einkauf_status.json (alle Geräte). */
 (async function () {
   const A = App; A.nav('einkauf');
   const root = document.getElementById('root'), sub = document.getElementById('sub');
@@ -15,40 +15,117 @@
     root.innerHTML = `<div class="card bad"><h2>Die Liste konnte nicht geladen werden</h2><p>${esc(e.message)}</p><button onclick="location.reload()">Nochmal versuchen</button></div>`;
     return;
   }
-  /* Privater Einkaufsstatus (was laut Kassenbon schon gekauft ist) – nur mit Token, aus dem Daten-Repo */
-  let bought = [], extras = [], statusInfo = '';
-  if (A.getToken()) {
+  /* ---------- Häkchen: sofort lokal, dann (verzögert) ins private Daten-Repo ----------
+     einkauf_status.json → listen[<stand>].haken[<id>] = { an: true|false, t: ISO-Zeit, von: profil }
+     Pro Artikel gewinnt die neuere Änderung (auch Abhaken-Entfernen bleibt so gespeichert).
+     listen[<stand>].items (vom Kassenbon, process_eingang.py) wird nie überschrieben. */
+  const STATUS_PATH = 'einkauf_status.json';
+  const stand = data.stand;
+  const LKEY = 'abnehm_einkauf_v2:' + stand, OLDKEY = 'abnehm_einkauf_v1:' + stand;
+  const hasToken = !!A.getToken();
+  const me = A.profile ? A.profile() : null;
+  let local = { haken: {}, dirty: {} };
+  try { local = Object.assign(local, JSON.parse(localStorage.getItem(LKEY) || '{}') || {}); } catch (e) {}
+  try { // alte, nur lokale Häkchen übernehmen
+    const old = JSON.parse(localStorage.getItem(OLDKEY) || 'null');
+    if (old && typeof old === 'object') {
+      const t = new Date().toISOString();
+      Object.keys(old).forEach(id => { if (old[id] && !local.haken[id]) { local.haken[id] = { an: true, t, von: me ? me.id : null }; local.dirty[id] = true; } });
+      localStorage.removeItem(OLDKEY);
+    }
+  } catch (e) {}
+  const saveLocal = () => { try { localStorage.setItem(LKEY, JSON.stringify(local)); } catch (e) {} };
+  saveLocal();
+  const newer = (a, b) => !b || (a && a.t > b.t);
+  function mergeRemote(remoteHaken) { // Server-Stand einarbeiten, ungesendete lokale Änderungen behalten, wenn neuer
+    Object.entries(remoteHaken || {}).forEach(([id, r]) => {
+      const l = local.haken[id];
+      if (!l || (newer(r, l) && !(local.dirty[id] && l.t >= r.t))) { local.haken[id] = r; if (local.dirty[id] && !newer(l, r)) delete local.dirty[id]; }
+    });
+    saveLocal();
+  }
+  let bonItems = {}, extras = [], statusInfo = '', syncState = hasToken ? 'ok' : 'local';
+  const emptyStatus = () => ({ version: 1, timezone: 'Europe/Vienna', listen: {} });
+  async function fetchRemote() {
     try {
-      const stat = (await A.loadFile('einkauf_status.json')).data;
-      const lst = stat && stat.listen ? stat.listen[data.stand] : null;
-      if (lst) {
-        const it = lst.items || {};
-        data.stores.forEach(st => {
-          st.items = st.items.flatMap(x => {
-            const s = it[x.id];
-            if (!s) return [x];
-            if (s.status === 'teilweise' && s.gekauft_anzahl < x.anzahl) {
-              bought.push({ item: x, s });
-              return [Object.assign({}, x, { anzahl: x.anzahl - s.gekauft_anzahl, teil: true, hinweis: (s.notiz ? s.notiz + ' ' : '') + (x.hinweis || '') })];
-            }
-            bought.push({ item: x, s });
-            return [];
-          });
-        });
-        extras = lst.extras || [];
-        statusInfo = 'ok';
-      }
+      const stat = (await A.loadFile(STATUS_PATH)).data;
+      const lst = stat && stat.listen ? stat.listen[stand] : null;
+      bonItems = (lst && lst.items) || {}; extras = (lst && lst.extras) || [];
+      mergeRemote(lst && lst.haken);
+      statusInfo = 'ok';
     } catch (e) { if (e.status !== 404) statusInfo = 'err'; }
   }
-  const KEY = 'abnehm_einkauf_v1:' + data.stand;
-  let checked = {};
-  try { checked = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { checked = {}; }
-  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(checked)); } catch (e) {} };
+  if (hasToken) await fetchRemote();
+
+  let timer = null, syncing = false, retryMs = 2000;
+  function scheduleSync(ms) {
+    if (!hasToken) return;
+    clearTimeout(timer); timer = setTimeout(syncNow, ms == null ? 800 : ms);
+  }
+  async function syncNow() {
+    if (!hasToken || syncing) return;
+    const ids = Object.keys(local.dirty);
+    if (!ids.length) return;
+    syncing = true; setSync('saving');
+    const sent = {}; ids.forEach(id => { sent[id] = local.haken[id]; });
+    try {
+      let remoteAfter = null;
+      await A.updateFile(STATUS_PATH, d => {
+        d.listen = d.listen || {};
+        const lst = d.listen[stand] = d.listen[stand] || { items: {}, extras: [] };
+        lst.haken = lst.haken || {};
+        Object.entries(sent).forEach(([id, h]) => { if (h && newer(h, lst.haken[id])) lst.haken[id] = h; });
+        lst.haken_updated = new Date().toISOString();
+        bonItems = lst.items || {}; extras = lst.extras || [];
+        remoteAfter = JSON.parse(JSON.stringify(lst.haken));
+      }, `Einkaufsliste ${stand}: Häkchen (${me ? me.name : 'Gerät'})`, emptyStatus);
+      ids.forEach(id => { if (local.haken[id] === sent[id] || (local.haken[id] && sent[id] && local.haken[id].t === sent[id].t)) delete local.dirty[id]; });
+      mergeRemote(remoteAfter);
+      retryMs = 2000; syncing = false; setSync('ok'); rerender();
+      if (Object.keys(local.dirty).length) scheduleSync();
+    } catch (e) {
+      syncing = false; setSync('err', e.status === 0 ? 'offline' : '');
+      if (e.status !== 401 && e.status !== 403) { scheduleSync(retryMs); retryMs = Math.min(retryMs * 2, 60000); }
+    }
+  }
+  window.addEventListener('online', () => scheduleSync(0));
+  document.addEventListener('visibilitychange', async () => {
+    if (document.visibilityState === 'hidden') { if (Object.keys(local.dirty).length) syncNow(); return; }
+    if (hasToken && !syncing) { await fetchRemote(); rerender(); scheduleSync(0); }
+  });
+  window.addEventListener('pagehide', () => { if (Object.keys(local.dirty).length) syncNow(); });
+  function setSync(st, why) {
+    syncState = st;
+    const el = document.getElementById('sync-note');
+    if (el) el.outerHTML = syncHtml(why);
+  }
+  function syncHtml(why) {
+    const pend = Object.keys(local.dirty).length;
+    if (syncState === 'local') return '<p id="sync-note" class="small sync-note warn">📱 Häkchen werden nur auf diesem Gerät gespeichert – nicht synchronisiert. Für alle Geräte unter <a href="einstellungen.html">Profil</a> den Zugangsschlüssel eintragen.</p>';
+    if (syncState === 'saving') return '<p id="sync-note" class="small sync-note">⏳ Speichere Häkchen …</p>';
+    if (syncState === 'err') return `<p id="sync-note" class="small sync-note warn">⚠️ ${pend} Häkchen nur auf diesem Gerät gespeichert${why === 'offline' ? ' (offline)' : ''} – wird automatisch nachgeholt.</p>`;
+    return `<p id="sync-note" class="small sync-note ok">☁️ Häkchen sind auf allen Geräten gespeichert${pend ? ` (${pend} ausstehend)` : ''}.</p>`;
+  }
+
+  /* Effektiver Zustand: manuelles Häkchen (neueste Änderung) hat Vorrang, sonst Kassenbon */
+  function tickOf(it) {
+    const h = local.haken[it.id], b = bonItems[it.id];
+    const bonDone = b && (b.status === 'gekauft' || b.status === 'ersetzt' || (b.status === 'teilweise' && (b.gekauft_anzahl || 0) >= it.anzahl));
+    if (h) return { on: !!h.an, src: 'manuell', h, b: bonDone ? b : null };
+    if (bonDone) return { on: true, src: 'bon', b };
+    return { on: false, src: null, b: b && b.status === 'teilweise' ? b : null };
+  }
+  const shops = { billa: 'Billa', hofer: 'Hofer', spar: 'Spar' };
+  const PEOPLE = { conny: 'Conny', kami: 'Kami' };
+  const timeTxt = t => { try { return new Date(t).toLocaleString('de-AT', { timeZone: 'Europe/Vienna', weekday: 'short', hour: '2-digit', minute: '2-digit' }); } catch (e) { return ''; } };
+  let rerender = () => {};
   const lineSum = it => it.anzahl * it.einzelpreis;
   const dmy = iso => { const [y, m, d] = iso.split('-'); return `${+d}.${+m}.${y}`; };
   sub.textContent = `Preise vom ${dmy(data.stand)} · Einkauf: ${data.einkauf}`;
 
   function render() {
+    const checked = {}; const ticks = {};
+    data.stores.forEach(st => st.items.forEach(it => { const t = ticks[it.id] = tickOf(it); if (t.on) checked[it.id] = true; }));
     let allItems = 0, allDone = 0, grand = 0, left = 0, anyCa = false;
     const storeHtml = data.stores.map(st => {
       const groups = [];
@@ -61,10 +138,16 @@
       const rows = groups.map(g => {
         const gs = g.items.reduce((s, it) => s + lineSum(it), 0);
         return `<h3 class="grp">${esc(g.name)} <span>${eur(gs)}</span></h3><ul class="shop">` + g.items.map(it => {
-          const on = !!checked[it.id];
+          const on = !!checked[it.id], tk = ticks[it.id];
+          const part = !on && tk.b && tk.b.status === 'teilweise' ? Math.max(0, it.anzahl - (tk.b.gekauft_anzahl || 0)) : 0;
           const qty = it.anzahl > 1 ? `${it.anzahl} × ${esc(it.menge)} à ${it.ca ? 'ca. ' : ''}${eur(it.einzelpreis)}` : esc(it.menge);
+          let src = '';
+          if (on && tk.src === 'bon') src = `<small class="tick-src bon">🧾 Bon${tk.b.laden ? ' ' + esc(shops[tk.b.laden] || tk.b.laden) : ''}${tk.b.datum ? ', ' + dmy(tk.b.datum) : ''}${tk.b.status === 'ersetzt' ? ' · ersetzt: ' + esc(tk.b.artikel || '') : ''}</small>`;
+          else if (on) src = `<small class="tick-src man">✓ manuell${tk.h.von && PEOPLE[tk.h.von] ? ' · ' + PEOPLE[tk.h.von] : ''}${tk.h.t ? ' · ' + esc(timeTxt(tk.h.t)) : ''}${tk.b ? ' · auch laut 🧾 Bon' : ''}</small>`;
+          else if (tk.src === 'manuell' && tk.b) src = '<small class="tick-src">Laut 🧾 Bon gekauft, Häkchen manuell entfernt</small>';
+          else if (part) src = `<small class="tick-src bon">🧾 Bon: ${tk.b.gekauft_anzahl} von ${it.anzahl} gekauft – noch ${part} offen${tk.b.notiz ? ' · ' + esc(tk.b.notiz) : ''}</small>`;
           return `<li class="${on ? 'done' : ''}"><label class="row"><input type="checkbox" data-id="${esc(it.id)}" ${on ? 'checked' : ''}>
-            <span class="what"><b>${esc(it.name)}</b>${it.teil ? '<span class="tag-part">Rest</span>' : ''}<small>${qty}</small>${it.hinweis ? `<small class="hint">${esc(it.hinweis)}</small>` : ''}</span>
+            <span class="what"><b>${esc(it.name)}</b>${part ? '<span class="tag-part">Rest</span>' : ''}<small>${qty}</small>${src}${it.hinweis ? `<small class="hint">${esc(it.hinweis)}</small>` : ''}</span>
             <span class="price">${it.ca ? '<i>ca.</i> ' : ''}${eur(lineSum(it))}</span></label></li>`;
         }).join('') + '</ul>';
       }).join('');
@@ -87,26 +170,30 @@
       const m4 = bm ? `4 Einkäufe wie diese Liste: ca. ${eur(grand * 4)} von ${eur(bm)}` : '';
       const m5 = bm ? `Bei 5 Einkäufen im Monat wären es ca. ${eur(grand * 5)} – dann Vorrat nutzen oder die Liste etwas kürzen.` : '';
       budget = `<div class="card ${over ? 'warn' : 'ok'} budget"><h2>Budget</h2>
-        <p><b>${bought.length ? 'Rest der Liste' : 'Woche'}:</b> ${anyCa ? 'ca. ' : ''}${eur(grand)} von ${eur(bw)} · ${dtxt}</p>${bought.length ? '<p class="small" style="margin:0">Das schon Gekaufte ist hier nicht mehr drin – die echten Ausgaben stehen unter <a href="finanzen.html">Finanzen</a>.</p>' : ''}
+        <p><b>Woche:</b> ${anyCa ? 'ca. ' : ''}${eur(grand)} von ${eur(bw)} · ${dtxt}</p><p class="small" style="margin:0">Die echten Ausgaben stehen unter <a href="finanzen.html">Finanzen</a>.</p>
         <div class="bar" aria-hidden="true"><div style="width:${pct.toFixed(1)}%"></div></div>
         ${m4 ? `<p class="small" style="margin:.6rem 0 0"><b>Monat:</b> Ziel ${eur(bm)}. ${m4}.</p>` : ''}
         ${m5 ? `<p class="small">${esc(m5)}</p>` : ''}</div>`;
     }
-    const shops = { billa: 'Billa', hofer: 'Hofer', spar: 'Spar' };
-    const lbl = { gekauft: '', teilweise: '<span class="tag-part">teilweise</span>', ersetzt: '<span class="tag-sub">ersetzt</span>' };
-    const boughtHtml = bought.length ? `<details class="card tips bought-card"><summary>✅ Schon gekauft (${bought.length})</summary>
-      <p class="small">Laut Kassenbon erledigt – steht oben nicht mehr bzw. nur noch der Rest. Genaue Preise siehe <a href="finanzen.html">Finanzen</a>.</p><ul class="plain">` +
-      bought.map(({ item, s }) => `<li><b>${esc(item.name)}</b>${lbl[s.status] || ''}<br><span class="small">→ ${esc(s.artikel || '')} · ${esc(shops[s.laden] || s.laden || '')}${s.datum ? ', ' + dmy(s.datum) : ''}${s.notiz ? ' · ' + esc(s.notiz) : ''}</span></li>`).join('') + '</ul>' +
-      (extras.length ? '<p class="small"><b>Zusätzlich gekauft (nicht auf der Liste):</b></p><ul class="plain">' + extras.map(x => `<li><span class="small">${esc(x.artikel)}${x.notiz ? ' · ' + esc(x.notiz) : ''}</span></li>`).join('') + '</ul>' : '') + '</details>' : '';
+    const boughtHtml = extras.length ? `<details class="card tips bought-card"><summary>🧾 Zusätzlich gekauft (${extras.length})</summary>
+      <p class="small">Laut Kassenbon gekauft, steht aber nicht auf der Liste. Preise siehe <a href="finanzen.html">Finanzen</a>.</p><ul class="plain">` +
+      extras.map(x => `<li><span class="small">${esc(x.artikel)}${x.notiz ? ' · ' + esc(x.notiz) : ''}</span></li>`).join('') + '</ul></details>' : '';
     const statusNote = statusInfo === 'err' ? '<p class="small hint0">Hinweis: Der Stand „schon gekauft“ konnte nicht geladen werden, darum steht hier die ganze Liste.</p>' : '';
-    root.innerHTML = `${statusNote}<div class="card ok sumbox"><div><small>${bought.length ? 'Noch zu kaufen' : 'Gesamt'}${anyCa ? ' (ca.)' : ''}</small><b>${eur(grand)}</b></div><div><small>Wochenbudget</small><b>${bw ? eur(bw) : '–'}</b></div><div><small>Noch offen</small><b>${eur(left)}</b></div><div><small>Im Wagen</small><b>${allDone}/${allItems}</b></div></div>
+    root.innerHTML = `${statusNote}${syncHtml()}<div class="card ok sumbox"><div><small>Gesamt${anyCa ? ' (ca.)' : ''}</small><b>${eur(grand)}</b></div><div><small>Wochenbudget</small><b>${bw ? eur(bw) : '–'}</b></div><div><small>Noch offen</small><b>${eur(left)}</b></div><div><small>Im Wagen</small><b>${allDone}/${allItems}</b></div></div>
       ${budget}<p class="small hint0">${esc(data.hinweis || '')}${data.einkauf_hinweis ? ' ' + esc(data.einkauf_hinweis) : ''}</p>${storeHtml}${boughtHtml}${opt}${need}
       <button class="sec" id="reset" type="button">Alle Häkchen zurücksetzen</button>${src}`;
     root.querySelectorAll('input[type=checkbox]').forEach(cb => cb.addEventListener('change', () => {
-      if (cb.checked) checked[cb.dataset.id] = true; else delete checked[cb.dataset.id];
-      save(); const y = window.scrollY; render(); window.scrollTo(0, y);
+      local.haken[cb.dataset.id] = { an: cb.checked, t: new Date().toISOString(), von: me ? me.id : null };
+      local.dirty[cb.dataset.id] = true;
+      saveLocal(); rerender(); scheduleSync();
     }));
-    document.getElementById('reset').addEventListener('click', () => { if (confirm('Alle Häkchen entfernen?')) { checked = {}; save(); render(); } });
+    document.getElementById('reset').addEventListener('click', () => {
+      if (!confirm('Alle Häkchen entfernen?')) return;
+      const t = new Date().toISOString();
+      Object.keys(checked).forEach(id => { local.haken[id] = { an: false, t, von: me ? me.id : null }; local.dirty[id] = true; });
+      saveLocal(); rerender(); scheduleSync(0);
+    });
   }
+  rerender = () => { const y = window.scrollY; render(); window.scrollTo(0, y); };
   render();
 })();

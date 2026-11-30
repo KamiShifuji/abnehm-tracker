@@ -860,3 +860,12 @@ nav.tabs.apptabs a .avatar{width:26px;height:26px;font-size:.8rem}
 .quick-actions{display:flex;justify-content:center;margin:0 auto 8px;max-width:460px}
 .quick-bon{display:inline-flex;align-items:center;gap:8px;padding:12px 20px;min-height:48px;border-radius:99px;background:var(--card);border:1px solid var(--line);color:var(--ink)!important;text-decoration:none;font-weight:700;box-shadow:var(--shadow)}
 .quick-bon:hover{border-color:var(--pri)}
+
+/* Einkaufsliste: Herkunft der Häkchen + Sync-Hinweis */
+.shop .tick-src{display:block;font-size:.78rem;margin-top:2px;color:var(--muted)}
+.shop .tick-src.bon{color:#7fc79a}
+.shop .tick-src.man{color:#9fb3c8}
+.shop li.done .tick-src{text-decoration:none}
+.sync-note{margin:0 0 10px;padding:6px 10px;border-radius:10px;background:var(--inset)}
+.sync-note.ok{color:#7fc79a}
+.sync-note.warn{color:var(--warn-ink)}
