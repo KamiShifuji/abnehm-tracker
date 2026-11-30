@@ -36,28 +36,32 @@
   });
   document.querySelectorAll('input[name=v]').forEach(r => r.addEventListener('change', () => { view = r.value; render(); }));
 
-  /* Öffi-Fahrzeit (Feld „fahrt“, rechnet der GitHub-Workflow fahrzeiten im Daten-Repo) + Google-Maps-Link.
-     Die Heimadresse steht NICHT im Code, sondern in einstellungen.json im privaten Daten-Repo. */
+  /* Fahrzeit (Feld „fahrt“, rechnet der GitHub-Workflow fahrzeiten im Daten-Repo) + Google-Maps-Link.
+     Kami: Auto (OSRM); Conny/Luca/Familie: Öffis. Die Heimadresse steht NICHT im Code, sondern in einstellungen.json im privaten Daten-Repo.
+     Die Zeile und der Maps-Knopf gelten für JEDEN Termin mit Ort, in beiden Profilen (Erinnerungen bleiben getrennt). */
   let heim = null;
   try { if (A.getToken()) heim = ((await A.loadFile('einstellungen.json')).data.heim || {}).adresse || null; } catch (e) { heim = null; }
   const zielTxt = ort => { let s = String(ort).replace(/\s*\([^)]*\)/g, '').replace(/^[\s,]+|[\s,]+$/g, ''); if (!/wien/i.test(s) && !/\b1\d\d0\b/.test(s)) s += ', Wien'; return s; };
-  const mapsUrl = ort => 'https://www.google.com/maps/dir/?api=1' + (heim ? '&origin=' + encodeURIComponent(heim) : '') + '&destination=' + encodeURIComponent(zielTxt(ort)) + '&travelmode=transit';
+  const istAuto = t => (t.fahrt && t.fahrt.modus) ? t.fahrt.modus === 'auto' : t.wer === 'kami';
+  const mapsUrl = (ort, t) => 'https://www.google.com/maps/dir/?api=1' + (heim ? '&origin=' + encodeURIComponent(heim) : '') + '&destination=' + encodeURIComponent(zielTxt(ort)) + '&travelmode=' + (istAuto(t) ? 'driving' : 'transit');
   const hm = s => String(s || '').replace(/^0(\d)/, '$1');
   let wartet = false;
   function fahrtHtml(o) {
-    const t = o.t, f = t.fahrt;
+    const t = o.t, f = t.fahrt, auto = istAuto(t);
     let line = '';
     const startMin = t.start ? (+t.start.slice(0, 2)) * 60 + (+t.start.slice(3, 5)) : 0;
     const kommend = o.date > now.date || (o.date === now.date && startMin > A.viennaNow().minutes);
     if (!t.ganztags && t.start && kommend) {
-      if (!f || f.ort !== t.ort || f.start !== t.start || (!f.fehler && f.min == null)) { line = '<span class="fz-wait">⏳ Fahrzeit wird berechnet …</span>'; wartet = true; }
-      else if (f.fehler) line = '<span class="fz-err">🚋 Fahrzeit nicht gefunden – Ort genauer angeben?</span>';
-      else {
+      if (!f || f.ort !== t.ort || f.start !== t.start || (!f.fehler && f.min == null) || (f.modus && f.modus !== (auto ? 'auto' : 'oeffi'))) { line = '<span class="fz-wait">⏳ Fahrzeit wird berechnet …</span>'; wartet = true; }
+      else if (f.fehler) line = `<span class="fz-err">${auto ? '🚗' : '🚋'} Fahrzeit nicht gefunden – Ort genauer angeben?</span>`;
+      else if (auto) {
+        line = `<span>🚗 ca. ${+f.min} min mit dem Auto${f.datum === o.date ? ` · losfahren <b>${esc(hm(f.losfahren))}</b>` : ''}</span>`;
+      } else {
         const lin = (f.linien || []).length ? ` (${esc(f.linien.join(', '))})` : '';
         line = `<span>🚋 ca. ${+f.min} min mit Öffis${lin}${f.datum === o.date ? ` · losfahren <b>${esc(hm(f.losfahren))}</b>, Abfahrt ${esc(hm(f.ab))}` : ''}</span>`;
       }
     }
-    return `<div class="occ-fahrt">${line}<a class="maps-btn" href="${esc(mapsUrl(t.ort))}" target="_blank" rel="noopener">🗺️ In Google Maps öffnen</a></div>`;
+    return `<div class="occ-fahrt">${line}<a class="maps-btn" href="${esc(mapsUrl(t.ort, t))}" target="_blank" rel="noopener">🗺️ In Google Maps öffnen</a></div>`;
   }
 
   function occRow(o) {

@@ -1,6 +1,36 @@
-/* Service Worker der Familien-App: nur für Push-Benachrichtigungen (kein Offline-Cache, damit immer die aktuelle Seite lädt). */
+/* Service Worker der Familien-App: Push + HTML/JS/CSS netzwerk-zuerst (sonst bleibt auf dem iPhone eine alte Version im Cache). */
+const CACHE = 'familie-v224';
+
 self.addEventListener('install', () => self.skipWaiting());
-self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
+self.addEventListener('activate', e => e.waitUntil((async () => {
+  const keys = await caches.keys();
+  await Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k)));
+  await self.clients.claim();
+})()));
+
+self.addEventListener('fetch', e => {
+  const req = e.request;
+  if (req.method !== 'GET') return;
+  const url = new URL(req.url);
+  if (url.origin !== self.location.origin) return;
+  const path = url.pathname;
+  const netFirst = req.mode === 'navigate' || path.endsWith('/') || /\.(html|js|css|webmanifest)$/.test(path);
+  if (!netFirst) return;
+  e.respondWith((async () => {
+    try {
+      const fresh = await fetch(req, { cache: 'no-store' });
+      if (fresh && fresh.ok) {
+        const copy = fresh.clone();
+        caches.open(CACHE).then(c => c.put(req, copy)).catch(() => {});
+      }
+      return fresh;
+    } catch (err) {
+      const cached = await caches.match(req);
+      if (cached) return cached;
+      throw err;
+    }
+  })());
+});
 
 self.addEventListener('push', e => {
   let d = {};
