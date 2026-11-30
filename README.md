@@ -33,3 +33,13 @@ Alle Nährwertangaben sind Schätzungen. Kein Ersatz für ärztliche Beratung.
 ## PIN-Anmeldung
 
 `js/pin.js` sperrt jede Seite, bis ein Profil (Conny oder Kami) per 4-stelliger PIN gewählt ist. Gespeichert sind nur gesalzene SHA-256-Werte. Weil die Seite öffentlich und statisch ist, ist das nur ein Schutz vor Verwechseln und Hineintippen, keine echte Sicherheit. Die privaten Daten schützt weiterhin der GitHub-Token. Angemeldet bleibt man auf dem Gerät bis „Abmelden“ (Profil) bzw. bis 7 Tage ohne Nutzung; nach 5 falschen PINs 30 s Sperre.
+
+## Bons hochladen
+
+Auf der Finanzseite (und über „Bon hochladen“ auf dem Startbildschirm) lassen sich Kassenbons als Foto oder PDF hochladen.
+Fotos werden am Gerät auf unter 2 MB verkleinert. Pro Upload entsteht im **privaten** Daten-Repo ein Branch `bon/<zeit>-<profil>`
+mit den Dateien unter `rechnungen/eingang/` (plus je eine kleine JSON mit Laden, Notiz, wer hochgeladen hat) und ein
+Pull Request „Bon: <Laden> <Datum>“. Der geöffnete Pull Request ist die Benachrichtigung – es wird nirgends regelmäßig nachgeschaut.
+Offene Bon-PRs erscheinen unter „Wartet auf Verbuchung“. Nach dem Verbuchen wird der PR geschlossen und der Branch gelöscht.
+
+Der Zugangs-Schlüssel braucht dafür zusätzlich **Pull requests: Read and write** (neben Contents: Read and write).

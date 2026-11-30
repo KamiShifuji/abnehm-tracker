@@ -836,3 +836,27 @@ nav.tabs.apptabs a .avatar{width:26px;height:26px;font-size:.8rem}
 .profile-card h2{margin:0}
 .profile-card .small{margin:.2rem 0 0}
 .as-kami-note{background:var(--inset);border-left:4px solid #0A84FF;border-radius:10px;padding:8px 12px;margin:-4px 0 14px;font-size:.85rem;color:var(--muted)}
+
+/* ===================== Bon hochladen ===================== */
+.vh{position:absolute!important;width:1px;height:1px;opacity:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.bon-card{border:1px solid #33463a}
+.bon-pick{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0 4px}
+.bon-btn{margin:0;display:flex;align-items:center;justify-content:center;min-height:52px;padding:10px;cursor:pointer;font-size:.95rem}
+.bon-pick input:focus-visible+label,.bon-btn:focus-within{box-shadow:0 0 0 3px rgba(106,165,122,.45)}
+.bon-files{list-style:none;padding:0;margin:12px 0 0;display:flex;flex-direction:column;gap:8px}
+.bon-files li{display:flex;align-items:center;gap:10px;background:var(--inset);border-radius:12px;padding:8px}
+.bon-files img,.bon-pdf{width:48px;height:48px;border-radius:8px;object-fit:cover;flex:0 0 48px;background:#3a3f45}
+.bon-pdf{display:grid;place-items:center;font-weight:800;font-size:.75rem;color:#ff8a80}
+.bon-fn{flex:1;min-width:0}.bon-fn b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600}
+.bon-fn small{color:var(--muted)}
+.bon-x{width:40px;height:40px;margin:0;padding:0;border-radius:50%;background:transparent;color:var(--muted);flex:0 0 40px}
+.bon-x:hover{background:var(--card)}
+.bon-laden{display:flex;flex-wrap:wrap;gap:6px}
+.bon-laden .chip{padding:6px 12px;min-height:38px;font-size:.88rem}
+.bon-wait-h{margin:16px 0 6px;font-size:.95rem;color:var(--warn-ink)}
+.bon-wait{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.bon-wait li{background:var(--inset);border-radius:10px;padding:8px 12px;border-left:4px solid #FF9F0A}
+.bon-wait small{display:block;color:var(--muted);font-size:.8rem}
+.quick-actions{display:flex;justify-content:center;margin:0 auto 8px;max-width:460px}
+.quick-bon{display:inline-flex;align-items:center;gap:8px;padding:12px 20px;min-height:48px;border-radius:99px;background:var(--card);border:1px solid var(--line);color:var(--ink)!important;text-decoration:none;font-weight:700;box-shadow:var(--shadow)}
+.quick-bon:hover{border-color:var(--pri)}
