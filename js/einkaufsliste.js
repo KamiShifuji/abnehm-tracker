@@ -111,7 +111,7 @@
   function tickOf(it) {
     const h = local.haken[it.id], b = bonItems[it.id];
     const bonDone = b && (b.status === 'gekauft' || b.status === 'ersetzt' || (b.status === 'teilweise' && (b.gekauft_anzahl || 0) >= it.anzahl));
-    if (h) return { on: !!h.an, src: 'manuell', h, b: bonDone ? b : null };
+    if (h) return { on: !!h.an, src: 'manuell', h, b: bonDone || (b && h.an) ? b : null };
     if (bonDone) return { on: true, src: 'bon', b };
     return { on: false, src: null, b: b && b.status === 'teilweise' ? b : null };
   }
@@ -143,7 +143,7 @@
           const qty = it.anzahl > 1 ? `${it.anzahl} × ${esc(it.menge)} à ${it.ca ? 'ca. ' : ''}${eur(it.einzelpreis)}` : esc(it.menge);
           let src = '';
           if (on && tk.src === 'bon') src = `<small class="tick-src bon">🧾 Bon${tk.b.laden ? ' ' + esc(shops[tk.b.laden] || tk.b.laden) : ''}${tk.b.datum ? ', ' + dmy(tk.b.datum) : ''}${tk.b.status === 'ersetzt' ? ' · ersetzt: ' + esc(tk.b.artikel || '') : ''}</small>`;
-          else if (on) src = `<small class="tick-src man">✓ manuell${tk.h.von && PEOPLE[tk.h.von] ? ' · ' + PEOPLE[tk.h.von] : ''}${tk.h.t ? ' · ' + esc(timeTxt(tk.h.t)) : ''}${tk.b ? ' · auch laut 🧾 Bon' : ''}</small>`;
+          else if (on) src = `<small class="tick-src man">✓ manuell${tk.h.von && PEOPLE[tk.h.von] ? ' · ' + PEOPLE[tk.h.von] : ''}${tk.h.t ? ' · ' + esc(timeTxt(tk.h.t)) : ''}</small>${tk.b ? `<small class="tick-src bon">🧾 Bon${tk.b.laden ? ' ' + esc(shops[tk.b.laden] || tk.b.laden) : ''}${tk.b.datum ? ', ' + dmy(tk.b.datum) : ''}${tk.b.artikel ? ' · ' + esc(tk.b.artikel) : ''}${tk.b.status === 'teilweise' ? ` · ${tk.b.gekauft_anzahl} von ${it.anzahl} laut Bon` : ''}</small>` : ''}`;
           else if (tk.src === 'manuell' && tk.b) src = '<small class="tick-src">Laut 🧾 Bon gekauft, Häkchen manuell entfernt</small>';
           else if (part) src = `<small class="tick-src bon">🧾 Bon: ${tk.b.gekauft_anzahl} von ${it.anzahl} gekauft – noch ${part} offen${tk.b.notiz ? ' · ' + esc(tk.b.notiz) : ''}</small>`;
           return `<li class="${on ? 'done' : ''}"><label class="row"><input type="checkbox" data-id="${esc(it.id)}" ${on ? 'checked' : ''}>
