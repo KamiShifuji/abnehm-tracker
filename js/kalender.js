@@ -1,0 +1,214 @@
+/* Familienkalender: Monats- und Listenansicht, Termine anlegen/ändern/löschen, wöchentliche Wiederholung, .ics-Export.
+   Daten: kalender.json im privaten Daten-Repo (über den Token, wie alle anderen privaten Daten). */
+(async function () {
+  const A = App; A.nav('kalender');
+  const $ = id => document.getElementById(id);
+  const root = $('root'), sheet = $('sheet'), sheetBg = $('sheet-bg');
+  const esc = A.esc, P = Fam.PEOPLE, WD = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'];
+  const now = A.viennaNow();
+  const qd = new URLSearchParams(location.search).get('datum');
+  let sel = /^\d{4}-\d{2}-\d{2}$/.test(qd || '') ? qd : now.date;
+  let month = sel.slice(0, 7);
+  let view = 'monat';
+  const shown = new Set(Object.keys(P));
+  let data = Fam.emptyCal(), source = 'none', loadErr = null;
+  const canEdit = () => !!A.getToken();
+
+  root.innerHTML = '<div class="card">Lade Termine …</div>';
+  try { const r = await Fam.loadCal(); data = r.data; source = r.source; loadErr = r.error || null; }
+  catch (e) { loadErr = e; }
+
+  const monthStart = m => m + '-01';
+  const monthEnd = m => { const d = new Date(Date.UTC(+m.slice(0, 4), +m.slice(5, 7), 0)); return d.toISOString().slice(0, 10); };
+  const addMonth = (m, n) => { let y = +m.slice(0, 4), mo = +m.slice(5, 7) - 1 + n; y += Math.floor(mo / 12); mo = ((mo % 12) + 12) % 12; return `${y}-${String(mo + 1).padStart(2, '0')}`; };
+  const occIn = (from, to) => Fam.expand(data.termine, from, to).filter(o => shown.has(o.t.wer || 'familie'));
+  const col = t => (P[t.wer] || P.familie).color;
+
+  /* Personen-Filter */
+  function drawWho() {
+    $('who').innerHTML = Object.entries(P).map(([k, p]) => `<button type="button" class="who-chip ${shown.has(k) ? 'on' : ''}" data-who="${k}" style="--c:${p.color}" aria-pressed="${shown.has(k)}"><i></i>${p.name}</button>`).join('');
+  }
+  $('who').addEventListener('click', e => {
+    const b = e.target.closest('[data-who]'); if (!b) return;
+    const k = b.dataset.who;
+    if (shown.has(k) && shown.size > 1) shown.delete(k); else shown.add(k);
+    drawWho(); render();
+  });
+  document.querySelectorAll('input[name=v]').forEach(r => r.addEventListener('change', () => { view = r.value; render(); }));
+
+  function occRow(o) {
+    const t = o.t, p = P[t.wer] || P.familie;
+    return `<button type="button" class="occ" data-id="${esc(t.id)}" data-d="${o.date}" style="--c:${p.color}">
+      <span class="occ-time">${t.ganztags ? 'ganztägig' : esc(t.start || '')}${!t.ganztags && t.ende ? `<small>bis ${esc(t.ende)}</small>` : ''}</span>
+      <span class="occ-tx"><b>${esc(t.titel)}${t.wiederholung ? ' <span class="rep" title="wiederholt sich">↻</span>' : ''}</b>
+      <small><span class="who-dot" style="background:${p.color}"></span>${esc(p.name)}${t.ort ? ' · ' + esc(t.ort) : ''}</small></span></button>`;
+  }
+
+  function render() {
+    const notes = [];
+    if (!canEdit()) notes.push(`<div class="card warn"><b>Nur ansehen</b><p class="small" style="margin:.3rem 0 0">Zum Eintragen braucht dieses Gerät einmalig den Zugangs-Schlüssel. <a href="einstellungen.html">Jetzt einrichten</a></p></div>`);
+    else if (loadErr) notes.push(`<div class="card bad"><b>Termine konnten nicht frisch geladen werden</b><p class="small" style="margin:.3rem 0 0">${esc(loadErr.message)}${source === 'cache' ? ' Angezeigt wird der zuletzt gespeicherte Stand.' : ''}</p></div>`);
+    if (view === 'monat') root.innerHTML = notes.join('') + monthHtml();
+    else root.innerHTML = notes.join('') + listHtml();
+  }
+
+  function monthHtml() {
+    const ms = monthStart(month), me = monthEnd(month);
+    const gs = A.weekStart(ms), ge = A.addDays(A.weekStart(me), 6);
+    const occ = occIn(gs, ge);
+    const byDay = {};
+    occ.forEach(o => (byDay[o.date] = byDay[o.date] || []).push(o));
+    let cells = '';
+    for (let d = gs; d <= ge; d = A.addDays(d, 1)) {
+      const list = byDay[d] || [];
+      const cls = [d.slice(0, 7) !== month ? 'out' : '', d === now.date ? 'today' : '', d === sel ? 'sel' : '', A.dow(d) >= 5 ? 'we' : ''].join(' ');
+      const dots = list.slice(0, 4).map(o => `<i style="background:${col(o.t)}"></i>`).join('') + (list.length > 4 ? '<em>+</em>' : '');
+      const mini = list.slice(0, 3).map(o => `<span class="mini" style="--c:${col(o.t)}">${o.t.ganztags ? '' : esc(o.t.start || '') + ' '}${esc(o.t.titel)}</span>`).join('') + (list.length > 3 ? `<span class="mini more">+${list.length - 3} weitere</span>` : '');
+      cells += `<button type="button" class="cal-cell ${cls}" data-d="${d}" aria-label="${esc(Fam.dayLabel(d, now.date))}${list.length ? ', ' + list.length + ' Termin' + (list.length > 1 ? 'e' : '') : ''}"><span class="num">${+d.slice(8, 10)}</span><span class="dots">${dots}</span><span class="minis">${mini}</span></button>`;
+    }
+    const dayList = byDay[sel] || occIn(sel, sel);
+    return `<div class="card cal-card"><div class="cal-nav"><button type="button" class="sec" data-m="-1" aria-label="Vormonat">‹</button>
+      <div><b>${Fam.MON[+month.slice(5, 7) - 1]} ${month.slice(0, 4)}</b></div>
+      <button type="button" class="sec" data-m="1" aria-label="Nächster Monat">›</button><button type="button" class="sec today-btn" data-today>Heute</button></div>
+      <div class="cal-grid">${WD.map(w => `<span class="cal-h">${w}</span>`).join('')}${cells}</div></div>
+      <section class="card day-panel"><div class="fin-row"><h2>${esc(Fam.dayLabel(sel, now.date))}${sel === now.date || sel === A.addDays(now.date, 1) ? ' · ' + A.dmy(sel) : ''}</h2></div>
+      ${dayList.length ? `<div class="occ-list">${dayList.map(occRow).join('')}</div>` : '<p class="small">Keine Termine an diesem Tag.</p>'}
+      ${canEdit() ? `<button type="button" class="sec add-day" data-add="${sel}">＋ Termin am ${A.dm(sel)} eintragen</button>` : ''}</section>`;
+  }
+
+  function listHtml() {
+    const from = month === now.date.slice(0, 7) ? now.date : monthStart(month);
+    const to = A.addDays(from, 59);
+    const occ = occIn(from, to);
+    let last = '', html = '';
+    occ.forEach(o => {
+      if (o.date !== last) { html += `${last ? '</div>' : ''}<h3 class="list-day ${o.date === now.date ? 'today' : ''}">${esc(Fam.dayLabel(o.date, now.date))}<span>${A.dmy(o.date)}</span></h3><div class="occ-list">`; last = o.date; }
+      html += occRow(o);
+    });
+    if (last) html += '</div>';
+    return `<div class="card cal-card"><div class="cal-nav"><button type="button" class="sec" data-m="-1" aria-label="Vormonat">‹</button>
+      <div><b>ab ${A.dmy(from)}</b><small>nächste 60 Tage</small></div><button type="button" class="sec" data-m="1" aria-label="Nächster Monat">›</button><button type="button" class="sec today-btn" data-today>Heute</button></div></div>
+      <section class="card">${html || '<p class="small">Keine Termine in diesem Zeitraum.</p>'}</section>`;
+  }
+
+  root.addEventListener('click', e => {
+    const m = e.target.closest('[data-m]');
+    if (m) { month = addMonth(month, +m.dataset.m); if (sel.slice(0, 7) !== month) sel = month === now.date.slice(0, 7) ? now.date : monthStart(month); render(); return; }
+    if (e.target.closest('[data-today]')) { sel = now.date; month = sel.slice(0, 7); render(); return; }
+    const o = e.target.closest('.occ');
+    if (o) { const t = data.termine.find(x => x.id === o.dataset.id); if (t) openForm(t, o.dataset.d); return; }
+    const c = e.target.closest('.cal-cell');
+    if (c) {
+      const d = c.dataset.d;
+      if (d === sel && canEdit() && !occIn(d, d).length) { openForm(null, d); return; }
+      sel = d; if (d.slice(0, 7) !== month) month = d.slice(0, 7);
+      render();
+      const dp = document.querySelector('.day-panel'); if (dp && matchMedia('(max-width: 759px)').matches) dp.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      return;
+    }
+    const a = e.target.closest('[data-add]');
+    if (a) openForm(null, a.dataset.add);
+  });
+  $('add').addEventListener('click', () => {
+    if (!canEdit()) { location.href = 'einstellungen.html'; return; }
+    openForm(null, sel);
+  });
+
+  /* ---------- Formular (Bottom-Sheet) ---------- */
+  let editing = null, occDate = null;
+  function openForm(t, date) {
+    editing = t; occDate = date;
+    const v = t || { titel: '', datum: date, ganztags: false, start: '', ende: '', wer: 'familie', ort: '', notiz: '', wiederholung: null };
+    const w = v.wiederholung || { typ: 'nie', tage: [A.dow(v.datum)], bis: '' };
+    const ro = !canEdit();
+    sheet.innerHTML = `<div class="sheet-head"><button type="button" class="sheet-x" data-close aria-label="Schließen">✕</button><h2 id="sheet-title">${t ? (ro ? 'Termin' : 'Termin bearbeiten') : 'Neuer Termin'}</h2><span></span></div>
+      <form id="tf" novalidate>
+        <label for="f-titel">Titel</label><input type="text" id="f-titel" value="${esc(v.titel)}" placeholder="z. B. Kinderarzt" maxlength="80" ${ro ? 'disabled' : ''} required>
+        <label>Für wen?</label><div class="who-pick">${Object.entries(P).map(([k, p]) => `<input type="radio" name="wer" id="w-${k}" value="${k}" ${v.wer === k ? 'checked' : ''} ${ro ? 'disabled' : ''}><label for="w-${k}" style="--c:${p.color}"><i></i>${p.name}</label>`).join('')}</div>
+        <label for="f-datum">Datum</label><input type="date" id="f-datum" value="${esc(v.datum)}" ${ro ? 'disabled' : ''}>
+        <label class="switch"><input type="checkbox" id="f-ganz" ${v.ganztags ? 'checked' : ''} ${ro ? 'disabled' : ''}><span>Ganztägig</span></label>
+        <div class="time-row" id="times" ${v.ganztags ? 'hidden' : ''}><div><label for="f-start">Beginn</label><input type="time" id="f-start" value="${esc(v.start || '')}" ${ro ? 'disabled' : ''}></div>
+          <div><label for="f-ende">Ende</label><input type="time" id="f-ende" value="${esc(v.ende || '')}" ${ro ? 'disabled' : ''}></div></div>
+        <label for="f-rep">Wiederholen</label><select id="f-rep" ${ro ? 'disabled' : ''}><option value="nie" ${w.typ !== 'woechentlich' ? 'selected' : ''}>Nie</option><option value="woechentlich" ${w.typ === 'woechentlich' ? 'selected' : ''}>Jede Woche</option></select>
+        <div id="rep-box" ${w.typ === 'woechentlich' ? '' : 'hidden'}><div class="wd-pick">${WD.map((d, i) => `<input type="checkbox" id="wd-${i}" value="${i}" ${w.tage.includes(i) ? 'checked' : ''} ${ro ? 'disabled' : ''}><label for="wd-${i}">${d}</label>`).join('')}</div>
+          <label for="f-bis">Bis (optional)</label><input type="date" id="f-bis" value="${esc(w.bis || '')}" ${ro ? 'disabled' : ''}>
+          ${t && t.wiederholung ? '<p class="small">Änderungen gelten für die ganze Serie.</p>' : ''}</div>
+        <label for="f-ort">Ort (optional)</label><input type="text" id="f-ort" value="${esc(v.ort || '')}" maxlength="120" ${ro ? 'disabled' : ''}>
+        <label for="f-notiz">Notiz (optional)</label><textarea id="f-notiz" rows="2" maxlength="500" ${ro ? 'disabled' : ''}>${esc(v.notiz || '')}</textarea>
+        <div id="f-msg" class="msg"></div>
+        ${ro ? '' : `<button type="submit" id="f-save">Speichern</button>`}
+        ${t ? `<button type="button" class="sec" id="f-ics">📲 In Handy-Kalender übernehmen (.ics)</button>` : ''}
+        ${t && !ro ? (t.wiederholung ? `<button type="button" class="danger" id="f-del-one">Nur am ${A.dm(occDate)} löschen</button><button type="button" class="danger sec-danger" id="f-del-all">Ganze Serie löschen</button>` : `<button type="button" class="danger" id="f-del">Termin löschen</button>`) : ''}
+        <button type="button" class="sec" data-close>Abbrechen</button>
+      </form>`;
+    sheet.hidden = false; sheetBg.hidden = false; document.body.classList.add('sheet-open');
+    requestAnimationFrame(() => sheet.classList.add('open'));
+    const f = $('tf');
+    $('f-ganz').addEventListener('change', () => { $('times').hidden = $('f-ganz').checked; });
+    $('f-rep').addEventListener('change', () => { $('rep-box').hidden = $('f-rep').value !== 'woechentlich'; });
+    $('f-datum').addEventListener('change', () => {
+      if ($('f-rep').value === 'woechentlich' && !WD.some((_, i) => $('wd-' + i).checked)) $('wd-' + A.dow($('f-datum').value)).checked = true;
+    });
+    sheet.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', closeForm));
+    if ($('f-ics')) $('f-ics').addEventListener('click', () => Fam.downloadIcs(t));
+    if ($('f-del')) $('f-del').addEventListener('click', () => { if (confirm(`„${t.titel}“ wirklich löschen?`)) persist(d => { d.termine = d.termine.filter(x => x.id !== t.id); }, 'Termin gelöscht'); });
+    if ($('f-del-one')) $('f-del-one').addEventListener('click', () => persist(d => { const x = d.termine.find(y => y.id === t.id); if (x) { x.ausnahmen = Array.from(new Set((x.ausnahmen || []).concat([occDate]))).sort(); x.geaendert = new Date().toISOString(); } }, `Am ${A.dm(occDate)} entfernt`));
+    if ($('f-del-all')) $('f-del-all').addEventListener('click', () => { if (confirm(`Ganze Serie „${t.titel}“ löschen?`)) persist(d => { d.termine = d.termine.filter(x => x.id !== t.id); }, 'Serie gelöscht'); });
+    f.addEventListener('submit', ev => {
+      ev.preventDefault();
+      const msg = (txt) => { const m = $('f-msg'); m.className = 'msg show err'; m.textContent = txt; };
+      const titel = $('f-titel').value.trim(), datum = $('f-datum').value, ganz = $('f-ganz').checked;
+      const start = $('f-start').value, ende = $('f-ende').value;
+      if (!titel) return msg('Bitte einen Titel eingeben.');
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(datum)) return msg('Bitte ein Datum wählen.');
+      if (!ganz && !start) return msg('Bitte eine Beginn-Zeit eingeben oder „Ganztägig“ wählen.');
+      if (!ganz && ende && ende <= start) return msg('Das Ende muss nach dem Beginn liegen.');
+      let wied = null;
+      if ($('f-rep').value === 'woechentlich') {
+        const tage = WD.map((_, i) => i).filter(i => $('wd-' + i).checked);
+        if (!tage.length) return msg('Bitte mindestens einen Wochentag für die Wiederholung wählen.');
+        const bis = $('f-bis').value;
+        if (bis && bis < datum) return msg('„Bis“ darf nicht vor dem Datum liegen.');
+        wied = { typ: 'woechentlich', tage, ...(bis ? { bis } : {}) };
+      }
+      const obj = { titel, datum, ganztags: ganz, start: ganz ? null : start, ende: ganz ? null : (ende || null), wer: f.querySelector('[name=wer]:checked').value,
+        ort: $('f-ort').value.trim() || null, notiz: $('f-notiz').value.trim() || null, wiederholung: wied };
+      const stamp = new Date().toISOString();
+      if (editing) {
+        const id = editing.id;
+        persist(d => { const x = d.termine.find(y => y.id === id); if (x) Object.assign(x, obj, { geaendert: stamp }); else d.termine.push(Object.assign({ id, erstellt: stamp }, obj)); }, 'Gespeichert ✓', obj.datum);
+      } else {
+        const id = Fam.newId();
+        persist(d => { d.termine.push(Object.assign({ id, erstellt: stamp }, obj, { ausnahmen: [] })); }, 'Termin eingetragen ✓', obj.datum);
+      }
+    });
+    if (!t && !ro) setTimeout(() => $('f-titel').focus(), 250);
+  }
+  function closeForm() {
+    sheet.classList.remove('open'); document.body.classList.remove('sheet-open');
+    setTimeout(() => { sheet.hidden = true; sheetBg.hidden = true; sheet.innerHTML = ''; }, 180);
+  }
+  sheetBg.addEventListener('click', closeForm);
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !sheet.hidden) closeForm(); });
+
+  async function persist(mutator, okText, goDate) {
+    const btns = sheet.querySelectorAll('button'); btns.forEach(b => b.disabled = true);
+    const m = $('f-msg'); if (m) { m.className = 'msg show info'; m.textContent = 'Speichere …'; }
+    try {
+      data = await Fam.saveCal(mutator, 'Kalender: ' + okText.replace(' ✓', ''));
+      loadErr = null;
+      if (goDate) { sel = goDate; month = goDate.slice(0, 7); }
+      closeForm(); render(); toast(okText);
+    } catch (e) {
+      btns.forEach(b => b.disabled = false);
+      if (m) { m.className = 'msg show err'; m.textContent = e.message; }
+    }
+  }
+  function toast(t) {
+    const el = document.createElement('div'); el.className = 'toast'; el.setAttribute('role', 'status'); el.textContent = t;
+    document.body.appendChild(el); setTimeout(() => el.classList.add('show'), 10);
+    setTimeout(() => { el.classList.remove('show'); setTimeout(() => el.remove(), 300); }, 2200);
+  }
+
+  drawWho(); render();
+})();

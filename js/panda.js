@@ -491,6 +491,6 @@
 
   window.Panda = {
     CHECKIN_DUE, MEALS, demoFromQuery, compute, todayFood, diligence, streakDays,
-    render, bind, pickLine, demoState
+    render, bind, pickLine, demoState, svg: pandaSvg
   };
 })();

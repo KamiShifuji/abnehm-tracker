@@ -322,7 +322,12 @@
       showSync(e.message, 'err');
     }
     setWho(who);
-    setView('plan');
+    const deep = new URLSearchParams(location.search).get('rezept');
+    if (deep && (window.RECIPES || []).some(r => r.id === deep)) {
+      setView('all');
+      const el = document.querySelector(`#all-view [data-rid="${CSS.escape(deep)}"]`);
+      if (el) { el.classList.add('deep-hit'); setTimeout(() => el.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60); }
+    } else setView('plan');
     if (syncNote === 'local' && !A.getToken()) {
       showSync('Ohne Zugangs-Token bleiben Bewertungen und Häkchen nur auf diesem Gerät. Unter Einstellungen kannst du sie dauerhaft sichern.', 'info');
     }

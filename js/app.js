@@ -528,12 +528,56 @@
   }
 
   /* ---------- UI ---------- */
+  /* ---------- App-Rahmen: Symbole, Tab-Leiste unten, Zurück-Leiste oben ---------- */
+  const SVG = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+  const ICONS = {
+    logo: '<path d="M3 11l9-7 9 7v9H3z"/><path d="M12 17.2s-3-1.9-3-3.7a1.6 1.6 0 0 1 3-.8 1.6 1.6 0 0 1 3 .8c0 1.8-3 3.7-3 3.7z"/>',
+    home: '<path d="M3 11l9-7 9 7"/><path d="M5.5 9.5V20h13V9.5"/>',
+    search: '<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>',
+    bell: '<path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 21h4"/>',
+    user: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+    scale: '<rect x="3" y="4" width="18" height="16" rx="4"/><path d="M8 10a4 4 0 0 1 8 0"/><path d="M12 10l1.6-2.2"/>',
+    checkin: '<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2.8h6V4"/><path d="M8.5 13l2.5 2.5 4.5-5"/>',
+    calendar: '<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="M8 14.5h2M14 14.5h2M8 17.5h2"/>',
+    food: '<path d="M6 3v7a2 2 0 0 0 4 0V3M8 12v9"/><path d="M17 21V3c-2 1-3 4-3 8h3"/>',
+    cart: '<circle cx="9" cy="20" r="1.4"/><circle cx="17" cy="20" r="1.4"/><path d="M3 4h2l2.4 11h10.2L20 7.5H6.3"/>',
+    euro: '<path d="M17 6.5a7 7 0 1 0 0 11"/><path d="M4 10.5h9M4 13.5h9"/>',
+    chart: '<path d="M4 4v16h16"/><path d="M7.5 14l3.5-4 3 3 5-6"/>',
+    week: '<rect x="3" y="5" width="18" height="15" rx="3"/><path d="M3 10h18M9 10v10M15 10v10"/>',
+    settings: '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',
+    back: '<path d="M15 5l-7 7 7 7"/>',
+    plus: '<path d="M12 5v14M5 12h14"/>'
+  };
+  const icon = name => SVG(ICONS[name] || '');
+  /* alle Unterseiten der Familien-App (auch für Start und Suche) */
+  const APPS = [
+    { id: 'heute', href: 'heute.html', label: 'Gewicht', title: 'Gewicht eintragen', icon: 'scale', color: '#0A84FF', words: 'heute wiegen waage gewicht kilo eintragen panda' },
+    { id: 'tag', href: 'tagebuch.html', label: 'Check-in', title: 'Tages-Check-in', icon: 'checkin', color: '#10B981', words: 'tagebuch check-in stress schlaf hunger wasser energie pflicht' },
+    { id: 'kalender', href: 'kalender.html', label: 'Kalender', title: 'Familienkalender', icon: 'calendar', color: '#FF375F', words: 'kalender termine termin raid einkauf arzt familie' },
+    { id: 'rezepte', href: 'rezepte.html', label: 'Rezepte', title: 'Wochenplan & Rezepte', icon: 'food', color: '#FF7A50', words: 'rezepte wochenplan essen kochen mahlzeit shake' },
+    { id: 'einkauf', href: 'einkaufsliste.html', label: 'Einkauf', title: 'Einkaufsliste', icon: 'cart', color: '#FF9F0A', words: 'einkauf einkaufsliste hofer billa spar liste' },
+    { id: 'finanzen', href: 'finanzen.html', label: 'Finanzen', title: 'Finanzen', icon: 'euro', color: '#34C759', words: 'finanzen geld budget rechnung bon ausgaben kosten' },
+    { id: 'verlauf', href: 'verlauf.html', label: 'Verlauf', title: 'Verlauf', icon: 'chart', color: '#7C4DFF', words: 'verlauf diagramm trend ziel prognose' },
+    { id: 'woche', href: 'woche.html', label: 'Woche', title: 'Wochenübersicht', icon: 'week', color: '#5E5CE6', words: 'woche wochenübersicht wiegungen tageswerte' },
+    { id: 'einstellungen', href: 'einstellungen.html', label: 'Einstellungen', title: 'Profil & Einstellungen', icon: 'settings', color: '#8E8E93', words: 'einstellungen profil token zugang' }
+  ];
+  const TABS = [['index.html', 'start', 'home', 'Start'], ['suche.html', 'suche', 'search', 'Suchen'], ['benachrichtigungen.html', 'mitteilungen', 'bell', 'Benachrichtigungen'], ['einstellungen.html', 'einstellungen', 'user', 'Profil']];
   function nav(active) {
-    const items = [['index.html', 'start', '🏠', 'Start'], ['heute.html', 'heute', '⚖️', 'Heute'], ['tagebuch.html', 'tag', '📔', 'Tag'], ['verlauf.html', 'verlauf', '📉', 'Verlauf'], ['woche.html', 'woche', '📅', 'Woche'], ['rezepte.html', 'rezepte', '🍳', 'Rezepte'], ['einkaufsliste.html', 'einkauf', '🛒', 'Einkauf'], ['finanzen.html', 'finanzen', '💶', 'Finanzen']];
-    const n = document.createElement('nav'); n.className = 'tabs';
-    n.innerHTML = items.map(i => `<a href="${i[0]}" class="${i[1] === active ? 'on' : ''}"><span>${i[2]}</span>${i[3]}</a>`).join('');
+    const n = document.createElement('nav'); n.className = 'tabs apptabs'; n.setAttribute('aria-label', 'Hauptmenü');
+    n.innerHTML = TABS.map(t => `<a href="${t[0]}" class="${t[1] === active ? 'on' : ''}" data-tab="${t[1]}" ${t[1] === active ? 'aria-current="page"' : ''}>${icon(t[2])}<span class="lbl">${t[3]}</span><i class="tab-badge" hidden></i></a>`).join('');
     document.body.appendChild(n);
-    if (active !== 'tag' && active !== 'heute' && active !== 'start') mountCheckinBanner().catch(() => {});
+    if (!['start', 'suche', 'mitteilungen'].includes(active)) {
+      const title = (document.title.split(' · ')[0] || '').trim();
+      const bar = document.createElement('header'); bar.className = 'appbar';
+      bar.innerHTML = `<a class="appbar-back" href="index.html" aria-label="Zurück zum Start">${icon('back')}<span>Start</span></a><span class="appbar-title">${esc(title)}</span><span class="appbar-sp"></span>`;
+      document.body.insertBefore(bar, document.body.firstChild);
+    }
+    if (!['tag', 'heute', 'start', 'mitteilungen', 'suche', 'kalender', 'einstellungen'].includes(active)) mountCheckinBanner().catch(() => {});
+  }
+  function setTabBadge(tab, n) {
+    const b = document.querySelector(`nav.apptabs a[data-tab="${tab}"] .tab-badge`);
+    if (!b) return;
+    if (n > 0) { b.textContent = n > 9 ? '9+' : String(n); b.hidden = false; } else b.hidden = true;
   }
   function setupCard() {
     return `<div class="card warn"><h2>Willkommen! Einmal einrichten 🔑</h2>
@@ -671,5 +715,5 @@
     </div>`;
   }
 
-  window.App = { CFG, SLOTS, getToken, setToken, clearToken, viennaNow, addDays, dow, weekStart, diffDays, dm, dmy, wdShort, isoWeek, fmt1, sgn, esc, defaultSlot, isDue, load, update, loadFile, updateFile, saveEntry, find, parseWeight, dailyAverages, regression, summary, nav, ensureData, weekSlots, ApiError, emptyPlan, eatenKey, loadPlan, savePlan, readPlanCache, JOURNAL_PATH, JOURNAL_PENDING, JOURNAL_MISS_LABELS, STRESS_KEYS, STRESS_VALS, emptyJournal, raidRequired, requiredStress, parseTime, sleepHours, fmtHours, journalMissing, journalComplete, journalRequired, journalProgress, journalMissLabels, hasJournalContent, mergeJournalEntry, finalizeJournalEntry, cacheJournalEntry, loadJournal, saveJournal, saveJournalEntry, readJournalCache, readJournalPending, mountCheckinBanner, checkinProgressHtml, JOURNAL_START, WATER_GLASS, WATER_GOAL, waterLiters, fmtL, waterEntered, hasV2Fields, needsV2, v1Complete, STRESS_FACES, STRESS_TITLES, ENERGY_TITLES, wellbeingExpected, wellbeingFace, wellbeingTableHtml };
+  window.App = { ICONS, icon, APPS, setTabBadge, CFG, SLOTS, getToken, setToken, clearToken, viennaNow, addDays, dow, weekStart, diffDays, dm, dmy, wdShort, isoWeek, fmt1, sgn, esc, defaultSlot, isDue, load, update, loadFile, updateFile, saveEntry, find, parseWeight, dailyAverages, regression, summary, nav, ensureData, weekSlots, ApiError, emptyPlan, eatenKey, loadPlan, savePlan, readPlanCache, JOURNAL_PATH, JOURNAL_PENDING, JOURNAL_MISS_LABELS, STRESS_KEYS, STRESS_VALS, emptyJournal, raidRequired, requiredStress, parseTime, sleepHours, fmtHours, journalMissing, journalComplete, journalRequired, journalProgress, journalMissLabels, hasJournalContent, mergeJournalEntry, finalizeJournalEntry, cacheJournalEntry, loadJournal, saveJournal, saveJournalEntry, readJournalCache, readJournalPending, mountCheckinBanner, checkinProgressHtml, JOURNAL_START, WATER_GLASS, WATER_GOAL, waterLiters, fmtL, waterEntered, hasV2Fields, needsV2, v1Complete, STRESS_FACES, STRESS_TITLES, ENERGY_TITLES, wellbeingExpected, wellbeingFace, wellbeingTableHtml };
 })();

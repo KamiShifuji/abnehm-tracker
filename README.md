@@ -1,4 +1,6 @@
-# Abnehm-Tracker
+# Familie (Abnehm-Tracker)
+
+Installierbare Familien-App (manifest.webmanifest, „Zum Home-Bildschirm“). Startbildschirm mit App-Raster, Tab-Leiste unten: Start · Suchen · Benachrichtigungen · Profil.
 
 Kleine, private Gewichts-Tagebuch-Seite (statisches HTML/CSS/JS, kein Build, Chart.js per CDN).
 Diese Seite enthält **keine Gewichtsdaten und keinen Token**.
@@ -23,3 +25,7 @@ Alle Nährwertangaben sind Schätzungen. Kein Ersatz für ärztliche Beratung.
 ## Finanzen
 
 `finanzen.html` zeigt die Lebensmittel-Ausgaben pro Monat (Budget 500 € Lebensmittel + 100 € Süßes & Alkohol, eigene Tabelle für Unsicheres) aus `finanzen.json` im **privaten** Daten-Repo. In diesem Repo liegen keine Rechnungsdaten. Welche Listen-Artikel schon gekauft sind, kommt aus `einkauf_status.json` (ebenfalls privat).
+
+## Kalender
+
+`kalender.html`: Familienkalender (Monat/Liste, Conny/Kami/Luca/Familie farbig, wöchentliche Wiederholung, .ics-Export). Daten in `kalender.json` im **privaten** Daten-Repo, gespeichert über den Token. `suche.html` durchsucht Apps, Rezepte, Einkaufsliste und Termine; `benachrichtigungen.html` zeigt offene Punkte und Termine der nächsten 14 Tage.
