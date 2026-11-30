@@ -133,7 +133,8 @@
     if (wer === undefined) wer = t ? t.wer : null;
     if (!min) return '🔕 Keine Discord-Erinnerung für diesen Termin.';
     const beide = wer === 'luca' || wer === 'familie' || /luca/i.test(titel !== undefined ? titel : ((t && t.titel) || ''));
-    const an = beide ? 'Kami und Conny bekommen' : (who ? `${esc(who)} bekommt` : 'Du bekommst');
+    const ziel = (wer === 'kami' || wer === 'conny') && P[wer] ? P[wer].name : who;   // für wen der Termin ist
+    const an = beide ? 'Kami und Conny bekommen' : (ziel ? `${esc(ziel)} bekommt` : 'Du bekommst');
     return (t && who ? `Eingetragen von ${esc(who)}. ` : '') + `🔔 ${an} ${vorlaufTxt(min)} vor Beginn eine Erinnerung in Discord (nicht bei ganztägigen Terminen).`;
   }
   let editing = null, occDate = null;
@@ -212,7 +213,7 @@
       } else {
         const id = Fam.newId();
         const me = A.profile() ? A.profile().id : null;
-        /* von = wer den Termin angelegt hat (PIN-Profil). Diese Person bekommt ca. 2 h vorher einen Discord-Ping. */
+        /* von = wer den Termin angelegt hat (PIN-Profil). Gepingt wird die Person aus „wer“ (Kami/Conny), bei Luca/Familie beide. */
         persist(d => { d.termine.push(Object.assign({ id, erstellt: stamp, erstellt_von: me, von: me }, obj, { ausnahmen: [] })); }, 'Termin eingetragen ✓', obj.datum);
       }
     });
