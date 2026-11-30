@@ -150,18 +150,30 @@
     const el = box.querySelector('#bon-wait');
     if (!el) return;
     let items = [], note = '';
+    let prs = null;
+    try { prs = await gh('/pulls?state=open&per_page=50'); } catch (e) { prs = null; }
+    if (prs) items = prs.filter(p => p.head && /^bon\//.test(p.head.ref)).map(p => ({ title: p.title, when: p.created_at, nr: p.number, url: p.html_url }));
+    /* Bon-Branches ohne PR (z. B. hochgeladen, als dem Token noch „Pull requests“ fehlte): nachträglich melden */
     try {
-      const prs = await gh('/pulls?state=open&per_page=50');
-      items = prs.filter(p => p.head && /^bon\//.test(p.head.ref)).map(p => ({ title: p.title, when: p.created_at, nr: p.number, url: p.html_url }));
-    } catch (e) {
-      try {
-        const br = await gh('/branches?per_page=100');
-        items = br.filter(b => /^bon\//.test(b.name)).map(b => ({ title: b.name.replace(/^bon\//, 'Bon '), when: null, nr: null }));
-        if (items.length) note = 'Diese Bons haben noch keine Benachrichtigung (Token ohne „Pull requests“-Berechtigung).';
-      } catch (e2) { return; }
-    }
+      const br = await gh('/branches?per_page=100');
+      const mitPr = new Set((prs || []).map(p => p.head && p.head.ref));
+      br.filter(b => /^bon\//.test(b.name) && !mitPr.has(b.name)).forEach(b => items.push({ title: b.name.replace(/^bon\//, 'Bon '), when: null, nr: null, branch: b.name }));
+      if (items.some(i => i.branch)) note = 'Diese Bons sind gespeichert, aber Fastingway weiß noch nichts davon. Tippe auf „Jetzt melden“.';
+    } catch (e2) { if (!prs) return; }
     if (!box.contains(el)) return;
-    el.innerHTML = items.length ? `<h3 class="bon-wait-h">⏳ Wartet auf Verbuchung (${items.length})</h3><ul class="bon-wait">${items.map(i => `<li><b>${esc(i.title)}</b><small>${i.when ? new Date(i.when).toLocaleString('de-AT', { timeZone: 'Europe/Vienna', dateStyle: 'short', timeStyle: 'short' }) + ' · ' : ''}${i.nr ? 'Nr. ' + i.nr : 'nicht gemeldet'}</small></li>`).join('')}</ul>${note ? `<p class="small warn-ink">${esc(note)}</p>` : ''}` : '';
+    el.innerHTML = items.length ? `<h3 class="bon-wait-h">⏳ Wartet auf Verbuchung (${items.length})</h3><ul class="bon-wait">${items.map(i => `<li><b>${esc(i.title)}</b><small>${i.when ? new Date(i.when).toLocaleString('de-AT', { timeZone: 'Europe/Vienna', dateStyle: 'short', timeStyle: 'short' }) + ' · ' : ''}${i.nr ? 'Nr. ' + i.nr : 'nicht gemeldet'}</small>${i.branch ? `<button type="button" class="sec bon-melden" data-branch="${esc(i.branch)}">Jetzt melden</button>` : ''}</li>`).join('')}</ul>${note ? `<p class="small warn-ink">${esc(note)}</p>` : ''}` : '';
+    el.querySelectorAll('.bon-melden').forEach(btn => btn.addEventListener('click', async () => {
+      btn.disabled = true; btn.textContent = 'Melde …';
+      try {
+        const me = A.profile ? A.profile() : null;
+        await gh('/pulls', { method: 'POST', body: JSON.stringify({ title: 'Bon: nachgemeldet (' + btn.dataset.branch.replace(/^bon\//, '') + ')', head: btn.dataset.branch, base: 'main', body: `Nachgemeldet von **${me ? me.name : 'unbekannt'}**.\n\n_Wird automatisch verbucht und danach geschlossen._` }) }, 'pr');
+        btn.textContent = '✓ gemeldet';
+        setTimeout(loadWaiting, 800);
+      } catch (e) {
+        btn.disabled = false; btn.textContent = 'Jetzt melden';
+        setMsg((e.status === 403 || e.status === 404) ? 'Dem Zugangs-Schlüssel fehlt noch „Pull requests: Read and write“.' : 'Melden hat nicht geklappt – bitte später nochmal.', 'err');
+      }
+    }));
   }
 
   if (!A.getToken()) return;
