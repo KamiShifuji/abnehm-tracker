@@ -43,7 +43,18 @@
      Heimadresse nur aus einstellungen.json im privaten Daten-Repo, nie im öffentlichen Code. */
   let heim = null;
   try { if (A.getToken()) heim = ((await A.loadFile('einstellungen.json')).data.heim || {}).adresse || null; } catch (e) { heim = null; }
-  const zielTxt = ort => { let s = String(ort).replace(/\s*\([^)]*\)/g, '').replace(/^[\s,]+|[\s,]+$/g, ''); if (!/wien/i.test(s) && !/\b1\d\d0\b/.test(s)) s += ', Wien'; return s; };
+  const ORT_ALIASE = [
+    { re: /\bams\b.*city\s*gate|\bams\b.*citygate|\bcity\s*gate\b.*\bams\b|\bcitygate\b.*\bams\b|\bams\b.*wagramer/i, adr: 'Wagramer Straße 224c, 1220 Wien' },
+    { re: /\bmrs\.?\s*sporty\b/i, adr: 'Bergengasse 3, 1220 Wien' },
+  ];
+  const zielTxt = ort => {
+    const raw = String(ort);
+    const al = ORT_ALIASE.find(a => a.re.test(raw));
+    if (al) return al.adr;
+    let s = raw.replace(/\s*\([^)]*\)/g, '').replace(/^[\s,]+|[\s,]+$/g, '');
+    if (!/wien/i.test(s) && !/\b1\d\d0\b/.test(s)) s += ', Wien';
+    return s;
+  };
   const istKamiTermin = t => t.wer === 'kami';
   const istBeideAuto = t => t.wer === 'kami_conny';
   const istAuto = t => (t.fahrt && t.fahrt.modus) ? t.fahrt.modus === 'auto' : (istKamiTermin(t) || istBeideAuto(t));
@@ -94,9 +105,13 @@
 
   async function geocodeZiel(ort) {
     const q = encodeURIComponent(zielTxt(ort));
-    const r = await fetch('https://photon.komoot.io/api/?limit=1&lang=de&q=' + q);
+    const r = await fetch('https://photon.komoot.io/api/?limit=3&lang=de&bbox=16.182,48.118,16.577,48.323&q=' + q);
     const d = await r.json();
-    const f = (d.features || [])[0];
+    const inWien = (lat, lon) => lat >= 48.118 && lat <= 48.323 && lon >= 16.182 && lon <= 16.577;
+    const f = (d.features || []).find(x => {
+      const c = x.geometry && x.geometry.coordinates;
+      return c && inWien(c[1], c[0]);
+    });
     if (!f) return null;
     const c = f.geometry.coordinates;
     return { lon: c[0], lat: c[1] };
