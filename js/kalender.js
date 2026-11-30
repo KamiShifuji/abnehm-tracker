@@ -115,10 +115,15 @@
   });
 
   /* ---------- Formular (Bottom-Sheet) ---------- */
-  function remindTxt(t) {
+  /* Wiederkehrende Einkäufe (Serie + „Einkauf“ im Titel) bekommen standardmäßig keine Erinnerung.
+     Gleiche Regel wie .github/scripts/kalender_erinnerung.py im Daten-Repo. */
+  const istEinkaufsSerie = (titel, rep) => !!rep && /einkauf/i.test(titel || '');
+  const erinnerungAn = t => (t && typeof t.erinnerung === 'boolean') ? t.erinnerung : !(t && istEinkaufsSerie(t.titel, t.wiederholung));
+  function remindTxt(t, an) {
     const vonId = t ? (t.von || t.erstellt_von) : (A.profile() ? A.profile().id : null);
     const who = vonId && P[vonId] ? P[vonId].name : null;
-    if (t && t.erinnerung === false) return '🔕 Keine Discord-Erinnerung für diesen Termin.';
+    if (an === undefined) an = erinnerungAn(t);
+    if (!an) return '🔕 Keine Discord-Erinnerung für diesen Termin.';
     return (t && who ? `Eingetragen von ${esc(who)}. ` : '') + (who ? `🔔 ${esc(who)} bekommt ca. 2 Stunden vor Beginn eine Erinnerung in Discord` : '🔔 Erinnerung ca. 2 Stunden vorher in Discord') + ' (nicht bei ganztägigen Terminen).';
   }
   let editing = null, occDate = null;
@@ -141,6 +146,7 @@
           ${t && t.wiederholung ? '<p class="small">Änderungen gelten für die ganze Serie.</p>' : ''}</div>
         <label for="f-ort">Ort (optional)</label><input type="text" id="f-ort" value="${esc(v.ort || '')}" maxlength="120" ${ro ? 'disabled' : ''}>
         <label for="f-notiz">Notiz (optional)</label><textarea id="f-notiz" rows="2" maxlength="500" ${ro ? 'disabled' : ''}>${esc(v.notiz || '')}</textarea>
+        <label class="switch"><input type="checkbox" id="f-erinn" ${erinnerungAn(t) ? 'checked' : ''} ${ro ? 'disabled' : ''}><span>Erinnerung in Discord</span></label>
         <p class="small cal-remind" id="f-remind">${remindTxt(t)}</p>
         <div id="f-msg" class="msg"></div>
         ${ro ? '' : `<button type="submit" id="f-save">Speichern</button>`}
@@ -152,7 +158,13 @@
     requestAnimationFrame(() => sheet.classList.add('open'));
     const f = $('tf');
     $('f-ganz').addEventListener('change', () => { $('times').hidden = $('f-ganz').checked; });
-    $('f-rep').addEventListener('change', () => { $('rep-box').hidden = $('f-rep').value !== 'woechentlich'; });
+    $('f-rep').addEventListener('change', () => { $('rep-box').hidden = $('f-rep').value !== 'woechentlich'; autoErinn(); });
+    /* Erinnerung-Schalter: Standard folgt Titel/Wiederholung, bis man ihn selbst umlegt */
+    let erinnAngefasst = !!(t && typeof t.erinnerung === 'boolean');
+    const showRemind = () => { $('f-remind').innerHTML = remindTxt(t, $('f-erinn').checked); };
+    function autoErinn() { if (erinnAngefasst || ro) return; $('f-erinn').checked = !istEinkaufsSerie($('f-titel').value, $('f-rep').value === 'woechentlich'); showRemind(); }
+    $('f-erinn').addEventListener('change', () => { erinnAngefasst = true; showRemind(); });
+    $('f-titel').addEventListener('input', autoErinn);
     $('f-datum').addEventListener('change', () => {
       if ($('f-rep').value === 'woechentlich' && !WD.some((_, i) => $('wd-' + i).checked)) $('wd-' + A.dow($('f-datum').value)).checked = true;
     });
@@ -179,7 +191,7 @@
         wied = { typ: 'woechentlich', tage, ...(bis ? { bis } : {}) };
       }
       const obj = { titel, datum, ganztags: ganz, start: ganz ? null : start, ende: ganz ? null : (ende || null), wer: f.querySelector('[name=wer]:checked').value,
-        ort: $('f-ort').value.trim() || null, notiz: $('f-notiz').value.trim() || null, wiederholung: wied };
+        ort: $('f-ort').value.trim() || null, notiz: $('f-notiz').value.trim() || null, wiederholung: wied, erinnerung: $('f-erinn').checked };
       const stamp = new Date().toISOString();
       if (editing) {
         const id = editing.id;
