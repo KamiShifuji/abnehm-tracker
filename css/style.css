@@ -723,6 +723,15 @@ nav.tabs.apptabs .tab-badge{position:absolute;top:0;left:calc(50% + 6px);min-wid
 .occ-list{display:flex;flex-direction:column;gap:8px;margin:8px 0 0}
 .occ{width:100%;margin:0;display:flex;gap:12px;align-items:flex-start;text-align:left;padding:10px 12px;border-radius:12px;background:var(--inset);color:var(--ink);font-weight:400;border-left:5px solid var(--c)}
 .occ:hover{background:#2f3439}
+.occ-wrap{border-radius:12px;background:var(--inset);border-left:5px solid var(--c)}
+.occ-wrap .occ{border-left:0;background:none;border-radius:12px 12px 0 0}
+.occ-wrap .occ:hover{background:#2f3439}
+.occ-fahrt{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:0 12px 10px 12px;font-size:.84rem;color:var(--ink)}
+.occ-fahrt>span{flex:1 1 180px}
+.occ-fahrt b{color:var(--ok-ink)}
+.occ-fahrt .fz-wait,.occ-fahrt .fz-err{color:var(--muted)}
+.maps-btn{display:inline-flex;align-items:center;gap:4px;padding:6px 10px;border-radius:999px;background:var(--ok-bg);color:var(--ok-ink);text-decoration:none;font-weight:600;font-size:.8rem;white-space:nowrap}
+.maps-btn:hover{background:#33473a}
 .occ-time{flex:0 0 66px;font-weight:700;font-size:.9rem;font-variant-numeric:tabular-nums}
 .occ-time small{display:block;font-weight:400;color:var(--muted);font-size:.76rem}
 .occ-tx{flex:1;min-width:0}

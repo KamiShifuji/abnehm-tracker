@@ -36,20 +36,56 @@
   });
   document.querySelectorAll('input[name=v]').forEach(r => r.addEventListener('change', () => { view = r.value; render(); }));
 
+  /* Öffi-Fahrzeit (Feld „fahrt“, rechnet der GitHub-Workflow fahrzeiten im Daten-Repo) + Google-Maps-Link.
+     Die Heimadresse steht NICHT im Code, sondern in einstellungen.json im privaten Daten-Repo. */
+  let heim = null;
+  try { if (A.getToken()) heim = ((await A.loadFile('einstellungen.json')).data.heim || {}).adresse || null; } catch (e) { heim = null; }
+  const zielTxt = ort => { let s = String(ort).replace(/\s*\([^)]*\)/g, '').replace(/^[\s,]+|[\s,]+$/g, ''); if (!/wien/i.test(s) && !/\b1\d\d0\b/.test(s)) s += ', Wien'; return s; };
+  const mapsUrl = ort => 'https://www.google.com/maps/dir/?api=1' + (heim ? '&origin=' + encodeURIComponent(heim) : '') + '&destination=' + encodeURIComponent(zielTxt(ort)) + '&travelmode=transit';
+  const hm = s => String(s || '').replace(/^0(\d)/, '$1');
+  let wartet = false;
+  function fahrtHtml(o) {
+    const t = o.t, f = t.fahrt;
+    let line = '';
+    const startMin = t.start ? (+t.start.slice(0, 2)) * 60 + (+t.start.slice(3, 5)) : 0;
+    const kommend = o.date > now.date || (o.date === now.date && startMin > A.viennaNow().minutes);
+    if (!t.ganztags && t.start && kommend) {
+      if (!f || f.ort !== t.ort || f.start !== t.start || (!f.fehler && f.min == null)) { line = '<span class="fz-wait">⏳ Fahrzeit wird berechnet …</span>'; wartet = true; }
+      else if (f.fehler) line = '<span class="fz-err">🚋 Fahrzeit nicht gefunden – Ort genauer angeben?</span>';
+      else {
+        const lin = (f.linien || []).length ? ` (${esc(f.linien.join(', '))})` : '';
+        line = `<span>🚋 ca. ${+f.min} min mit Öffis${lin}${f.datum === o.date ? ` · losfahren <b>${esc(hm(f.losfahren))}</b>, Abfahrt ${esc(hm(f.ab))}` : ''}</span>`;
+      }
+    }
+    return `<div class="occ-fahrt">${line}<a class="maps-btn" href="${esc(mapsUrl(t.ort))}" target="_blank" rel="noopener">🗺️ In Google Maps öffnen</a></div>`;
+  }
+
   function occRow(o) {
     const t = o.t, p = P[t.wer] || P.familie;
-    return `<button type="button" class="occ" data-id="${esc(t.id)}" data-d="${o.date}" style="--c:${p.color}">
+    const btn = `<button type="button" class="occ" data-id="${esc(t.id)}" data-d="${o.date}" style="--c:${p.color}">
       <span class="occ-time">${t.ganztags ? 'ganztägig' : esc(t.start || '')}${!t.ganztags && t.ende ? `<small>bis ${esc(t.ende)}</small>` : ''}</span>
       <span class="occ-tx"><b>${esc(t.titel)}${t.wiederholung ? ' <span class="rep" title="wiederholt sich">↻</span>' : ''}</b>
       <small><span class="who-dot" style="background:${p.color}"></span>${esc(p.name)}${t.ort ? ' · ' + esc(t.ort) : ''}</small></span></button>`;
+    return t.ort ? `<div class="occ-wrap" style="--c:${p.color}">${btn}${fahrtHtml(o)}</div>` : btn;
+  }
+  /* Solange eine Fahrzeit noch berechnet wird: alle 45 s (max. 5×) frisch laden */
+  let nachlade = 0;
+  function nachladen() {
+    if (!wartet || nachlade >= 5 || !A.getToken()) return;
+    nachlade++;
+    setTimeout(async () => {
+      try { const r = await Fam.loadCal(); if (r.source === 'remote' && !document.querySelector('.sheet:not([hidden])')) { data = r.data; render(); } } catch (e) {}
+    }, 45000);
   }
 
   function render() {
     const notes = [];
     if (!canEdit()) notes.push(`<div class="card warn"><b>Nur ansehen</b><p class="small" style="margin:.3rem 0 0">Zum Eintragen braucht dieses Gerät einmalig den Zugangs-Schlüssel. <a href="einstellungen.html">Jetzt einrichten</a></p></div>`);
     else if (loadErr) notes.push(`<div class="card bad"><b>Termine konnten nicht frisch geladen werden</b><p class="small" style="margin:.3rem 0 0">${esc(loadErr.message)}${source === 'cache' ? ' Angezeigt wird der zuletzt gespeicherte Stand.' : ''}</p></div>`);
+    wartet = false;
     if (view === 'monat') root.innerHTML = notes.join('') + monthHtml();
     else root.innerHTML = notes.join('') + listHtml();
+    nachladen();
   }
 
   function monthHtml() {
