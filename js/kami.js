@@ -93,6 +93,106 @@
     });
   };
 
+
+  /* Haushaltsmengen: Rezeptdaten bleiben intern in g/ml (Nährwerte + Einkaufsliste rechnen damit),
+     angezeigt wird aber "½ Zucchini", "1 Handvoll Cherrytomaten", "5 EL Skyr" usw.
+     Gramm nur, wo es Sinn ergibt (Reis/Linsen trocken, Proteinpulver). */
+  const FR = [[0, ''], [0.25, '¼'], [1 / 3, '⅓'], [0.5, '½'], [2 / 3, '⅔'], [0.75, '¾']];
+  function frac(x, thirds) {
+    if (x < 0.2) x = 0.25;
+    let best = null;
+    const whole = Math.floor(x);
+    for (let w = Math.max(0, whole - 1); w <= whole + 1; w++) {
+      FR.forEach(([f, t]) => {
+        if (!thirds && (t === '⅓' || t === '⅔')) return;
+        const v = w + f; if (v <= 0) return;
+        const d = Math.abs(v - x);
+        if (!best || d < best.d - 1e-9) best = { d, s: (w ? String(w) : '') + t };
+      });
+    }
+    return best.s;
+  }
+  const rnd = x => Math.max(1, Math.round(x));
+  const ca = g => `ca. ${Math.round(g / 5) * 5} g`;
+  const piece = (per, opt) => (g, n) => {
+    const x = g / per; const f = frac(x, opt && opt.thirds);
+    const word = opt && opt.word ? (f === '1' || f === '' ? opt.word : (opt.words || opt.word)) + ' ' : '';
+    return `${f} ${word}${n}`;
+  };
+  const unit = (per, one, many, extra) => (g, n) => {
+    const k = g / per; const f = k >= 3 ? String(Math.round(k)) : frac(k);
+    return `${f} ${f === '1' || /^[¼⅓½⅔¾]$/.test(f) ? one : many} ${n}${extra ? extra(g) : ''}`;
+  };
+  const HH = [
+    [/proteinpulver/i, (g, n) => `${frac(g / 30)} Messlöffel ${n} (${Math.round(g)} g)`],
+    [/zucchini/i, piece(250, { thirds: true })],
+    [/paprikapulver/i, null],
+    [/paprika/i, piece(150, { thirds: true })],
+    [/cherrytomaten/i, (g, n) => `${rnd(g / 13)} ${n} (${frac(g / 80)} Handvoll)`],
+    [/passierte tomaten/i, (g, n) => `${frac(g / 500, true)} Packung ${n} (500 g)`],
+    [/stückige tomaten/i, (g, n) => `${frac(g / 400, true)} Dose ${n}`],
+    [/tomatenmark/i, unit(15, 'EL', 'EL')],
+    [/^tomate/i, piece(100)],
+    [/gurke/i, piece(350, { thirds: true })],
+    [/karotte/i, piece(80)],
+    [/zwiebel/i, (g, n) => `${frac(g / 60)} kleine ${n}`],
+    [/sellerie/i, (g, n) => `${frac(g / 40)} Stange ${n}`],
+    [/brokkoli/i, unit(75, 'Handvoll', 'Handvoll')],
+    [/spinat/i, (g, n) => /frisch(er)? blatt|^frischer/i.test(n) || !/tk/i.test(n) ? unit(25, 'Handvoll', 'Handvoll')(g, n) : unit(30, 'Handvoll', 'Handvoll')(g, n)],
+    [/blattsalat/i, unit(30, 'Handvoll', 'Handvoll')],
+    [/beeren/i, unit(50, 'Handvoll', 'Handvoll')],
+    [/apfel|birne/i, piece(150)],
+    [/banane/i, piece(110)],
+    [/kiwi/i, (g, n) => `${frac(Math.max(1, Math.round(g / 70)))} ${n}`],
+    [/kartoffel/i, (g, n) => { const k = g / 100; return `${k >= 1.4 ? Math.round(k) : frac(k)} ${k >= 1.4 ? 'mittelgroße' : 'mittelgroße'} ${n}`; }],
+    [/hähnchenbrust|hendlbrust/i, (g, n) => `${frac(g / 150)} ${n.replace(/Hähnchenbrust/, 'Hendlbrust')} (1 Filet ≈ 150 g)`],
+    [/putenbrust-aufschnitt|aufschnitt/i, (g, n) => `${rnd(g / 15)} Scheiben ${n}`],
+    [/putenschinken/i, (g, n) => `${rnd(g / 15)} Scheiben ${n}`],
+    [/putenbrust/i, (g, n) => `${frac(g / 130)} ${n} (1 Schnitzel ≈ 130 g)`],
+    [/rinderhack|faschiert/i, (g, n) => `${ca(g)} ${n} (ca. ${frac(g / 500, true)} Packung à 500 g)`],
+    [/rinderhüfte|rinderfilet/i, (g, n) => `${frac(g / 150)} ${n} (1 Steak ≈ 150 g)`],
+    [/seelachs/i, (g, n) => `${frac(g / 100)} ${n} (1 Filet ≈ 100 g)`],
+    [/lachsfilet/i, (g, n) => `${frac(g / 125)} ${n} (1 Stück ≈ 125 g)`],
+    [/thunfisch/i, (g, n) => `${frac(g / 130)} Dose ${n}`],
+    [/skyr/i, (g, n) => `${rnd(g / 30)} EL ${n} (${frac(g / 500, true)} Becher)`],
+    [/magertopfen|quark/i, (g, n) => `${rnd(g / 30)} EL ${n} (${frac(g / 250, true)} Becher)`],
+    [/pudding/i, (g, n) => `${frac(g / 200)} Becher ${n}`],
+    [/linsen, trocken/i, (g, n) => `${rnd(g / 13)} EL ${n} (${Math.round(g)} g)`],
+    [/reis, trocken|reis,? trocken|langkornreis, trocken/i, (g, n) => g < 60 ? `${rnd(g / 15)} EL ${n} (${Math.round(g)} g)` : `${frac(g / 160, true)} Tasse ${n} (ca. ${Math.round(g)} g)`],
+    [/gekochter reis/i, unit(15, 'EL', 'EL')],
+    [/avocado/i, piece(200, { thirds: true })],
+    [/zitronensaft/i, (g, n) => g >= 15 ? `${frac(g / 15)} EL ${n}` : `${rnd(g / 5)} TL ${n}`],
+    [/mandelmilch|mandeldrink|espresso|kaffee/i, (g, n) => `${frac(g / 250, true)} Glas ${n} (${Math.round(g)} ml)`],
+  ];
+  const HAUS_IN_KLAMMER = /(TL|EL|Scheibe|Becher|Dose|Stück|Frucht|kleine|Zehe|Prise|Handvoll)/;
+  const nur = s => String(s).replace(/\s*\((?:ca\.\s*)?\d+(?:[.,]\d+)?\s*g\)/g, '').trim();
+  // skaliert "1 Stück", "½ TL" usw. und zeigt Brüche statt 1,5 / 0,8
+  function schoen(a, sc) {
+    if (Math.abs(sc - 1) < 1e-9) return a;
+    const F = { '½': 0.5, '⅓': 1 / 3, '¼': 0.25, '¾': 0.75, '⅔': 2 / 3 };
+    return String(a).replace(/^(\s*)(\d+(?:[.,]\d+)?|½|⅓|¼|¾|⅔)/, (all, sp, n) => {
+      const v = (F[n] != null ? F[n] : parseFloat(n.replace(',', '.'))) * sc;
+      return sp + (v >= 3 ? String(Math.round(v)) : frac(v, true));
+    });
+  }
+  window.zutatZeile = function (name, amt, sc) {
+    sc = sc || 1;
+    const a = String(amt || '');
+    const m = a.match(/^\s*(\d+(?:[.,]\d+)?)\s*(g|ml)\b\s*(?:\((.*)\))?\s*$/);
+    if (!m) return `${nur(schoen(a, sc))} ${name}`.trim();
+    const g = parseFloat(m[1].replace(',', '.')) * sc;
+    for (const [re, fn] of HH) {
+      if (re.test(name)) {
+        if (!fn) break;
+        let out = fn(g, name);
+        if ((m[3] || '').trim() === 'gekocht' && !/gekocht/.test(out)) out += ' (gekocht)';
+        return out.replace(/\s+/g, ' ').trim();
+      }
+    }
+    if (m[3] && HAUS_IN_KLAMMER.test(m[3])) return `${nur(schoen(m[3].replace(/^ca\.\s*/, ''), sc))} ${name}`;
+    return `${window.scaleAmt(a, sc)} ${name}`;
+  };
+
   window.kamiOf = function (r) {
     if (!r || !r.kami) return null;
     const k = r.kami;

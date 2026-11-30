@@ -61,6 +61,7 @@
 
   function scaleList(ing, sc) {
     return ing.map(i => {
+      if (window.zutatZeile) return `<li>${A.esc(window.zutatZeile(i[0], i[1], sc))}</li>`;
       const amt = (window.scaleAmt ? window.scaleAmt(i[1], sc) : i[1]);
       return `<li>${A.esc(amt)} ${A.esc(i[0])}</li>`;
     }).join('');
@@ -76,7 +77,7 @@
         : `<b>Zutaten (Kamis Portion${k.scale && k.scale !== 1 ? ', Mengen ×' + fmtScale(k.scale) : ''})</b>`;
       const base = k.fixed ? '' : `<ul>${scaleList(r.ing, k.scale)}</ul>`;
       const extras = (k.extras && k.extras.length)
-        ? `<b>${k.fixed ? 'Zutaten' : 'Zusätzlich für Kami'}</b><ul>${k.extras.map(e => `<li>${A.esc(e.amt)} ${A.esc(e.name)}</li>`).join('')}</ul>`
+        ? `<b>${k.fixed ? 'Zutaten' : 'Zusätzlich für Kami'}</b><ul>${k.extras.map(e => `<li>${A.esc(window.zutatZeile ? window.zutatZeile(e.name, e.amt, 1) : e.amt + ' ' + e.name)}</li>`).join('')}</ul>`
         : '';
       const steps = k.fixed
         ? ''
