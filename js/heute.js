@@ -30,7 +30,6 @@
       mountPanda(root);
       return;
     }
-    const sum = A.summary(data);
     const t = s => A.find(data, now.date, s);
     const slotBox = s => {
       const e = t(s), due = A.isDue(now.date, s, now);
@@ -47,7 +46,6 @@
     };
     const grid = '<div class="wk">' + rows.map(r => `<div class="h">${A.wdShort(r.date)}</div>`).join('') +
       rows.map(r => cell(r, 'morgens')).join('') + rows.map(r => cell(r, 'abends')).join('') + '</div>';
-    const prog = Math.max(0, Math.min(100, sum.lost / (sum.start.weight - sum.goal) * 100));
     root.innerHTML = `
     <div class="card"><h2>Gewicht eintragen</h2>
       <form id="f" novalidate>
@@ -63,17 +61,12 @@
       </form></div>
     <div class="card"><h2>Heute</h2><div class="slots">${slotBox('morgens')}${slotBox('abends')}</div></div>
     <div class="card card-week ${missing ? 'bad' : 'ok'}"><h2>Diese Woche ${missing ? '· ' + missing + ' fehlt' + (missing > 1 ? 'en' : '') : '· alles eingetragen 🎉'}</h2>
-      <div style="margin-bottom:8px" class="small">Oben morgens, unten abends. Tippen zum Nachtragen oder Korrigieren.</div>${grid}</div>
-    <div class="stats">
-      <div class="stat"><small>Start</small><b>${A.fmt1(sum.start.weight)} kg</b></div>
-      <div class="stat"><small>Aktuell</small><b>${A.fmt1(sum.cur)} kg</b></div>
-      <div class="stat"><small>Geschafft</small><b class="${sum.lost > 0 ? 'down' : ''}">${A.fmt1(sum.lost)} kg</b></div>
-      <div class="stat"><small>Noch bis ${A.fmt1(sum.goal)} kg</small><b>${A.fmt1(sum.toGo)} kg</b></div>
-      <div class="stat wide"><small>Fortschritt zum Ziel</small><div class="bar"><div style="width:${prog}%"></div></div></div>
-    </div>`;
-    root.innerHTML = pandaHtml() + A.checkinProgressHtml(journal, now) + root.innerHTML;
+      <div style="margin-bottom:8px" class="small">Oben morgens, unten abends. Tippen zum Nachtragen oder Korrigieren.</div>${grid}</div>`;
+    root.innerHTML = pandaHtml() + root.innerHTML;
     mountPanda(root);
     bind();
+    const vb = document.getElementById('verlauf');
+    if (vb && window.Verlauf) { Verlauf.mount(vb, data, journal); if (location.hash === '#verlauf' && !render.scrolled) { render.scrolled = true; setTimeout(() => vb.scrollIntoView({ block: 'start' }), 50); } }
   }
   function bind() {
     const f = document.getElementById('f'), w = document.getElementById('w'), msg = document.getElementById('msg'), hint = document.getElementById('hint');

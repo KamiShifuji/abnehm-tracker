@@ -1,4 +1,4 @@
-/* Benachrichtigungen: anstehende Termine (14 Tage) und Hinweise zu Gewicht, Check-in und Budget. */
+/* Benachrichtigungen: anstehende Termine (14 Tage) und Hinweise zu Gewicht und Budget (Check-in steht nur am Startbildschirm). */
 (async function () {
   const A = App; A.nav('mitteilungen');
   const root = document.getElementById('root');
@@ -18,7 +18,7 @@
   let html = '';
   if (!hasToken) html += `<a class="res note-warn" href="einstellungen.html"><span class="res-ic" style="--c:${COL.warn}">${A.icon('user')}</span><span class="res-tx"><b>Zugang einrichten</b><small>Ohne Zugangs-Schlüssel können Termine, Gewicht und Budget nicht geladen werden.</small></span><span class="go">›</span></a>`;
   html += `<h2 class="res-h">Zu erledigen <span>${n.alerts.length}</span></h2>`;
-  html += n.alerts.length ? `<div class="res-list">${n.alerts.map(alertRow).join('')}</div>` : `<div class="card ok"><b>Alles erledigt 🎉</b><p class="small" style="margin:.3rem 0 0">Kein offenes Gewicht, Check-in vollständig, Budget im grünen Bereich.</p></div>`;
+  html += n.alerts.length ? `<div class="res-list">${n.alerts.map(alertRow).join('')}</div>` : `<div class="card ok"><b>Alles erledigt 🎉</b><p class="small" style="margin:.3rem 0 0">Kein offenes Gewicht, Budget im grünen Bereich.</p></div>`;
   if (n.fin && !n.alerts.some(a => a.icon === 'euro')) {
     html += `<p class="small res-hint">💶 Budget ${Fam.MON[+n.fin.mon.slice(5, 7) - 1]}: Lebensmittel ${Fam.eur(n.fin.le)} von ${Fam.eur(n.fin.bl)} · Süßes ${Fam.eur(n.fin.su)} von ${Fam.eur(n.fin.bs)}</p>`;
   }

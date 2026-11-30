@@ -1,9 +1,12 @@
-(async function () {
-  const A = App; A.nav('verlauf');
-  const root = document.getElementById('root');
-  const data = await A.ensureData(root); if (!data) return;
-  let journal = A.emptyJournal();
-  try { journal = (await A.loadJournal()).data; } catch (e) {}
+/* Verlauf (Diagramm, Kennzahlen, Schlaf/Wasser) – seit 30.11.2026 Teil der Seite „Gewicht & Verlauf“ (heute.html).
+   Verlauf.mount(container, data, journal) zeichnet alles in den Container; erneuter Aufruf ersetzt den alten Stand. */
+(function () {
+  let charts = [];
+  const keep = c => { charts.push(c); return c; };
+  function mount(root, data, journal) {
+  charts.forEach(c => { try { c.destroy(); } catch (e) {} }); charts = [];
+  const A = App;
+  journal = journal || A.emptyJournal();
   const now = A.viennaNow(), sum = A.summary(data);
   const prog = Math.max(0, Math.min(100, sum.lost / (sum.start.weight - sum.goal) * 100));
   let etaTxt;
@@ -14,6 +17,7 @@
   else etaTxt = 'noch zu weit weg';
   const wk = sum.perWeek == null ? '–' : `<span class="${sum.perWeek < 0 ? 'down' : 'up'}">${A.sgn(sum.perWeek)} kg</span>`;
   root.innerHTML = `
+  <h2 class="sec-h" id="verlauf-h">Verlauf 📉</h2>
   <div class="card"><div class="chart-box"><canvas id="c"></canvas></div>
     <label class="chk" for="prog"><input type="checkbox" id="prog"> Prognose bis zum Ziel anzeigen</label></div>
   <div class="stats">
@@ -45,7 +49,7 @@
     const b = build(withProg);
     if (chart) chart.destroy();
     if (typeof Chart === 'undefined') { document.querySelector('.chart-box').innerHTML = '<p class="small">Diagramm konnte nicht geladen werden (Internet?).</p>'; return; }
-    chart = new Chart(document.getElementById('c'), {
+    chart = keep(new Chart(document.getElementById('c'), {
       type: 'line',
       data: { labels: b.labels, datasets: [
         { label: 'Gewicht (Tagesmittel)', data: b.weights, borderColor: '#6aa57a', backgroundColor: '#6aa57a', pointRadius: 4, borderWidth: 2.5, spanGaps: true, tension: .2 },
@@ -61,7 +65,7 @@
           legend: { position: 'bottom', labels: { usePointStyle: true, color: '#e4e6e8' } },
           tooltip: { backgroundColor: '#2c3035', titleColor: '#e4e6e8', bodyColor: '#e4e6e8', borderColor: '#3a3f45', borderWidth: 1, callbacks: { title: i => A.dmy(i[0].label) } }
         } }
-    });
+    }));
   }
   draw(false);
   document.getElementById('prog').onchange = e => draw(e.target.checked);
@@ -137,7 +141,7 @@
     if (typeof Chart === 'undefined') return;
     if (has) {
       const bandLow = days.map(() => 7), bandHigh = days.map(() => 9);
-      new Chart(document.getElementById('sleep-c'), {
+      keep(new Chart(document.getElementById('sleep-c'), {
         type: 'line',
         data: {
           labels: days,
@@ -161,10 +165,10 @@
               callbacks: { title: i => A.dmy(i[0].label), label: c => c.dataset.label + ': ' + (c.parsed.y != null ? A.fmtHours(c.parsed.y) : '–') } }
           }
         }
-      });
+      }));
     }
     if (hasW) {
-      new Chart(document.getElementById('water-c'), {
+      keep(new Chart(document.getElementById('water-c'), {
         type: 'line',
         data: {
           labels: days,
@@ -185,7 +189,9 @@
               callbacks: { title: i => A.dmy(i[0].label), label: c => c.dataset.label + ': ' + (c.parsed.y != null ? A.fmtL(c.parsed.y) : '–') } }
           }
         }
-      });
+      }));
     }
   }
+  }
+  window.Verlauf = { mount };
 })();

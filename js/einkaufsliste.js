@@ -121,7 +121,7 @@
   let rerender = () => {};
   const lineSum = it => it.anzahl * it.einzelpreis;
   const dmy = iso => { const [y, m, d] = iso.split('-'); return `${+d}.${+m}.${y}`; };
-  sub.textContent = `Preise vom ${dmy(data.stand)} · Einkauf: ${data.einkauf}`;
+  sub.textContent = `Einkauf: ${data.einkauf}`;
 
   function render() {
     const checked = {}; const ticks = {};
@@ -157,8 +157,10 @@
     }).join('');
     const opt = (data.optional || []).length ? `<section class="card"><h2>Optional (nur 1 Rezept)</h2><ul class="plain">` +
       data.optional.map(o => `<li><b>${esc(o.name)}</b> <span class="small">· ${o.ca ? 'ca. ' : ''}${eur(o.preis)} · ${esc(o.hinweis)}</span></li>`).join('') + '</ul><p class="small">Nicht in der Summe enthalten.</p></section>' : '';
+    const weg = (data.weggelassen || []).length ? `<details class="card tips weg-card" open><summary>🏠 Nicht kaufen – schon zu Hause oder weggelassen (${data.weggelassen.length})</summary><ul class="plain">` +
+      data.weggelassen.map(w => `<li><b>${esc(w.name)}</b> <span class="small">· ${esc(w.grund || '')}</span></li>`).join('') + '</ul></details>' : '';
     const need = (data.bei_bedarf || []).length ? `<section class="card"><h2>Bei Bedarf (Vorrat prüfen)</h2><p class="small">Gewürze und Öl sollten zuhause sein – nicht in der Summe enthalten:</p><p>${data.bei_bedarf.map(esc).join(' · ')}</p></section>` : '';
-    const src = `<section class="card small"><b>Preise:</b> Stand ${dmy(data.stand)}. „ca.“ = geschätzt oder aus älteren Preisen (Hofer, Herbst 2025) hochgerechnet. Aktionen und Preise in der Filiale können abweichen.<br>
+    const src = `<section class="card small"><b>Preise:</b> Stand ${dmy(data.preise_stand || data.stand)}. „ca.“ = geschätzt oder aus älteren Preisen (Hofer, Herbst 2025) hochgerechnet. Aktionen und Preise in der Filiale können abweichen.<br>
       <b>Quellen:</b> ${(data.quellen || []).map(esc).join('; ')}.</section>`;
     const bw = data.budget_woche, bm = data.budget_monat;
     let budget = '';
@@ -180,7 +182,7 @@
       extras.map(x => `<li><span class="small">${esc(x.artikel)}${x.notiz ? ' · ' + esc(x.notiz) : ''}</span></li>`).join('') + '</ul></details>' : '';
     const statusNote = statusInfo === 'err' ? '<p class="small hint0">Hinweis: Der Stand „schon gekauft“ konnte nicht geladen werden, darum steht hier die ganze Liste.</p>' : '';
     root.innerHTML = `${statusNote}${syncHtml()}<div class="card ok sumbox"><div><small>Gesamt${anyCa ? ' (ca.)' : ''}</small><b>${eur(grand)}</b></div><div><small>Wochenbudget</small><b>${bw ? eur(bw) : '–'}</b></div><div><small>Noch offen</small><b>${eur(left)}</b></div><div><small>Im Wagen</small><b>${allDone}/${allItems}</b></div></div>
-      ${budget}<p class="small hint0">${esc(data.hinweis || '')}${data.einkauf_hinweis ? ' ' + esc(data.einkauf_hinweis) : ''}</p>${storeHtml}${boughtHtml}${opt}${need}
+      ${budget}<p class="small hint0">${esc(data.hinweis || '')}${data.einkauf_hinweis ? ' ' + esc(data.einkauf_hinweis) : ''}</p>${storeHtml}${weg}${boughtHtml}${opt}${need}
       <button class="sec" id="reset" type="button">Alle Häkchen zurücksetzen</button>${src}`;
     root.querySelectorAll('input[type=checkbox]').forEach(cb => cb.addEventListener('change', () => {
       local.haken[cb.dataset.id] = { an: cb.checked, t: new Date().toISOString(), von: me ? me.id : null };

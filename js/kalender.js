@@ -115,6 +115,12 @@
   });
 
   /* ---------- Formular (Bottom-Sheet) ---------- */
+  function remindTxt(t) {
+    const vonId = t ? (t.von || t.erstellt_von) : (A.profile() ? A.profile().id : null);
+    const who = vonId && P[vonId] ? P[vonId].name : null;
+    if (t && t.erinnerung === false) return '🔕 Keine Discord-Erinnerung für diesen Termin.';
+    return (t && who ? `Eingetragen von ${esc(who)}. ` : '') + (who ? `🔔 ${esc(who)} bekommt ca. 2 Stunden vor Beginn eine Erinnerung in Discord` : '🔔 Erinnerung ca. 2 Stunden vorher in Discord') + ' (nicht bei ganztägigen Terminen).';
+  }
   let editing = null, occDate = null;
   function openForm(t, date) {
     editing = t; occDate = date;
@@ -135,6 +141,7 @@
           ${t && t.wiederholung ? '<p class="small">Änderungen gelten für die ganze Serie.</p>' : ''}</div>
         <label for="f-ort">Ort (optional)</label><input type="text" id="f-ort" value="${esc(v.ort || '')}" maxlength="120" ${ro ? 'disabled' : ''}>
         <label for="f-notiz">Notiz (optional)</label><textarea id="f-notiz" rows="2" maxlength="500" ${ro ? 'disabled' : ''}>${esc(v.notiz || '')}</textarea>
+        <p class="small cal-remind" id="f-remind">${remindTxt(t)}</p>
         <div id="f-msg" class="msg"></div>
         ${ro ? '' : `<button type="submit" id="f-save">Speichern</button>`}
         ${t ? `<button type="button" class="sec" id="f-ics">📲 In Handy-Kalender übernehmen (.ics)</button>` : ''}
@@ -179,7 +186,9 @@
         persist(d => { const x = d.termine.find(y => y.id === id); if (x) Object.assign(x, obj, { geaendert: stamp, geaendert_von: A.profile() ? A.profile().id : null }); else d.termine.push(Object.assign({ id, erstellt: stamp }, obj)); }, 'Gespeichert ✓', obj.datum);
       } else {
         const id = Fam.newId();
-        persist(d => { d.termine.push(Object.assign({ id, erstellt: stamp, erstellt_von: A.profile() ? A.profile().id : null }, obj, { ausnahmen: [] })); }, 'Termin eingetragen ✓', obj.datum);
+        const me = A.profile() ? A.profile().id : null;
+        /* von = wer den Termin angelegt hat (PIN-Profil). Diese Person bekommt ca. 2 h vorher einen Discord-Ping. */
+        persist(d => { d.termine.push(Object.assign({ id, erstellt: stamp, erstellt_von: me, von: me }, obj, { ausnahmen: [] })); }, 'Termin eingetragen ✓', obj.datum);
       }
     });
     if (!t && !ro) setTimeout(() => $('f-titel').focus(), 250);

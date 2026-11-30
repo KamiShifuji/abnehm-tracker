@@ -121,13 +121,7 @@
           alerts.push({ level: 'bad', icon: 'scale', title: `${A.CFG.slots[s].label}-Gewicht fehlt`, text: `Fällig seit ${A.CFG.slots[s].time} Uhr – kurz auf die Waage und eintragen.`, href: 'heute.html' });
       });
     }
-    if (o.journal) {
-      const p = A.journalProgress(o.journal.entries ? o.journal.entries[now.date] : null, now.date);
-      if (!p.complete) alerts.push({ level: now.minutes >= 20 * 60 ? 'bad' : 'warn', icon: 'checkin', title: `Tages-Check-in: ${p.percent} %`, text: p.filled ? 'Noch offen: ' + A.journalMissLabels(p.missing).join(', ') + '.' : 'Heute noch nichts eingetragen. Spätestens um 22:30 kommt die Erinnerung.', href: 'tagebuch.html' });
-      const y = A.addDays(now.date, -1);
-      if (y >= A.JOURNAL_START && !A.journalComplete(o.journal.entries ? o.journal.entries[y] : null, y))
-        alerts.push({ level: 'warn', icon: 'checkin', title: 'Check-in von gestern fehlt', text: 'Bitte kurz nachtragen.', href: 'tagebuch.html?date=' + y });
-    }
+    /* Tages-Check-in-Hinweise stehen seit 30.11.2026 nur noch auf dem Startbildschirm (Banner + Ring), nicht hier. */
     const f = finStatus(o.fin, now);
     if (f) {
       [['le', 'bl', 'Lebensmittel'], ['su', 'bs', 'Süßes & Alkohol']].forEach(([u, b, l]) => {

@@ -380,7 +380,7 @@
       ${hasS ? '<div class="chart-box chart-box-sm"><canvas id="sleep-mini"></canvas></div>' : ''}
       ${hasW ? '<div class="chart-box chart-box-sm" style="margin-top:16px"><canvas id="water-mini"></canvas></div>' : ''}
       <p class="small" style="margin-top:10px"><b>Hunger 7 Tage:</b> ${countLvl('hunger', LVL_TXT)}<br><b>Energie 7 Tage:</b> ${countLvl('energy', ENERGY_TXT)}</p>
-      <p class="small">Die volle Übersicht findest du unter <a href="verlauf.html">Verlauf</a>.</p>
+      <p class="small">Die volle Übersicht findest du unter <a href="heute.html#verlauf">Gewicht &amp; Verlauf</a>.</p>
     </div>`;
   }
 

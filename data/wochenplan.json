@@ -118,7 +118,7 @@
           "scale": 1.0,
           "sides": [
             "kartoffeln-beilage",
-            "avocado-beilage"
+            "brot-beilage"
           ],
           "hint": "Gemeinsam mit Kami (er isst die größere Variante). Zuerst das Eiweiß, dann Gemüse, die Beilage zuletzt. Langsam essen und aufhören, wenn du satt bist.",
           "split": {
@@ -144,9 +144,9 @@
       ],
       "totals": {
         "kcal": 1220,
-        "protein": 113,
+        "protein": 116,
         "core_kcal": 930,
-        "core_protein": 97,
+        "core_protein": 100,
         "kami_kcal": 1030,
         "kami_protein": 50
       }
@@ -189,7 +189,7 @@
           "scale": 1.0,
           "sides": [
             "kartoffeln-beilage",
-            "avocado-beilage"
+            "brot-beilage"
           ],
           "hint": "Gemeinsam mit Kami (er isst die größere Variante). Zuerst das Eiweiß, dann Gemüse, die Beilage zuletzt. Langsam essen und aufhören, wenn du satt bist.",
           "split": {
@@ -215,9 +215,9 @@
       ],
       "totals": {
         "kcal": 1250,
-        "protein": 116,
+        "protein": 119,
         "core_kcal": 890,
-        "core_protein": 81,
+        "core_protein": 84,
         "kami_kcal": 1030,
         "kami_protein": 50
       }
@@ -257,7 +257,7 @@
           "recipe": "gefuellte-paprika",
           "scale": 1.0,
           "sides": [
-            "avocado-beilage"
+            "brot-beilage"
           ],
           "hint": "Gemeinsam mit Kami (er isst die größere Variante). Zuerst das Eiweiß, dann Gemüse, die Beilage zuletzt. Langsam essen und aufhören, wenn du satt bist.",
           "split": {
@@ -283,9 +283,9 @@
       ],
       "totals": {
         "kcal": 1235,
-        "protein": 108,
+        "protein": 111,
         "core_kcal": 985,
-        "core_protein": 90,
+        "core_protein": 93,
         "kami_kcal": 985,
         "kami_protein": 43
       }
@@ -328,7 +328,7 @@
           "scale": 1.0,
           "sides": [
             "reis-beilage",
-            "avocado-beilage"
+            "brot-beilage"
           ],
           "hint": "Gemeinsam mit Kami (er isst die größere Variante). Zuerst das Eiweiß, dann Gemüse, die Beilage zuletzt. Langsam essen und aufhören, wenn du satt bist.",
           "split": {
@@ -354,9 +354,9 @@
       ],
       "totals": {
         "kcal": 1230,
-        "protein": 114,
+        "protein": 117,
         "core_kcal": 865,
-        "core_protein": 97,
+        "core_protein": 100,
         "kami_kcal": 965,
         "kami_protein": 56
       }
@@ -469,7 +469,7 @@
           "scale": 1.0,
           "sides": [
             "kartoffeln-beilage",
-            "avocado-beilage"
+            "brot-beilage"
           ],
           "hint": "Gemeinsam mit Kami (er isst die größere Variante). Zuerst das Eiweiß, dann Gemüse, die Beilage zuletzt. Langsam essen und aufhören, wenn du satt bist.",
           "split": {
@@ -495,9 +495,9 @@
       ],
       "totals": {
         "kcal": 1251,
-        "protein": 114,
+        "protein": 118,
         "core_kcal": 886,
-        "core_protein": 98,
+        "core_protein": 100,
         "kami_kcal": 983,
         "kami_protein": 57
       }

@@ -1,4 +1,4 @@
-/* Bon hochladen (Finanzen): Foto oder PDF → eigener Branch bon/<zeit> im PRIVATEN Daten-Repo → Pull Request „Bon: <Laden> <Datum>“.
+/* Bon hochladen (nur auf der Einkaufsliste, seit 30.11.2026): Foto oder PDF → eigener Branch bon/<zeit> im PRIVATEN Daten-Repo → Pull Request „Bon: <Laden> <Datum>“.
    Der geöffnete Pull Request weckt Fastingway (kein Nachschauen in Abständen nötig). Verbucht wird danach automatisch,
    der PR wird dann geschlossen. Kein Geheimnis in diesem Code – es wird derselbe Token wie für alle anderen Daten verwendet. */
 (function () {

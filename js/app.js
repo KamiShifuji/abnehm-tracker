@@ -551,13 +551,12 @@
   const icon = name => SVG(ICONS[name] || '');
   /* alle Unterseiten der Familien-App (auch für Start und Suche) */
   const APPS = [
-    { id: 'heute', href: 'heute.html', label: 'Gewicht', title: 'Gewicht eintragen', icon: 'scale', color: '#0A84FF', words: 'heute wiegen waage gewicht kilo eintragen panda' },
+    { id: 'heute', href: 'heute.html', label: 'Gewicht', title: 'Gewicht & Verlauf', icon: 'scale', color: '#0A84FF', words: 'heute wiegen waage gewicht kilo eintragen panda verlauf diagramm trend ziel prognose schlaf wasser' },
     { id: 'tag', href: 'tagebuch.html', label: 'Check-in', title: 'Tages-Check-in', icon: 'checkin', color: '#10B981', words: 'tagebuch check-in stress schlaf hunger wasser energie pflicht' },
     { id: 'kalender', href: 'kalender.html', label: 'Kalender', title: 'Familienkalender', icon: 'calendar', color: '#FF375F', words: 'kalender termine termin raid einkauf arzt familie' },
     { id: 'rezepte', href: 'rezepte.html', label: 'Rezepte', title: 'Wochenplan & Rezepte', icon: 'food', color: '#FF7A50', words: 'rezepte wochenplan essen kochen mahlzeit shake' },
     { id: 'einkauf', href: 'einkaufsliste.html', label: 'Einkauf', title: 'Einkaufsliste', icon: 'cart', color: '#FF9F0A', words: 'einkauf einkaufsliste hofer billa spar liste' },
     { id: 'finanzen', href: 'finanzen.html', label: 'Finanzen', title: 'Finanzen', icon: 'euro', color: '#34C759', words: 'finanzen geld budget rechnung bon ausgaben kosten' },
-    { id: 'verlauf', href: 'verlauf.html', label: 'Verlauf', title: 'Verlauf', icon: 'chart', color: '#7C4DFF', words: 'verlauf diagramm trend ziel prognose' },
     { id: 'woche', href: 'woche.html', label: 'Woche', title: 'Wochenübersicht', icon: 'week', color: '#5E5CE6', words: 'woche wochenübersicht wiegungen tageswerte' },
     { id: 'einstellungen', href: 'einstellungen.html', label: 'Einstellungen', title: 'Profil & Einstellungen', icon: 'settings', color: '#8E8E93', words: 'einstellungen profil token zugang' }
   ];
@@ -565,7 +564,7 @@
   const profile = () => (window.Profil && window.Profil.get()) || null;
   const avatarHtml = (p, cls) => p ? `<span class="avatar ${cls || ''}" style="--c:${p.color}" aria-hidden="true">${esc(p.name[0])}</span>` : '';
   /* Connys Tracker-Seiten: für Kami klar als „Connys …“ beschriften */
-  const CONNY_PAGES = { heute: ['Connys Gewicht ⚖️', 'Connys Gewicht'], tag: ['Connys Tages-Check-in 📔', 'Connys Check-in'], verlauf: ['Connys Verlauf 📉', 'Connys Verlauf'], woche: ['Connys Wochenübersicht 📅', 'Connys Woche'] };
+  const CONNY_PAGES = { heute: ['Connys Gewicht & Verlauf ⚖️', 'Connys Gewicht & Verlauf'], tag: ['Connys Tages-Check-in 📔', 'Connys Check-in'], verlauf: ['Connys Verlauf 📉', 'Connys Verlauf'], woche: ['Connys Wochenübersicht 📅', 'Connys Woche'] };
   function nav(active) {
     const me = profile();
     if (me && me.id !== 'conny' && CONNY_PAGES[active]) {
@@ -588,7 +587,8 @@
       bar.innerHTML = `<a class="appbar-back" href="index.html" aria-label="Zurück zum Start">${icon('back')}<span>Start</span></a><span class="appbar-title">${esc(title)}</span><span class="appbar-sp"></span>`;
       document.body.insertBefore(bar, document.body.firstChild);
     }
-    if (!['tag', 'heute', 'start', 'mitteilungen', 'suche', 'kalender', 'einstellungen'].includes(active)) mountCheckinBanner().catch(() => {});
+    /* Tages-Check-in-Hinweis nur noch auf der Hauptseite (Startbildschirm), seit 30.11.2026 */
+    if (active === 'start') mountCheckinBanner().catch(() => {});
   }
   function setTabBadge(tab, n) {
     const b = document.querySelector(`nav.apptabs a[data-tab="${tab}"] .tab-badge`);
