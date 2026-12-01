@@ -16,11 +16,12 @@
   drawGrid();
   const hasToken = !!A.getToken();
   const demo = Panda.demoFromQuery();
-  const [w, j, fin, cal] = await Promise.all([
+  const [w, j, fin, cal, mz] = await Promise.all([
     hasToken ? A.load().then(r => r.data).catch(e => ({ _err: e })) : Promise.resolve(null),
     A.loadJournal().then(r => r.data).catch(() => A.emptyJournal()),
     hasToken ? A.loadFile('finanzen.json').then(r => r.data).catch(() => null) : Promise.resolve(null),
-    Fam.loadCal().then(r => r.data).catch(() => null)
+    Fam.loadCal().then(r => r.data).catch(() => null),
+    hasToken ? A.loadFile('merkzettel.json').then(r => r.data).catch(() => null) : Promise.resolve(null)
   ]);
   const weights = w && !w._err ? w : null;
   const journal = j || A.emptyJournal();
@@ -33,6 +34,11 @@
   }
   const p = A.journalProgress(journal.entries ? journal.entries[now.date] : null, now.date);
   if (!p.complete && A.fuelltCheckin()) badges.tag = { txt: p.percent + '%', cls: 'pct', aria: p.percent + ' Prozent ausgefüllt' };
+  if (mz && mz.notizen) {   // offene eigene Notizen mit Erinnerung, die schon fällig war (nur Zahl, kein Text)
+    const meId = A.profile() && A.profile().id === 'conny' ? 'conny' : 'kami';
+    const offen = mz.notizen.filter(x => (x.wer || 'kami') === meId && !x.erledigt);
+    if (offen.length) badges.merkzettel = { txt: String(offen.length), cls: 'info', aria: offen.length + ' offene Notizen' };
+  }
   if (n.todayCount) badges.kalender = { txt: String(n.todayCount), cls: 'info', aria: n.todayCount + ' Termine heute' };
   if (n.fin && (n.fin.le >= n.fin.bl * n.fin.th || n.fin.su >= n.fin.bs * n.fin.th)) badges.finanzen = { txt: '!', aria: 'Budget wird knapp' };
   if (!hasToken) badges.einstellungen = { txt: '!', aria: 'Zugang einrichten' };

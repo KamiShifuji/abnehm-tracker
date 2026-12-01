@@ -19,6 +19,7 @@
     { "name": "Gewicht & Verlauf", "url": "./heute.html" },
     { "name": "Tages-Check-in", "url": "./tagebuch.html" },
     { "name": "Kalender", "url": "./kalender.html" },
+    { "name": "Merkzettel", "url": "./merkzettel.html" },
     { "name": "Einkaufsliste", "url": "./einkaufsliste.html" }
   ]
 }

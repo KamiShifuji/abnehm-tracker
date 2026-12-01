@@ -546,6 +546,7 @@
     week: '<rect x="3" y="5" width="18" height="15" rx="3"/><path d="M3 10h18M9 10v10M15 10v10"/>',
     settings: '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',
     back: '<path d="M15 5l-7 7 7 7"/>',
+    mic: '<rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3M8.5 21h7"/>',
     plus: '<path d="M12 5v14M5 12h14"/>'
   };
   const icon = name => SVG(ICONS[name] || '');
@@ -554,6 +555,7 @@
     { id: 'heute', href: 'heute.html', label: 'Gewicht', title: 'Gewicht & Verlauf', icon: 'scale', color: '#0A84FF', words: 'heute wiegen waage gewicht kilo eintragen panda verlauf diagramm trend ziel prognose schlaf wasser' },
     { id: 'tag', href: 'tagebuch.html', label: 'Check-in', title: 'Tages-Check-in', icon: 'checkin', color: '#10B981', words: 'tagebuch check-in stress schlaf hunger wasser energie pflicht' },
     { id: 'kalender', href: 'kalender.html', label: 'Kalender', title: 'Familienkalender', icon: 'calendar', color: '#FF375F', words: 'kalender termine termin raid einkauf arzt familie' },
+    { id: 'merkzettel', href: 'merkzettel.html', label: 'Merkzettel', title: 'Merkzettel & Erinnerungen', icon: 'mic', color: '#2DB5A3', words: 'merkzettel notiz notizen sprachnotiz sprachnachricht diktieren aufnehmen mikrofon erinnerung erinnerungslücke vergessen merken' },
     { id: 'rezepte', href: 'rezepte.html', label: 'Rezepte', title: 'Wochenplan & Rezepte', icon: 'food', color: '#FF7A50', words: 'rezepte wochenplan essen kochen mahlzeit shake' },
     { id: 'einkauf', href: 'einkaufsliste.html', label: 'Einkauf', title: 'Einkaufsliste', icon: 'cart', color: '#FF9F0A', words: 'einkauf einkaufsliste hofer billa spar liste' },
     { id: 'finanzen', href: 'finanzen.html', label: 'Finanzen', title: 'Finanzen', icon: 'euro', color: '#34C759', words: 'finanzen geld budget rechnung bon ausgaben kosten' },
