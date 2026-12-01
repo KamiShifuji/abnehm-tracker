@@ -38,13 +38,15 @@
   const plus = min => { const n = nowV(); return fromAbs(wallAbs(n.date, n.minutes) + min); };
   const at = (dayOffset, hh) => A.addDays(nowV().date, dayOffset) + 'T' + String(hh).padStart(2, '0') + ':00';
   const lbl = z => { const n = nowV(); return MZ.label({ date: z.slice(0, 10), minutes: +z.slice(11, 13) * 60 + +z.slice(14, 16) }, n); };
+  const isPast = z => wallAbs(z.slice(0, 10), +z.slice(11, 13) * 60 + +z.slice(14, 16)) <= wallAbs(nowV().date, nowV().minutes);
+  const nextHour = () => { const h = Math.floor(nowV().minutes / 60) + 1; return h < 24 ? String(h).padStart(2, '0') + ':00' : ''; };
   const PICKS = [
     ['none', 'Keine'], ['h1', 'In 1 Std'], ['h3', 'In 3 Std'], ['heute18', 'Heute 18:00'],
-    ['morgen7', 'Morgen 7:00'], ['morgen18', 'Morgen 18:00'], ['custom', 'Eigene Zeit …']
+    ['morgen7', 'Morgen 7:00'], ['morgen18', 'Morgen 18:00'], ['custom', 'Eigene Zeit (heute)']
   ];
   const resolvePick = (mode, st) => ({
     none: null, h1: plus(60), h3: plus(180), heute18: at(0, 18), morgen7: at(1, 7), morgen18: at(1, 18),
-    custom: st.custom || null, erkannt: st.detected ? st.detected.zeit : null
+    custom: st.custom ? nowV().date + 'T' + st.custom : null, erkannt: st.detected ? st.detected.zeit : null, bisher: st.bisher || null
   })[mode] || null;
   const nightHint = z => { const m = +z.slice(11, 13) * 60 + +z.slice(14, 16); return (m > 22 * 60 + 20 || m < 5 * 60 + 50) ? ' Nachts läuft keine Prüfung – die Erinnerung kommt beim ersten Lauf am Morgen (ca. 6:00).' : ''; };
 
@@ -54,7 +56,7 @@
   const standalone = navigator.standalone === true || (window.matchMedia && matchMedia('(display-mode: standalone)').matches);
   const MIC = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3M8.5 21h7"/></svg>';
   const STOP = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="3"/></svg>';
-  const st = { mode: 'none', custom: '', detected: null, manual: false, nachfass: true, discordText: true, tags: new Set(), editing: null, voice: false };
+  const st = { mode: 'none', custom: '', bisher: null, detected: null, manual: false, nachfass: true, discordText: true, tags: new Set(), editing: null, voice: false };
   let listening = null;   // 'sr' | 'rec'
 
   function shell() {
@@ -66,13 +68,14 @@
       <div class="mz-mic-wrap"><button type="button" class="mz-mic" id="mic" aria-pressed="false" aria-label="Aufnahme starten">${MIC}</button></div>
       <p class="mz-status" id="mz-status" role="status" aria-live="polite">Tippen und sprechen – nochmal tippen zum Beenden.</p>
       <p class="small mz-tip" id="mz-tip" hidden></p>
+      <p class="small mz-tip" id="mz-perm" hidden></p>
       <button type="button" class="sec mz-alt" id="mz-alt" hidden>🎙️ Stattdessen aufnehmen und abtippen</button>
       <audio id="mz-audio" controls hidden></audio>
       <label for="mz-text">Notiz <span class="small" id="mz-edit-hint"></span></label>
       <textarea id="mz-text" rows="3" maxlength="600" placeholder="Hier erscheint der gesprochene Text – oder einfach tippen. Du kannst ihn vor dem Speichern ändern." ${canEdit() ? '' : 'disabled'}></textarea>
       <label>Erinnerungslücke ⏰</label>
       <div class="chips mz-picks" id="mz-picks"></div>
-      <input type="datetime-local" id="mz-custom" hidden aria-label="Eigene Erinnerungszeit">
+      <input type="time" id="mz-custom" hidden step="300" aria-label="Uhrzeit heute für die Erinnerung">
       <p class="small" id="mz-when"></p>
       <div id="mz-opts" hidden>
         <label class="switch"><input type="checkbox" id="mz-nach" checked><span>Falls noch offen: morgen um 9:00 noch einmal erinnern</span></label>
@@ -88,12 +91,13 @@
     <div class="mz-listhead"><div class="seg mz-seg" role="tablist" id="mz-view"></div></div>
     <div class="chips mz-tagfilter" id="mz-tagfilter"></div>
     <div id="mz-list"></div>`;
-    drawPicks(); bindComposer(); drawList();
+    drawPicks(); bindComposer(); drawList(); permHint();
   }
 
   function drawPicks() {
     const n = nowV();
     const chips = [];
+    if (st.bisher) chips.push(['bisher', `⏰ Bisher: ${lbl(st.bisher)}`]);
     if (st.detected) chips.push(['erkannt', `✨ ${st.detected.label}`]);
     PICKS.forEach(([k, l]) => chips.push([k, l]));
     $('mz-picks').innerHTML = chips.map(([k, l]) => {
@@ -105,7 +109,10 @@
     const z = resolvePick(st.mode, st);
     $('mz-opts').hidden = !z;
     $('mz-when').innerHTML = z ? `Erinnerung: <b>${esc(lbl(z))} Uhr</b>${st.mode === 'erkannt' && st.detected ? ` · erkannt aus „${esc(st.detected.treffer)}“` : ''}.${esc(nightHint(z))}` :
-      (st.mode === 'custom' ? 'Wähle Datum und Uhrzeit.' : (st.detected ? '' : 'Ohne Erinnerung bleibt die Notiz einfach in der Liste.'));
+      (st.mode === 'custom' ? 'Wähle die Uhrzeit für heute.' : (st.detected ? '' : 'Ohne Erinnerung bleibt die Notiz einfach in der Liste.'));
+    const bad = st.mode === 'custom' && z && isPast(z);
+    if (bad) $('mz-when').innerHTML = `<b class="mz-bad">Heute um ${esc(st.custom)} Uhr ist schon vorbei</b> – bitte eine spätere Uhrzeit wählen (die Notiz wird sonst nicht gespeichert).`;
+    $('mz-custom').classList.toggle('bad', !!bad);
   }
 
   function detect() {
@@ -162,18 +169,37 @@
     if (navigator.mediaDevices && window.MediaRecorder) alt.hidden = false;
     $('mz-text').focus({ preventScroll: true });
   }
+  /* Ein einziger Mikrofon-Strom pro Sitzung: erst beim Tippen anfordern (nie beim Laden), danach nur stumm/laut schalten */
+  let micGets = 0;
+  async function micStream() {
+    if (mrStream && mrStream.getAudioTracks().some(t => t.readyState === 'live')) { mrStream.getAudioTracks().forEach(t => { t.enabled = true; }); return mrStream; }
+    micGets++;
+    mrStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    return mrStream;
+  }
+  const muteStream = () => { if (mrStream) mrStream.getAudioTracks().forEach(t => { t.enabled = false; }); };
+  const releaseStream = () => { if (mrStream) { mrStream.getTracks().forEach(t => t.stop()); mrStream = null; } };
+  /* Erlaubnis-Status nur abfragen (löst nie eine Abfrage aus), wo navigator.permissions das Mikrofon kennt */
+  async function permHint() {
+    const el = $('mz-perm'); if (!el) return;
+    let state = '';
+    try { const r = await navigator.permissions.query({ name: 'microphone' }); state = r.state; r.onchange = permHint; } catch (e) { state = ''; }
+    if (state === 'denied') { el.textContent = 'Das Mikrofon ist für diese Seite gesperrt. iPhone: Einstellungen → Safari → Mikrofon → „Erlauben“ (oder „Fragen“) und die App neu starten. Bis dahin: Text tippen oder das Tastatur-Mikrofon nutzen.'; el.hidden = false; }
+    else if (state !== 'granted' && ios && standalone) { el.textContent = 'Kurz erklärt: In der Home-Bildschirm-App fragt iOS nach jedem App-Start einmal nach dem Mikrofon – das merkt sich iOS dort nicht (bekannter iOS-Fehler). Innerhalb einer Sitzung fragt die App nicht nochmal.'; el.hidden = false; }
+    else el.hidden = true;
+  }
   /* Fallback ohne Texterkennung: Aufnahme nur zum Anhören beim Abtippen (bleibt im Browser, wird nie hochgeladen) */
   async function startRec() {
     if (!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder)) {
       setStatus('Aufnahme geht in diesem Browser nicht – bitte den Text tippen.', 'bad'); $('mz-text').focus(); return;
     }
-    try { mrStream = await navigator.mediaDevices.getUserMedia({ audio: true }); }
+    try { mrStream = await micStream(); }
     catch (e) { setStatus('Mikrofon nicht erlaubt – bitte in den Einstellungen freigeben oder den Text tippen.', 'bad'); $('mz-text').focus(); return; }
     const type = ['audio/mp4', 'audio/webm;codecs=opus', 'audio/webm'].find(t => MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(t));
     mrChunks = []; mr = new MediaRecorder(mrStream, type ? { mimeType: type } : undefined);
     mr.ondataavailable = e => { if (e.data && e.data.size) mrChunks.push(e.data); };
     mr.onstop = () => {
-      clearTimeout(mrTimer); mrStream.getTracks().forEach(t => t.stop());
+      clearTimeout(mrTimer); muteStream();   // Strom bleibt für diese Sitzung offen (stumm), damit iOS nicht nochmal fragt
       const blob = new Blob(mrChunks, { type: mr.mimeType || 'audio/mp4' });
       const au = $('mz-audio'); if (au.src) URL.revokeObjectURL(au.src);
       au.src = URL.createObjectURL(blob); au.hidden = !blob.size;
@@ -202,7 +228,7 @@
 
   /* ---------- Composer ---------- */
   function resetComposer() {
-    Object.assign(st, { mode: 'none', custom: '', detected: null, manual: false, nachfass: true, discordText: true, editing: null, voice: false });
+    Object.assign(st, { mode: 'none', custom: '', bisher: null, detected: null, manual: false, nachfass: true, discordText: true, editing: null, voice: false });
     st.tags.clear();
     $('mz-text').value = ''; $('mz-nach').checked = true; $('mz-dc').checked = false;
     $('mz-cancel').hidden = true; $('mz-edit-hint').textContent = ''; $('mz-save').textContent = 'Notiz speichern';
@@ -217,7 +243,7 @@
     $('mz-text').addEventListener('input', detect);
     $('mz-picks').addEventListener('click', e => {
       const b = e.target.closest('[data-pick]'); if (!b || b.disabled) return;
-      st.manual = true; st.mode = b.dataset.pick; if (st.mode === 'custom' && !st.custom) st.custom = plus(60).slice(0, 16);
+      st.manual = true; st.mode = b.dataset.pick; if (st.mode === 'custom' && !st.custom) st.custom = nextHour();
       drawPicks();
     });
     $('mz-custom').addEventListener('input', e => { st.custom = e.target.value; drawPicks(); });
@@ -230,7 +256,7 @@
     });
     $('mz-cancel').addEventListener('click', resetComposer);
     $('mz-save').addEventListener('click', saveNote);
-    window.addEventListener('pagehide', stopListening);
+    window.addEventListener('pagehide', () => { stopListening(); releaseStream(); });
     document.addEventListener('visibilitychange', () => { if (document.hidden) stopListening(); });
   }
   async function saveNote() {
@@ -238,8 +264,8 @@
     const text = $('mz-text').value.trim();
     if (!text) { msg('Bitte zuerst etwas sprechen oder tippen.'); return; }
     const z = resolvePick(st.mode, st);
-    if (st.mode === 'custom' && !z) { msg('Bitte Datum und Uhrzeit für die Erinnerung wählen – oder „Keine“.'); return; }
-    if (z && wallAbs(z.slice(0, 10), +z.slice(11, 13) * 60 + +z.slice(14, 16)) <= wallAbs(nowV().date, nowV().minutes)) { msg('Diese Zeit ist schon vorbei – bitte eine spätere wählen.'); return; }
+    if (st.mode === 'custom' && !z) { msg('Bitte eine Uhrzeit für heute wählen – oder „Keine“.'); return; }
+    if (z && st.mode !== 'bisher' && isPast(z)) { msg('Diese Uhrzeit ist heute schon vorbei – bitte eine spätere wählen.'); return; }
     const erinnerung = z ? { zeit: z, nachfass: $('mz-nach').checked, discord_text: !$('mz-dc').checked } : null;
     const tags = TAGS.filter(t => st.tags.has(t));
     const editing = st.editing, voice = st.voice;
@@ -263,7 +289,7 @@
     st.editing = n.id; $('mz-text').value = n.text || '';
     n.tags && n.tags.forEach(t => st.tags.add(t));
     document.querySelectorAll('#mz-tags .chip').forEach(c => { const on = st.tags.has(c.dataset.tag); c.classList.toggle('on', on); c.setAttribute('aria-pressed', String(on)); });
-    if (n.erinnerung && n.erinnerung.zeit) { st.mode = 'custom'; st.custom = n.erinnerung.zeit; st.manual = true; $('mz-nach').checked = n.erinnerung.nachfass !== false; $('mz-dc').checked = n.erinnerung.discord_text === false; }
+    if (n.erinnerung && n.erinnerung.zeit) { st.mode = 'bisher'; st.bisher = n.erinnerung.zeit; st.manual = true; $('mz-nach').checked = n.erinnerung.nachfass !== false; $('mz-dc').checked = n.erinnerung.discord_text === false; }
     else st.manual = true;
     $('mz-cancel').hidden = false; $('mz-save').textContent = 'Änderung speichern'; $('mz-edit-hint').textContent = '(wird bearbeitet)';
     st.detected = null; drawPicks(); window.scrollTo({ top: 0, behavior: 'smooth' }); $('mz-text').focus({ preventScroll: true });
@@ -312,5 +338,5 @@
   });
 
   shell();
-  window.__merkzettel = { st, detect };   // nur für Tests im Browser
+  window.__merkzettel = { st, detect, micGets: () => micGets };   // nur für Tests im Browser
 })();
