@@ -25,13 +25,33 @@
   ]);
   const weights = w && !w._err ? w : null;
   const journal = j || A.emptyJournal();
+
+  function applyNotes(n) {
+    const now2 = A.viennaNow();
+    if (weights) {
+      const miss = ['morgens', 'abends'].filter(s => !A.find(weights, now2.date, s) && A.isDue(now2.date, s, now2)).length;
+      if (miss) badges.heute = { txt: String(miss), aria: miss + ' Gewicht offen' };
+      else delete badges.heute;
+    }
+    if (n.todayCount) badges.kalender = { txt: String(n.todayCount), cls: 'info', aria: n.todayCount + ' Termine heute' };
+    else delete badges.kalender;
+    if (n.fin && (n.fin.le >= n.fin.bl * n.fin.th || n.fin.su >= n.fin.bs * n.fin.th)) badges.finanzen = { txt: '!', aria: 'Budget wird knapp' };
+    else delete badges.finanzen;
+    drawGrid();
+    const box = widget.querySelector('.hw-text');
+    if (box) {
+      const oldNext = box.querySelector('.hw-next');
+      const next = n.termine[0];
+      const html = next ? `<a class="hw-next" href="kalender.html?datum=${next.date}"><i style="background:${Fam.whoBg(Fam.PEOPLE[next.t.wer] || Fam.PEOPLE.familie)}"></i>${A.esc(Fam.dayLabel(next.date, now2.date))} ${A.esc(Fam.timeTxt(next.t))} · ${A.esc(next.t.titel)}</a>` : '';
+      if (oldNext && html) { const tmp = document.createElement('div'); tmp.innerHTML = html; oldNext.replaceWith(tmp.firstChild); }
+      else if (oldNext && !html) oldNext.remove();
+      else if (!oldNext && html) box.insertAdjacentHTML('beforeend', html);
+    }
+  }
+
   const n = Fam.notes({ now, weights, journal, fin, cal, days: 14 });
 
   // Badges auf den App-Symbolen
-  if (weights) {
-    const miss = ['morgens', 'abends'].filter(s => !A.find(weights, now.date, s) && A.isDue(now.date, s, now)).length;
-    if (miss) badges.heute = { txt: String(miss), aria: miss + ' Gewicht offen' };
-  }
   const p = A.journalProgress(journal.entries ? journal.entries[now.date] : null, now.date);
   if (!p.complete && A.fuelltCheckin()) badges.tag = { txt: p.percent + '%', cls: 'pct', aria: p.percent + ' Prozent ausgefüllt' };
   if (mz && mz.notizen) {   // offene eigene Notizen mit Erinnerung, die schon fällig war (nur Zahl, kein Text)
@@ -39,11 +59,8 @@
     const offen = mz.notizen.filter(x => (x.wer || 'kami') === meId && !x.erledigt);
     if (offen.length) badges.merkzettel = { txt: String(offen.length), cls: 'info', aria: offen.length + ' offene Notizen' };
   }
-  if (n.todayCount) badges.kalender = { txt: String(n.todayCount), cls: 'info', aria: n.todayCount + ' Termine heute' };
-  if (n.fin && (n.fin.le >= n.fin.bl * n.fin.th || n.fin.su >= n.fin.bs * n.fin.th)) badges.finanzen = { txt: '!', aria: 'Budget wird knapp' };
   if (!hasToken) badges.einstellungen = { txt: '!', aria: 'Zugang einrichten' };
-  drawGrid();
-  A.setTabBadge('mitteilungen', n.count);
+  applyNotes(n);
 
   // Widget: kleiner Panda + Check-in-Ring + nächster Termin
   const me = A.profile();
@@ -54,7 +71,7 @@
   else if (w && w._err) html += `<div class="home-note bad"><b>Daten konnten nicht geladen werden</b><span>${A.esc(w._err.message)}</span></div>`;
   if (weights || demo) {
     const st = Panda.compute(weights, journal, now, demo);
-    const next = n.termine.find(x => x.date > now.date || x.t.ganztags || (x.t.start || '') >= String(Math.floor(now.minutes / 60)).padStart(2, '0') + ':' + String(now.minutes % 60).padStart(2, '0'));
+    const next = n.termine[0];
     const ring = `<a class="mini-ring checkin-ring sm${p.complete ? ' is-done' : ''}" href="tagebuch.html" style="--p:${p.percent}" aria-label="Check-in ${p.percent} Prozent"><span>${p.complete ? '✓' : p.percent + '%'}</span></a>`;
     html += `<section class="home-widget mood-${st.mood}">
       <a class="hw-panda" href="heute.html" aria-label="Zum Panda und Gewicht">${Panda.svg(st.mood)}</a>
@@ -64,4 +81,6 @@
       </div>${A.fuelltCheckin() ? ring : ''}</section>`;
   }
   widget.innerHTML = html;
+
+  Fam.watchNotes(() => ({ weights, journal, fin, cal, days: 14 }), applyNotes);
 })();

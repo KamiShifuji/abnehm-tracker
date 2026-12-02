@@ -1,5 +1,5 @@
 /* Service Worker der Familien-App: Push + HTML/JS/CSS netzwerk-zuerst (sonst bleibt auf dem iPhone eine alte Version im Cache). */
-const CACHE = 'familie-v232';
+const CACHE = 'familie-v233';
 
 const ASSETS = ['img/bg-hoch.webp', 'img/bg-quer.webp', 'fonts/orbitron-700.woff', 'fonts/rajdhani-600.woff', 'fonts/rajdhani-700.woff', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png', 'icons/apple-touch-icon.png'];
 self.addEventListener('install', e => {

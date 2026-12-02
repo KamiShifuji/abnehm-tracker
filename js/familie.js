@@ -115,7 +115,57 @@
     return { mon, label: A.periodeLabel(mon, regel), span: A.periodeSpanne(mon, regel), le: Math.round(le * 100) / 100, su: Math.round(su * 100) / 100, bl: b.lebensmittel, bs: b.suess_alkohol, th: fin.warnschwelle || 0.8 };
   }
   const eur = n => n.toFixed(2).replace('.', ',') + ' €';
-  /* liefert {alerts:[{level, icon, title, text, href}], termine:[occ], count} */
+  /* Ein Vorkommen ist vorbei, wenn in Europe/Vienna die Endzeit (sonst die Startzeit)
+     bzw. bei ganztägigen Terminen der Kalendertag vorbei ist. Übernacht-Termine (Ende <= Start) enden am Folgetag. */
+  const hm = s => { const m = A.parseTime(s); return isFinite(m) ? m : 0; };
+  function occEnde(o) {
+    const t = o.t || o;
+    if (t.ganztags) return { date: A.addDays(o.date, 1), minutes: 0 };
+    const start = hm(t.start);
+    if (t.ende) {
+      const ende = hm(t.ende);
+      return { date: ende <= start ? A.addDays(o.date, 1) : o.date, minutes: ende };
+    }
+    return { date: o.date, minutes: start };
+  }
+  function occVorbei(o, now) {
+    const e = occEnde(o), t = o.t || o;
+    const after = (!t.ganztags && !t.ende) ? (now.minutes > e.minutes) : (now.minutes >= e.minutes);
+    return e.date < now.date || (e.date === now.date && after);
+  }
+  function setAppBadge(n) {
+    try {
+      const nav = typeof navigator !== 'undefined' ? navigator : null;
+      if (!nav) return;
+      if (n > 0 && nav.setAppBadge) nav.setAppBadge(n).catch(() => {});
+      else if (nav.clearAppBadge) nav.clearAppBadge().catch(() => {});
+      else if (nav.setAppBadge) nav.setAppBadge(0).catch(() => {});
+    } catch (e) {}
+  }
+  function setMitteilungenBadge(n) {
+    if (A.setTabBadge) A.setTabBadge('mitteilungen', n);
+    setAppBadge(n);
+  }
+  /* Badges ohne Neuladen nachziehen: jede Minute und wenn die Seite wieder sichtbar wird. */
+  function watchNotes(getOpts, onUpdate) {
+    const tick = () => {
+      const base = typeof getOpts === 'function' ? getOpts() : (getOpts || {});
+      const n = notes(Object.assign({}, base, { now: A.viennaNow() }));
+      setMitteilungenBadge(n.count);
+      if (onUpdate) onUpdate(n);
+    };
+    tick();
+    const iv = setInterval(tick, 60 * 1000);
+    const onVis = () => { if (typeof document === 'undefined' || document.visibilityState === 'visible') tick(); };
+    if (typeof document !== 'undefined') document.addEventListener('visibilitychange', onVis);
+    if (typeof window !== 'undefined') window.addEventListener('pageshow', tick);
+    return () => {
+      clearInterval(iv);
+      if (typeof document !== 'undefined') document.removeEventListener('visibilitychange', onVis);
+      if (typeof window !== 'undefined') window.removeEventListener('pageshow', tick);
+    };
+  }
+  /* liefert {alerts:[{level, icon, title, text, href}], termine:[occ], count, todayCount} */
   function notes(o) {
     const now = o.now, alerts = [];
     if (o.weights) {
@@ -133,10 +183,12 @@
         else if (p >= f.th) alerts.push({ level: 'warn', icon: 'euro', title: `${l}: Budget wird knapp`, text: `${Math.round(p * 100)} % verbraucht, noch ${eur(f[b] - f[u])} übrig.`, href: 'finanzen.html' });
       });
     }
-    const termine = o.cal ? expand(o.cal.termine, now.date, A.addDays(now.date, o.days || 7)) : [];
-    const todayCount = termine.filter(x => x.date === now.date).length;
+    /* ab gestern, damit über Nacht noch laufende Termine mitgezählt werden */
+    const raw = o.cal ? expand(o.cal.termine, A.addDays(now.date, -1), A.addDays(now.date, o.days || 7)) : [];
+    const termine = raw.filter(x => !occVorbei(x, now) && (x.date >= now.date || occEnde(x).date >= now.date));
+    const todayCount = termine.filter(x => x.date <= now.date).length;
     return { alerts, termine, fin: f, count: alerts.length + todayCount, todayCount };
   }
 
-  window.Fam = { PEOPLE, whoBg, WD_LONG, MON, CAL_PATH, emptyCal, loadCal, saveCal, newId, expand, timeTxt, dayLabel, repeatTxt, ics, downloadIcs, finStatus, notes, eur };
+  window.Fam = { PEOPLE, whoBg, WD_LONG, MON, CAL_PATH, emptyCal, loadCal, saveCal, newId, expand, timeTxt, dayLabel, repeatTxt, ics, downloadIcs, finStatus, notes, eur, occEnde, occVorbei, setMitteilungenBadge, watchNotes };
 })();
