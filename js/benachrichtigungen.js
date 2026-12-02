@@ -4,12 +4,16 @@
   const root = document.getElementById('root');
   const hasToken = !!A.getToken();
   root.innerHTML = '<div class="card">Lade …</div>';
-  const [w, j, fin, cal] = await Promise.all([
+  const frisch = Promise.all([
     hasToken ? A.load().then(r => r.data).catch(() => null) : null,
     A.loadJournal().then(r => r.data).catch(() => null),
     hasToken ? A.loadFile('finanzen.json').then(r => r.data).catch(() => null) : null,
     Fam.loadCal().then(r => r.data).catch(() => null)
   ]);
+  /* letzter Stand von diesem Gerät sofort, frischer Stand danach (nur neu zeichnen, wenn anders) */
+  const w0 = hasToken ? A.cachedFile('weights.json') : null;
+  const vorab = w0 && w0.entries ? [w0, A.readJournalCache(), A.cachedFile('finanzen.json'), A.cachedFile('kalender.json')] : null;
+  let [w, j, fin, cal] = vorab || await frisch;
   const COL = { bad: '#FF453A', warn: '#FF9F0A', info: '#0A84FF', ok: '#10B981' };
   const alertRow = a => `<a class="res note-${a.level}" href="${a.href}"><span class="res-ic" style="--c:${COL[a.level]}">${A.icon(a.icon)}</span><span class="res-tx"><b>${A.esc(a.title)}</b><small>${A.esc(a.text)}</small></span><span class="go">›</span></a>`;
   function render(n) {
@@ -36,4 +40,12 @@
     root.innerHTML = html;
   }
   Fam.watchNotes(() => ({ weights: w, journal: j, fin, cal, days: 14 }), render);
+  if (vorab) {
+    const d = await frisch;
+    if (JSON.stringify(d) === JSON.stringify(vorab)) return;
+    [w, j, fin, cal] = d;
+    const n = Fam.notes({ weights: w, journal: j, fin, cal, days: 14, now: A.viennaNow() });
+    Fam.setMitteilungenBadge(n.count);
+    render(n);
+  }
 })();

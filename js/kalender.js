@@ -15,8 +15,17 @@
   const canEdit = () => !!A.getToken();
 
   root.innerHTML = '<div class="card">Lade Termine …</div>';
-  try { const r = await Fam.loadCal(); data = r.data; source = r.source; loadErr = r.error || null; }
-  catch (e) { loadErr = e; }
+  /* Termine und Heimadresse parallel laden; gibt es schon einen Stand auf diesem Gerät, sofort damit zeichnen */
+  const calP = Fam.loadCal();
+  const heimP = A.getToken() ? A.loadFile('einstellungen.json').then(r => (r.data.heim || {}).adresse || null, () => null) : Promise.resolve(null);
+  calP.catch(() => {});
+  const vorabCal = A.cachedFile(Fam.CAL_PATH), vorabEin = A.cachedFile('einstellungen.json');
+  const vorab = !!(vorabCal && vorabEin);
+  if (vorab) { data = vorabCal; if (!data.termine) data.termine = []; source = 'cache'; }
+  else {
+    try { const r = await calP; data = r.data; source = r.source; loadErr = r.error || null; }
+    catch (e) { loadErr = e; }
+  }
 
   const monthStart = m => m + '-01';
   const monthEnd = m => { const d = new Date(Date.UTC(+m.slice(0, 4), +m.slice(5, 7), 0)); return d.toISOString().slice(0, 10); };
@@ -42,7 +51,8 @@
      Standort wird nie gespeichert). Fallback ohne Standort: gespeicherte Zeit ab zuhause.
      Heimadresse nur aus einstellungen.json im privaten Daten-Repo, nie im öffentlichen Code. */
   let heim = null;
-  try { if (A.getToken()) heim = ((await A.loadFile('einstellungen.json')).data.heim || {}).adresse || null; } catch (e) { heim = null; }
+  if (vorab) heim = (vorabEin.heim || {}).adresse || null;
+  else heim = await heimP;
   const ORT_ALIASE = [
     { re: /\bams\b.*city\s*gate|\bams\b.*citygate|\bcity\s*gate\b.*\bams\b|\bcitygate\b.*\bams\b|\bams\b.*wagramer/i, adr: 'Wagramer Straße 224c, 1220 Wien' },
     { re: /\bmrs\.?\s*sporty\b/i, adr: 'Bergengasse 3, 1220 Wien' },
@@ -395,4 +405,15 @@
   }
 
   drawWho(); render();
+  if (vorab) {
+    /* frischer Stand: nur neu zeichnen, wenn sich etwas geändert hat und gerade kein Formular offen ist */
+    const vorher = JSON.stringify([data, heim]), d0 = data;
+    let r = null, err = null;
+    try { r = await calP; } catch (e) { err = e; }
+    const h = await heimP;
+    if (data !== d0) return;   // inzwischen gespeichert/neu geladen: der Stand ist schon frischer
+    if (r) { data = r.data; source = r.source; loadErr = r.error || null; } else loadErr = err;
+    heim = h;
+    if ((loadErr || JSON.stringify([data, heim]) !== vorher) && !document.querySelector('.sheet:not([hidden])')) render();
+  }
 })();

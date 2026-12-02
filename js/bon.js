@@ -151,11 +151,13 @@
     if (!el) return;
     let items = [], note = '';
     let prs = null;
+    const brP = gh('/branches?per_page=100');   // beide Abfragen gleichzeitig
+    brP.catch(() => {});
     try { prs = await gh('/pulls?state=open&per_page=50'); } catch (e) { prs = null; }
     if (prs) items = prs.filter(p => p.head && /^bon\//.test(p.head.ref)).map(p => ({ title: p.title, when: p.created_at, nr: p.number, url: p.html_url }));
     /* Bon-Branches ohne PR (z. B. hochgeladen, als dem Token noch „Pull requests“ fehlte): nachträglich melden */
     try {
-      const br = await gh('/branches?per_page=100');
+      const br = await brP;
       const mitPr = new Set((prs || []).map(p => p.head && p.head.ref));
       br.filter(b => /^bon\//.test(b.name) && !mitPr.has(b.name)).forEach(b => items.push({ title: b.name.replace(/^bon\//, 'Bon '), when: null, nr: null, branch: b.name }));
       if (items.some(i => i.branch)) note = 'Diese Bons sind gespeichert, aber Fastingway weiß noch nichts davon. Tippe auf „Jetzt melden“.';

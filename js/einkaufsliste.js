@@ -6,14 +6,23 @@
   const esc = A.esc;
   const eur = n => n.toFixed(2).replace('.', ',') + ' €';
   let data;
-  try {
-    const r = await fetch('data/einkaufsliste.json?t=' + Date.now(), { cache: 'no-store' });
-    if (!r.ok) throw new Error('HTTP ' + r.status);
-    data = await r.json();
-  } catch (e) {
-    sub.textContent = '';
-    root.innerHTML = `<div class="card bad"><h2>Die Liste konnte nicht geladen werden</h2><p>${esc(e.message)}</p><button onclick="location.reload()">Nochmal versuchen</button></div>`;
-    return;
+  if (A.getToken()) A.loadFile('einkauf_status.json').catch(() => {});   // „schon gekauft“ parallel zur Liste vorladen
+  /* Liste: letzter Stand von diesem Gerät sofort, frisch vom Server parallel (data/einkaufsliste.json, ohne HTTP-Cache) */
+  const LIST_CACHE = 'abnehm_einkaufsliste_v1';
+  const listeP = fetch('data/einkaufsliste.json?t=' + Date.now(), { cache: 'no-store' }).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); });
+  listeP.catch(() => {});
+  let listeVorab = null;
+  try { const c = localStorage.getItem(LIST_CACHE); if (c) { data = JSON.parse(c); listeVorab = c; } } catch (e) { data = null; listeVorab = null; }
+  if (!listeVorab) {
+    try {
+      const txt = await listeP;
+      data = JSON.parse(txt);
+      try { localStorage.setItem(LIST_CACHE, txt); } catch (e) {}
+    } catch (e) {
+      sub.textContent = '';
+      root.innerHTML = `<div class="card bad"><h2>Die Liste konnte nicht geladen werden</h2><p>${esc(e.message)}</p><button onclick="location.reload()">Nochmal versuchen</button></div>`;
+      return;
+    }
   }
   /* ---------- Häkchen: sofort lokal, dann (verzögert) ins private Daten-Repo ----------
      einkauf_status.json → listen[<stand>].haken[<id>] = { an: true|false, t: ISO-Zeit, von: profil }
@@ -46,16 +55,25 @@
   }
   let bonItems = {}, extras = [], statusInfo = '', syncState = hasToken ? 'ok' : 'local';
   const emptyStatus = () => ({ version: 1, timezone: 'Europe/Vienna', listen: {} });
+  function applyStatus(stat) {
+    const lst = stat && stat.listen ? stat.listen[stand] : null;
+    bonItems = (lst && lst.items) || {}; extras = (lst && lst.extras) || [];
+    mergeRemote(lst && lst.haken);
+    statusInfo = 'ok';
+  }
   async function fetchRemote() {
     try {
-      const stat = (await A.loadFile(STATUS_PATH)).data;
-      const lst = stat && stat.listen ? stat.listen[stand] : null;
-      bonItems = (lst && lst.items) || {}; extras = (lst && lst.extras) || [];
-      mergeRemote(lst && lst.haken);
-      statusInfo = 'ok';
+      applyStatus((await A.loadFile(STATUS_PATH)).data);
     } catch (e) { if (e.status !== 404) statusInfo = 'err'; }
   }
-  if (hasToken) await fetchRemote();
+  /* letzten Stand von diesem Gerät sofort zeigen, frischen Stand danach einarbeiten (nur neu zeichnen, wenn anders) */
+  const vorab = hasToken ? A.cachedFile(STATUS_PATH) : null;
+  const zustand = () => JSON.stringify([bonItems, extras, local.haken, statusInfo]);
+  if (vorab) {
+    applyStatus(vorab);
+    const vorher = zustand();
+    fetchRemote().then(() => { if (zustand() !== vorher) rerender(); });
+  } else if (hasToken) await fetchRemote();
 
   let timer = null, syncing = false, retryMs = 2000;
   function scheduleSync(ms) {
@@ -198,4 +216,14 @@
   }
   rerender = () => { const y = window.scrollY; render(); window.scrollTo(0, y); };
   render();
+  if (listeVorab) {
+    listeP.then(txt => {
+      if (txt === listeVorab) return;
+      let neu; try { neu = JSON.parse(txt); } catch (e) { return; }
+      let gemerkt = false;
+      try { localStorage.setItem(LIST_CACHE, txt); gemerkt = localStorage.getItem(LIST_CACHE) === txt; } catch (e) {}
+      if (neu.stand !== data.stand) { if (gemerkt) location.reload(); return; }   // neue Wochenliste: einmal frisch aufbauen (nie in Schleife)
+      data = neu; sub.textContent = `Einkauf: ${data.einkauf}`; rerender();
+    }, () => {});
+  }
 })();

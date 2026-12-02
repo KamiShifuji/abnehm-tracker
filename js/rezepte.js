@@ -183,19 +183,32 @@
 
 
   let WEEK_HISTORY = [];
-  async function loadWeekPlan() {
-    const r = await fetch('data/wochenplan.json?t=' + Date.now(), { cache: 'no-store' });
-    if (!r.ok) throw new Error('Der Wochenplan konnte nicht geladen werden (HTTP ' + r.status + ').');
-    WEEK_META = await r.json();
+  /* Wochenplan + Verlauf: frisch vom Server (gleichzeitig), zuletzt geladener Stand liegt für die Sofort-Anzeige im localStorage */
+  const WP_CACHE = 'abnehm_wochenplan_v1';
+  function applyWeek(meta, hist) {
+    WEEK_META = meta;
     WEEK_PLAN = WEEK_META.days || [];
     WEEK_HISTORY = [];
-    try {
-      const h = await fetch('data/plan-history.json?t=' + Date.now(), { cache: 'no-store' });
-      if (h.ok) {
-        const hist = await h.json();
-        (hist.weeks || []).forEach(w => (w.days || []).forEach(d => { if (d && d.date) WEEK_HISTORY.push(d); }));
-      }
-    } catch (e) { WEEK_HISTORY = []; }
+    (hist && hist.weeks || []).forEach(w => (w.days || []).forEach(d => { if (d && d.date) WEEK_HISTORY.push(d); }));
+  }
+  function readWeekCache() {
+    try { const c = JSON.parse(localStorage.getItem(WP_CACHE) || 'null'); return c && c.meta ? c : null; } catch (e) { return null; }
+  }
+  async function fetchWeek() {
+    const histP = fetch('data/plan-history.json?t=' + Date.now(), { cache: 'no-store' });
+    histP.catch(() => {});
+    const r = await fetch('data/wochenplan.json?t=' + Date.now(), { cache: 'no-store' });
+    if (!r.ok) throw new Error('Der Wochenplan konnte nicht geladen werden (HTTP ' + r.status + ').');
+    const meta = await r.json();
+    let hist = null;
+    try { const h = await histP; if (h.ok) hist = await h.json(); } catch (e) { hist = null; }
+    try { localStorage.setItem(WP_CACHE, JSON.stringify({ meta, hist })); } catch (e) {}
+    return { meta, hist };
+  }
+  async function loadWeekPlan(p) {
+    WEEK_HISTORY = [];
+    const { meta, hist } = await (p || fetchWeek());
+    applyWeek(meta, hist);
   }
 
   const fmtScale = sc => (sc === 1 ? '1' : String(sc).replace('.', ','));
@@ -418,32 +431,66 @@
   });
 
   (async () => {
-    try {
-      await loadWeekPlan();
-    } catch (e) {
-      showSync(e.message || 'Wochenplan konnte nicht geladen werden.', 'err');
-    }
-    try {
-      const res = await A.loadPlan();
+    const planP = A.loadPlan();   // Bewertungen/Häkchen parallel zum Wochenplan laden
+    planP.catch(() => {});
+    const weekP = fetchWeek();
+    weekP.catch(() => {});
+    function nachLaden(res) {
       plan = res.data;
       if (!plan.leftovers) plan.leftovers = {};
       if (res.source === 'local') syncNote = 'local';
       else if (res.source === 'cache') showSync('Keine Verbindung zum Daten-Repo – zeige zuletzt gespeicherte Bewertungen von diesem Gerät.', 'info');
       else if (res.source === 'new' && !A.getToken()) syncNote = 'local';
+    }
+    function zeigen() {
+      setWho(who);
+      const deep = new URLSearchParams(location.search).get('rezept');
+      if (deep && (window.RECIPES || []).some(r => r.id === deep)) {
+        setView('all');
+        const el = document.querySelector(`#all-view [data-rid="${CSS.escape(deep)}"]`);
+        if (el) { el.classList.add('deep-hit'); setTimeout(() => el.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60); }
+      } else setView('plan');
+      if (syncNote === 'local' && !A.getToken()) {
+        showSync('Ohne Zugangs-Token bleiben Bewertungen und Häkchen (Gegessen, Reste vom Vortag) nur auf diesem Gerät. Unter Einstellungen kannst du sie dauerhaft sichern.', 'info');
+      }
+    }
+    /* Sofort-Anzeige mit dem letzten Stand von diesem Gerät, danach frisch abgleichen */
+    const wc = readWeekCache(), pc = A.getToken() ? A.readPlanCache() : null;
+    if (wc && (pc || !A.getToken())) {
+      applyWeek(wc.meta, wc.hist);
+      if (pc) { plan = pc; if (!plan.ratings) plan.ratings = {}; if (!plan.eaten) plan.eaten = {}; if (!plan.leftovers) plan.leftovers = {}; }
+      else nachLaden(await planP);   // ohne Token: nur lokal, sofort da
+      zeigen();
+      const planVorher = JSON.stringify(plan), p0 = plan;
+      let neu = false;
+      try {
+        const w = await weekP;
+        if (JSON.stringify(w) !== JSON.stringify({ meta: wc.meta, hist: wc.hist })) { applyWeek(w.meta, w.hist); neu = true; }
+      } catch (e) { showSync(e.message || 'Wochenplan konnte nicht geladen werden.', 'err'); }
+      if (pc) {
+        try {
+          const res = await planP;
+          // nur übernehmen, wenn inzwischen nichts angetippt wurde (sonst ist der eigene Stand schon neuer)
+          if (plan === p0 && JSON.stringify(plan) === planVorher) {
+            if (JSON.stringify(res.data) !== planVorher || res.source !== 'remote') { nachLaden(res); neu = true; }
+          }
+        } catch (e) { showSync(e.message, 'err'); }
+      }
+      if (neu) setWho(who);
+      return;
+    }
+    try {
+      await loadWeekPlan(weekP);
+    } catch (e) {
+      showSync(e.message || 'Wochenplan konnte nicht geladen werden.', 'err');
+    }
+    try {
+      nachLaden(await planP);
     } catch (e) {
       plan = A.readPlanCache() || A.emptyPlan();
       if (!plan.leftovers) plan.leftovers = {};
       showSync(e.message, 'err');
     }
-    setWho(who);
-    const deep = new URLSearchParams(location.search).get('rezept');
-    if (deep && (window.RECIPES || []).some(r => r.id === deep)) {
-      setView('all');
-      const el = document.querySelector(`#all-view [data-rid="${CSS.escape(deep)}"]`);
-      if (el) { el.classList.add('deep-hit'); setTimeout(() => el.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60); }
-    } else setView('plan');
-    if (syncNote === 'local' && !A.getToken()) {
-      showSync('Ohne Zugangs-Token bleiben Bewertungen und Häkchen (Gegessen, Reste vom Vortag) nur auf diesem Gerät. Unter Einstellungen kannst du sie dauerhaft sichern.', 'info');
-    }
+    zeigen();
   })();
 })();

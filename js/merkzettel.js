@@ -23,12 +23,19 @@
     try { const { data: d } = await A.loadFile(PATH); if (!d.notizen) d.notizen = []; writeCache(d); return d; }
     catch (e) { if (e.status === 404) return empty(); if (cached) { loadErr = e; return cached; } throw e; }
   }
+  let speicherungen = 0;
   async function save(mutator, msg) {
+    speicherungen++;
     const d = await A.updateFile(PATH, x => { if (!x.notizen) x.notizen = []; mutator(x); }, msg || 'Merkzettel aktualisiert', empty);
     writeCache(d); data = d; return d;
   }
   root.innerHTML = '<div class="card">Lade Notizen …</div>';
-  try { data = await load(); } catch (e) { loadErr = e; }
+  /* gibt es schon einen Stand auf diesem Gerät: sofort zeichnen, frisch geladen wird parallel */
+  const vorab = canEdit() ? readCache() : null;
+  const frisch = load();
+  frisch.catch(() => {});
+  if (vorab) { data = vorab; if (!data.notizen) data.notizen = []; }
+  else { try { data = await frisch; } catch (e) { loadErr = e; } }
   const mine = () => (data.notizen || []).filter(n => (n.wer || 'kami') === owner);
 
   /* ---------- Zeit ---------- */
@@ -338,5 +345,17 @@
   });
 
   shell();
+  if (vorab) {
+    const s0 = speicherungen, vorher = JSON.stringify(data);
+    frisch.then(d => {
+      if (loadErr) fehlerHinweis();
+      if (speicherungen !== s0 || JSON.stringify(d) === vorher) return;   // inzwischen gespeichert oder unverändert
+      data = d; drawList();
+    }, e => { loadErr = e; fehlerHinweis(); });
+  }
+  function fehlerHinweis() {
+    if (root.querySelector('.mz-loaderr')) return;
+    root.insertAdjacentHTML('afterbegin', `<div class="home-note bad mz-loaderr"><b>Notizen konnten nicht frisch geladen werden</b><span>${esc(loadErr.message || String(loadErr))}</span></div>`);
+  }
   window.__merkzettel = { st, detect, micGets: () => micGets };   // nur für Tests im Browser
 })();

@@ -16,20 +16,27 @@
   drawGrid();
   const hasToken = !!A.getToken();
   const demo = Panda.demoFromQuery();
-  const [w, j, fin, cal, mz] = await Promise.all([
+  /* frisch laden (parallel) – und sofort mit dem letzten Stand von diesem Gerät zeichnen, falls vorhanden */
+  const frisch = Promise.all([
     hasToken ? A.load().then(r => r.data).catch(e => ({ _err: e })) : Promise.resolve(null),
     A.loadJournal().then(r => r.data).catch(() => A.emptyJournal()),
     hasToken ? A.loadFile('finanzen.json').then(r => r.data).catch(() => null) : Promise.resolve(null),
     Fam.loadCal().then(r => r.data).catch(() => null),
     hasToken ? A.loadFile('merkzettel.json').then(r => r.data).catch(() => null) : Promise.resolve(null)
   ]);
-  const weights = w && !w._err ? w : null;
-  const journal = j || A.emptyJournal();
+  let vorab = null;
+  if (hasToken) {
+    const w0 = A.cachedFile('weights.json');
+    if (w0 && w0.entries) {
+      vorab = [w0, A.readJournalCache() || A.emptyJournal(), A.cachedFile('finanzen.json'), A.cachedFile('kalender.json'), A.cachedFile('merkzettel.json')];
+    }
+  }
+  const S = { weights: null, journal: null, fin: null, cal: null };
 
   function applyNotes(n) {
     const now2 = A.viennaNow();
-    if (weights) {
-      const miss = ['morgens', 'abends'].filter(s => !A.find(weights, now2.date, s) && A.isDue(now2.date, s, now2)).length;
+    if (S.weights) {
+      const miss = ['morgens', 'abends'].filter(s => !A.find(S.weights, now2.date, s) && A.isDue(now2.date, s, now2)).length;
       if (miss) badges.heute = { txt: String(miss), aria: miss + ' Gewicht offen' };
       else delete badges.heute;
     }
@@ -48,6 +55,12 @@
       else if (!oldNext && html) box.insertAdjacentHTML('beforeend', html);
     }
   }
+
+  function zeichne([w, j, fin, cal, mz]) {
+  const weights = w && !w._err ? w : null;
+  const journal = j || A.emptyJournal();
+  Object.assign(S, { weights, journal, fin, cal });
+  ['tag', 'merkzettel', 'einstellungen'].forEach(k => delete badges[k]);
 
   const n = Fam.notes({ now, weights, journal, fin, cal, days: 14 });
 
@@ -81,6 +94,11 @@
       </div>${A.fuelltCheckin() ? ring : ''}</section>`;
   }
   widget.innerHTML = html;
+  }
 
-  Fam.watchNotes(() => ({ weights, journal, fin, cal, days: 14 }), applyNotes);
+  if (vorab) zeichne(vorab);
+  const daten = await frisch;
+  /* nach dem Neuladen nur neu zeichnen, wenn sich etwas geändert hat */
+  if (!vorab || JSON.stringify(daten.map(x => x && x._err ? String(x._err.message) : x)) !== JSON.stringify(vorab)) zeichne(daten);
+  Fam.watchNotes(() => ({ weights: S.weights, journal: S.journal, fin: S.fin, cal: S.cal, days: 14 }), applyNotes);
 })();

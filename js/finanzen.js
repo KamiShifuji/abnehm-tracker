@@ -14,26 +14,39 @@
     return;
   }
   root.innerHTML = '<div class="card">Lade Rechnungen …</div>';
+  const LEER = () => ({ rechnungen: [], budgets: { lebensmittel: 500, suess_alkohol: 100 } });
+  const fehlerHtml = e => `<div class="card bad"><h2>Das hat nicht geklappt</h2><p>${esc(e.message)}</p><a class="btn sec" href="einstellungen.html">Zu den Einstellungen</a><button class="sec" onclick="location.reload()">Nochmal versuchen</button></div>`;
+  /* sofort mit dem letzten Stand von diesem Gerät zeichnen (falls vorhanden), frisch geladen wird parallel */
+  const frisch = A.loadFile('finanzen.json').then(r => r.data);
+  frisch.catch(() => {});
+  const vorab = A.cachedFile('finanzen.json');
   let data;
-  try { data = (await A.loadFile('finanzen.json')).data; }
-  catch (e) {
-    if (e.status === 404) { data = { rechnungen: [], budgets: { lebensmittel: 500, suess_alkohol: 100 } }; }
-    else {
-      root.innerHTML = `<div class="card bad"><h2>Das hat nicht geklappt</h2><p>${esc(e.message)}</p><a class="btn sec" href="einstellungen.html">Zu den Einstellungen</a><button class="sec" onclick="location.reload()">Nochmal versuchen</button></div>`;
-      return;
+  if (vorab) data = vorab;
+  else {
+    try { data = await frisch; }
+    catch (e) {
+      if (e.status === 404) { data = LEER(); }
+      else {
+        root.innerHTML = fehlerHtml(e);
+        return;
+      }
     }
   }
-  const recs = (data.rechnungen || []).slice().sort((a, b) => (a.datum + (a.zeit || '')).localeCompare(b.datum + (b.zeit || '')));
   const now = A.viennaNow();
-  const regel = A.periodeRegel(data);
-  const erste = regel.erste || A.PERIODE_ERSTE;
-  const cur = A.periodeVonDatum(now.date, regel);
+  let recs, regel, erste, cur, months, th;
   const of = r => A.periodeVonRechnung(r, regel);
-  const months = Array.from(new Set(recs.map(of).concat([cur]).filter(m => m >= erste))).sort();
+  function ableiten() {
+    recs = (data.rechnungen || []).slice().sort((a, b) => (a.datum + (a.zeit || '')).localeCompare(b.datum + (b.zeit || '')));
+    regel = A.periodeRegel(data);
+    erste = regel.erste || A.PERIODE_ERSTE;
+    cur = A.periodeVonDatum(now.date, regel);
+    months = Array.from(new Set(recs.map(of).concat([cur]).filter(m => m >= erste))).sort();
+    th = data.warnschwelle || 0.8;
+  }
+  ableiten();
   const q = new URLSearchParams(location.search);
   let mon = /^\d{4}-\d{2}$/.test(q.get('monat') || '') ? q.get('monat') : cur;
   if (mon < erste) mon = erste;
-  const th = data.warnschwelle || 0.8;
 
   function budgets(m) { return Object.assign({ lebensmittel: 500, suess_alkohol: 100 }, data.budgets || {}, (data.budgets_monat || {})[m] || {}); }
   const pct = (u, b) => b ? u / b * 100 : 0;
@@ -125,4 +138,17 @@
   }
   sub.textContent = 'Lebensmittel-Ausgaben pro Budgetmonat – jeder Euro nachvollziehbar.';
   render();
+  if (vorab) {
+    /* frischer Stand: nur neu zeichnen, wenn sich etwas geändert hat */
+    let neu;
+    try { neu = await frisch; }
+    catch (e) {
+      if (e.status === 404) neu = LEER();
+      else { root.insertAdjacentHTML('afterbegin', fehlerHtml(e)); return; }
+    }
+    if (JSON.stringify(neu) === JSON.stringify(data)) return;
+    data = neu; ableiten();
+    if (mon < erste) mon = erste;
+    render();
+  }
 })();
