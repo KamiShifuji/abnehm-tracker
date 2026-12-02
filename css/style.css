@@ -942,9 +942,9 @@ nav.tabs.apptabs a .avatar{width:26px;height:26px;font-size:.8rem}
    FUTURISTISCH · ANIME-HUD (v231)
    Neon-Grün/Cyan, Glas-Panels, Scanline/Grid, Orbitron + Rajdhani (selbst gehostet)
    =================================================================== */
-@font-face{font-family:"Orbitron";font-weight:700;font-style:normal;font-display:swap;src:url(../fonts/orbitron-700.woff) format("woff")}
-@font-face{font-family:"Rajdhani";font-weight:600;font-style:normal;font-display:swap;src:url(../fonts/rajdhani-600.woff) format("woff")}
-@font-face{font-family:"Rajdhani";font-weight:700;font-style:normal;font-display:swap;src:url(../fonts/rajdhani-700.woff) format("woff")}
+@font-face{font-family:"Orbitron";font-weight:700;font-style:normal;font-display:swap;src:url(../fonts/orbitron-700.woff2) format("woff2"),url(../fonts/orbitron-700.woff) format("woff")}
+@font-face{font-family:"Rajdhani";font-weight:600;font-style:normal;font-display:swap;src:url(../fonts/rajdhani-600.woff2) format("woff2"),url(../fonts/rajdhani-600.woff) format("woff")}
+@font-face{font-family:"Rajdhani";font-weight:700;font-style:normal;font-display:swap;src:url(../fonts/rajdhani-700.woff2) format("woff2"),url(../fonts/rajdhani-700.woff) format("woff")}
 :root{
   --bg:#060b10;
   --bg-2:#0a141b;
