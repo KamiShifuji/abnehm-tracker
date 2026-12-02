@@ -128,9 +128,9 @@
       if (d.entries) d.entries.sort((a, b) => key(a).localeCompare(key(b)));
     }, message);
   }
-  /* ---------- Plan (Bewertungen + Gegessen) ---------- */
+  /* ---------- Plan (Bewertungen + Gegessen + Reste vom Vortag) ---------- */
   const PLAN_PATH = 'plan.json', PLAN_CACHE = 'abnehm_plan_v1';
-  const emptyPlan = () => ({ version: 1, timezone: CFG.tz, ratings: {}, eaten: {} });
+  const emptyPlan = () => ({ version: 1, timezone: CFG.tz, ratings: {}, eaten: {}, leftovers: {} });
   const eatenKey = (date, slot) => date + ':' + slot;
   function readPlanCache() {
     try { const raw = localStorage.getItem(PLAN_CACHE); return raw ? JSON.parse(raw) : null; } catch (e) { return null; }
@@ -143,6 +143,7 @@
       const { data } = await loadFile(PLAN_PATH);
       if (!data.ratings) data.ratings = {};
       if (!data.eaten) data.eaten = {};
+      if (!data.leftovers) data.leftovers = {};
       writePlanCache(data);
       return { data, source: 'remote' };
     } catch (e) {
@@ -157,6 +158,7 @@
       mutator(data);
       if (!data.ratings) data.ratings = {};
       if (!data.eaten) data.eaten = {};
+      if (!data.leftovers) data.leftovers = {};
       data.updated = new Date().toISOString();
       writePlanCache(data);
       return { data, source: 'local' };
@@ -164,6 +166,7 @@
     const data = await updateFile(PLAN_PATH, d => {
       if (!d.ratings) d.ratings = {};
       if (!d.eaten) d.eaten = {};
+      if (!d.leftovers) d.leftovers = {};
       mutator(d);
     }, message || 'Plan aktualisiert', emptyPlan);
     writePlanCache(data);

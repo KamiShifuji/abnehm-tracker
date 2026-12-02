@@ -170,6 +170,10 @@ code{background:var(--inset);padding:1px 6px;border-radius:6px;overflow-wrap:bre
 .rate-btn.on{background:var(--pri-bg);border-color:var(--pri);box-shadow:0 0 0 2px rgba(106,165,122,.28)}
 .eaten{display:flex;align-items:center;gap:8px;font-weight:600;cursor:pointer;margin:0;user-select:none;min-height:44px}
 .eaten input{width:24px;height:24px;flex:0 0 auto;accent-color:var(--ok)}
+.eaten.reste-box{color:var(--ok-ink)}
+.card.rec.meal.reste{background:var(--pri-bg);box-shadow:0 0 0 2px var(--pri-btn),var(--shadow)}
+.reste-hinweis{background:var(--ok-bg);color:var(--ok-ink);border-radius:12px;padding:12px 14px;margin:10px 0 4px;font-weight:600}
+.reste-hinweis .statt{display:block;font-weight:500;color:var(--muted);margin-top:4px}
 .rec-actions{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
 details.day{background:var(--card);border-radius:var(--r);margin:0 0 12px;box-shadow:var(--shadow)}
 details.day>summary{padding:14px 16px;cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}

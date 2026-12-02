@@ -58,6 +58,50 @@
     const on = !!(plan.eaten[A.eatenKey(date, slot)] && plan.eaten[A.eatenKey(date, slot)].eaten);
     return `<label class="eaten"><input type="checkbox" data-eaten-date="${date}" data-eaten-slot="${slot}" ${on ? 'checked' : ''}> Gegessen</label>`;
   }
+  function isLeftover(date, slot) {
+    const row = plan.leftovers && plan.leftovers[A.eatenKey(date, slot)];
+    return !!(row && row.leftover);
+  }
+  function leftoverBox(date, slot) {
+    const on = isLeftover(date, slot);
+    return `<label class="eaten reste-box"><input type="checkbox" data-reste-date="${date}" data-reste-slot="${slot}" ${on ? 'checked' : ''}> Reste vom Vortag</label>`;
+  }
+  function allPlanDays() {
+    const byDate = {};
+    (WEEK_HISTORY || []).forEach(d => { if (d && d.date) byDate[d.date] = d; });
+    (WEEK_PLAN || []).forEach(d => { if (d && d.date) byDate[d.date] = d; });
+    return byDate;
+  }
+  function mealOn(date, slot) {
+    const day = allPlanDays()[date];
+    if (!day) return null;
+    return (day.meals || []).find(m => m.slot === slot) || null;
+  }
+  function leftoverSource(date, slot) {
+    let d = A.addDays(date, -1);
+    const seen = new Set();
+    while (d && !seen.has(d) && seen.size < 14) {
+      seen.add(d);
+      const m = mealOn(d, slot);
+      if (!m) return { date: d, meal: null, recipe: null, name: null };
+      if (isLeftover(d, slot)) { d = A.addDays(d, -1); continue; }
+      const r = byId[m.recipe];
+      return { date: d, meal: m, recipe: m.recipe, name: r ? r.name : null };
+    }
+    return { date: d, meal: null, recipe: null, name: null };
+  }
+  function leftoverHint(date, slot) {
+    const src = leftoverSource(date, slot);
+    const prev = A.addDays(date, -1);
+    let body = '🍱 <b>Reste vom Vortag, heute nicht kochen.</b>';
+    if (src.name && src.date === prev) body += ` Gestern gab es ${A.esc(src.name)}.`;
+    else if (src.name && src.date) body += ` Zuletzt gekocht am ${A.dm(src.date)}: ${A.esc(src.name)}.`;
+    const planned = mealOn(date, slot);
+    const plannedName = planned && byId[planned.recipe] ? byId[planned.recipe].name : '';
+    const statt = (plannedName && src.name && plannedName !== src.name)
+      ? `<span class="statt">Statt ${A.esc(plannedName)}.</span>` : '';
+    return `<p class="reste-hinweis">${body}${statt}</p>`;
+  }
 
   function scaleList(ing, sc) {
     return ing.map(i => {
@@ -138,11 +182,20 @@
   }
 
 
+  let WEEK_HISTORY = [];
   async function loadWeekPlan() {
     const r = await fetch('data/wochenplan.json?t=' + Date.now(), { cache: 'no-store' });
     if (!r.ok) throw new Error('Der Wochenplan konnte nicht geladen werden (HTTP ' + r.status + ').');
     WEEK_META = await r.json();
     WEEK_PLAN = WEEK_META.days || [];
+    WEEK_HISTORY = [];
+    try {
+      const h = await fetch('data/plan-history.json?t=' + Date.now(), { cache: 'no-store' });
+      if (h.ok) {
+        const hist = await h.json();
+        (hist.weeks || []).forEach(w => (w.days || []).forEach(d => { if (d && d.date) WEEK_HISTORY.push(d); }));
+      }
+    } catch (e) { WEEK_HISTORY = []; }
   }
 
   const fmtScale = sc => (sc === 1 ? '1' : String(sc).replace('.', ','));
@@ -170,6 +223,7 @@
     }, { kcal: 0, protein: 0 });
   }
 
+  let planDrawQuiet = false;
   function drawPlan() {
     const now = A.viennaNow();
     const ws = (WEEK_META && WEEK_META.start) || A.weekStart(now.date);
@@ -177,14 +231,23 @@
     const weekLabel = (WEEK_META && WEEK_META.week && /W(\d+)/.test(WEEK_META.week))
       ? String(parseInt(WEEK_META.week.split('W')[1], 10))
       : String(A.isoWeek(ws).week);
-    $('plan-meta').innerHTML = `<b>KW ${weekLabel}</b> · Mo ${A.dm(ws)}–So ${A.dmy(we)}. Heute ist ${WD_LONG[A.dow(now.date)]}, ${A.dmy(now.date)}. Der Plan gilt für diese Woche und wird montags aktualisiert. Gemeinsames Abendessen um 17:00: Conny ihre Portion, Kami die größere Variante (nur diese Mahlzeit).`;
+    const openDates = new Set([...document.querySelectorAll('details.day[open]')].map(el => el.dataset.date).filter(Boolean));
+    $('plan-meta').innerHTML = `<b>KW ${weekLabel}</b> · Mo ${A.dm(ws)}–So ${A.dmy(we)}. Heute ist ${WD_LONG[A.dow(now.date)]}, ${A.dmy(now.date)}. Der Plan gilt für diese Woche und wird montags aktualisiert. Gemeinsames Abendessen um 17:00: Conny ihre Portion, Kami die größere Variante (nur diese Mahlzeit). Reste vom Vortag: Haken setzen, dann wird an dem Tag nicht neu gekocht.`;
     $('plan').innerHTML = WEEK_PLAN.map((day, i) => {
       const date = day.date || A.addDays(ws, i);
       const isToday = date === now.date;
       const meals = day.meals.slice().sort((a, b) => (a.sort || 0) - (b.sort || 0));
-      const tot = dayTotals(meals);
-      const ctot = dayTotals(meals.filter(isCore).map(m => (m.part2 ? Object.assign({}, m, { sides: [] }) : m)));
-      const ktot = kamiDinnerTotals(meals);
+      const displayMeal = m => {
+        if (!isLeftover(date, m.slot)) return m;
+        const src = leftoverSource(date, m.slot);
+        return src.meal || m;
+      };
+      const tot = dayTotals(meals.map(displayMeal));
+      const ctot = dayTotals(meals.filter(isCore).map(m => {
+        const dm = displayMeal(m);
+        return (dm.part2 ? Object.assign({}, dm, { sides: [] }) : dm);
+      }));
+      const ktot = kamiDinnerTotals(meals.map(displayMeal));
       const ate = m => !!(plan.eaten[A.eatenKey(date, m.slot)] && plan.eaten[A.eatenKey(date, m.slot)].eaten);
       const fixed = meals.filter(m => !isOptional(m));
       const fixedN = fixed.filter(ate).length;
@@ -192,52 +255,65 @@
       const cards = meals.map(m => {
         const r = byId[m.recipe];
         if (!r) return '';
-        const sc = m.scale || 1;
+        const leftover = isLeftover(date, m.slot);
+        const src = leftover ? leftoverSource(date, m.slot) : null;
+        const show = leftover && src && src.meal ? src.meal : m;
+        const showR = byId[show.recipe] || r;
+        const sc = show.scale || 1;
         const opt = isOptional(m);
         const optTag = opt ? '<span class="pill opt-tag">optional – wenn du magst</span>' : '';
+        const actions = `<div class="rec-actions">${m.part2 ? '' : rateBar(showR.id)}${leftoverBox(date, m.slot)}${eatenBox(date, m.slot)}</div>`;
         if (m.part2) {
-          const t2 = mealTotals(m);
-          const sides2 = (m.sides || []).map(id => byId[id]).filter(Boolean);
-          return `<div class="card rec meal optional part2" data-rid="${A.esc(r.id)}">
+          const t2 = mealTotals(show);
+          const dinnerLeft = isLeftover(date, 'abend');
+          const packNote = (!leftover && dinnerLeft)
+            ? '<p class="note">Heute wird die Hauptmahlzeit nicht gekocht – es gibt kein neues Teil 2 zum Einpacken. Wenn du Reste vom Vortag isst, setz auch hier den Haken.</p>'
+            : '';
+          const headName = leftover && src && src.name ? src.name : showR.name;
+          const title = leftover ? A.esc(headName) : ('🍱 Rest von: ' + A.esc(showR.name));
+          return `<div class="card rec meal optional part2${leftover ? ' reste' : ''}" data-rid="${A.esc(showR.id)}" data-slot="${A.esc(m.slot)}">
           <div class="meal-head"><div class="meal-label">${A.esc(m.label)}</div><span class="pill time">🕐 ${A.esc(m.time)}</span></div>
-          <h3>🍱 Rest von: ${A.esc(r.name)}</h3>
-          <div class="meta">${optTag}<span class="pill k">ca. ${t2.kcal} kcal</span><span class="pill p">ca. ${t2.protein} g Eiweiß</span><span class="pill scale">×${fmtScale(sc)}</span></div>
-          ${m.hint ? `<p class="note time-hint">${A.esc(m.hint)}</p>` : ''}
-          ${sides2.length ? `<p class="note sides">➕ <b>Dazu, wenn du magst:</b> ${sides2.map(x => `${A.esc(x.name.replace(/^Beilage: /, ''))} (ca. ${x.kcal} kcal)`).join(' · ')}</p>` : ''}
-          <div class="rec-actions">${eatenBox(date, m.slot)}</div>
+          <h3>${title}</h3>
+          ${leftover ? leftoverHint(date, m.slot) : `<div class="meta">${optTag}<span class="pill k">ca. ${t2.kcal} kcal</span><span class="pill p">ca. ${t2.protein} g Eiweiß</span><span class="pill scale">×${fmtScale(sc)}</span></div>`}
+          ${leftover ? '' : (m.hint ? `<p class="note time-hint">${A.esc(m.hint)}</p>` : '')}
+          ${packNote}
+          ${actions}
         </div>`;
         }
-        const cookSc = (m.split && m.split.total) || sc;
+        const cookSc = (m.split && m.split.total) || (m.scale || 1);
         const isDinner = m.slot === 'abend';
-        const k = isDinner && window.kamiOf ? window.kamiOf(r) : null;
+        const k = isDinner && window.kamiOf ? window.kamiOf(showR) : null;
         const useK = who === 'kami' && k;
-        const t = useK ? { kcal: k.kcal, protein: k.protein } : mealTotals(m);
-        const sides = (m.sides || []).map(id => byId[id]).filter(Boolean);
-        const sideHtml = (!useK && sides.length)
+        const t = useK ? { kcal: k.kcal, protein: k.protein } : mealTotals(show);
+        const sides = (show.sides || []).map(id => byId[id]).filter(Boolean);
+        const sideHtml = (!leftover && !useK && sides.length)
           ? `<p class="note sides">➕ <b>Dazu (Conny):</b> ${sides.map(x => `${A.esc(x.name.replace(/^Beilage: /, ''))} (ca. ${x.kcal} kcal)`).join(' · ')}</p>`
           : '';
-        const scaleHtml = (!useK && m.split) ? `<span class="pill scale">kochen ×${fmtScale(m.split.total)} · 17:00 ×${fmtScale(sc)}</span>` : !useK && sc !== 1 ? `<span class="pill scale">Portion ×${fmtScale(sc)}</span>` : (useK && k.scale && k.scale !== 1 && !k.fixed ? `<span class="pill scale">Kami ×${fmtScale(k.scale)}</span>` : '');
-        const scaleNote = useK
+        const scaleHtml = leftover ? '' : ((!useK && m.split) ? `<span class="pill scale">kochen ×${fmtScale(m.split.total)} · 17:00 ×${fmtScale(m.scale || 1)}</span>` : !useK && (m.scale || 1) !== 1 ? `<span class="pill scale">Portion ×${fmtScale(m.scale || 1)}</span>` : (useK && k.scale && k.scale !== 1 && !k.fixed ? `<span class="pill scale">Kami ×${fmtScale(k.scale)}</span>` : ''));
+        const scaleNote = leftover ? '' : (useK
           ? ''
           : (m.split
             ? `<p class="note">🍱 <b>Aufteilen statt Riesenportion:</b> Für Conny ×${fmtScale(m.split.total)} kochen (Mengen unten). Um 17:00 nur 1 Portion plus Beilage, den Rest (×${fmtScale(m.split.later)}) gleich in eine Dose – das ist Teil 2 um 20:00.</p>`
-            : (sc !== 1 ? `<p class="note">⚖️ Conny isst ${fmtScale(sc)} Portionen: alle Mengen unten ×${fmtScale(sc)} nehmen.</p>` : ''));
-        const timeHint = m.hint ? `<p class="note time-hint">${A.esc(m.hint)}</p>` : '';
-        const variantHtml = m.variant ? `<p class="note">✨ ${A.esc(m.variant)}</p>` : '';
-        const title = useK && k.fixed
-          ? A.esc(k.name)
-          : A.esc(r.name);
-        const titleNote = useK && k.fixed ? `<p class="note">Statt des Shakes, während Conny frühstückt.</p>` : '';
-        return `<div class="card rec meal${opt ? ' optional' : ''}" data-rid="${A.esc(r.id)}">
+            : ((m.scale || 1) !== 1 ? `<p class="note">⚖️ Conny isst ${fmtScale(m.scale || 1)} Portionen: alle Mengen unten ×${fmtScale(m.scale || 1)} nehmen.</p>` : '')));
+        const timeHint = leftover ? '' : (m.hint ? `<p class="note time-hint">${A.esc(m.hint)}</p>` : '');
+        const variantHtml = leftover ? '' : (m.variant ? `<p class="note">✨ ${A.esc(m.variant)}</p>` : '');
+        const title = leftover && src && src.name
+          ? A.esc(src.name)
+          : (useK && k.fixed ? A.esc(k.name) : A.esc(showR.name));
+        const titleNote = leftover ? leftoverHint(date, m.slot) : (useK && k.fixed ? `<p class="note">Statt des Shakes, während Conny frühstückt.</p>` : '');
+        const cookDetails = leftover ? '' : detailsOf(showR, { scale: leftover ? sc : cookSc, who: who });
+        const timePill = leftover ? '' : `<span class="pill">⏱ ${showR.time} Min.</span>`;
+        return `<div class="card rec meal${opt ? ' optional' : ''}${leftover ? ' reste' : ''}" data-rid="${A.esc(showR.id)}" data-slot="${A.esc(m.slot)}">
           <div class="meal-head"><div class="meal-label">${A.esc(m.label)}</div><span class="pill time">🕐 ${A.esc(m.time)}</span></div>
           ${k ? whoBar() : ''}
           <h3>${title}</h3>${titleNote}
-          <div class="meta">${optTag}<span class="pill">⏱ ${r.time} Min.</span><span class="pill k">ca. ${t.kcal} kcal</span><span class="pill p">ca. ${t.protein} g Eiweiß</span>${scaleHtml}${r.iron ? '<span class="pill">🩸 eisenreich</span>' : ''}</div>
-          ${timeHint}${variantHtml}${sideHtml}${scaleNote}${detailsOf(r, { scale: cookSc, who: who })}
-          <div class="rec-actions">${rateBar(r.id)}${eatenBox(date, m.slot)}</div>
+          <div class="meta">${optTag}${timePill}<span class="pill k">ca. ${t.kcal} kcal</span><span class="pill p">ca. ${t.protein} g Eiweiß</span>${scaleHtml}${showR.iron ? '<span class="pill">🩸 eisenreich</span>' : ''}</div>
+          ${timeHint}${variantHtml}${sideHtml}${scaleNote}${cookDetails}
+          ${actions}
         </div>`;
       }).join('');
-      return `<details class="day ${isToday ? 'today' : ''}" ${isToday ? 'open' : ''}>
+      const opened = isToday || openDates.has(date);
+      return `<details class="day ${isToday ? 'today' : ''}" data-date="${date}" ${opened ? 'open' : ''}>
         <summary><span><b>${WD_LONG[i]}</b> · ${A.dm(date)}${isToday ? ' · heute' : ''}</span>
           <span class="day-sum">
             <span class="day-who-sum"><span class="pill who-pill">Conny Basis</span> <span class="pill k">ca. ${ctot.kcal} kcal</span> <span class="pill p">ca. ${ctot.protein} g</span></span>
@@ -250,7 +326,7 @@
       </details>`;
     }).join('');
     const todayEl = document.querySelector('details.day.today');
-    if (todayEl) setTimeout(() => todayEl.scrollIntoView({ block: 'start', behavior: 'smooth' }), 80);
+    if (todayEl && !planDrawQuiet) setTimeout(() => todayEl.scrollIntoView({ block: 'start', behavior: 'smooth' }), 80);
   }
 
   function setView(v) {
@@ -266,10 +342,23 @@
     else drawAll();
   }
 
-  async function persist() {
+  async function persist(message) {
     try {
-      const res = await A.savePlan(plan);
-      if (res && res.local) showSync('Gespeichert auf diesem Gerät. Mit Token landet es auch im Daten-Repo.', 'info');
+      const ratings = plan.ratings || {};
+      const eaten = plan.eaten || {};
+      const leftovers = plan.leftovers || {};
+      const res = await A.savePlan(d => {
+        d.ratings = ratings;
+        d.eaten = eaten;
+        d.leftovers = leftovers;
+      }, message || 'Plan aktualisiert');
+      if (res && res.data) {
+        plan = res.data;
+        if (!plan.ratings) plan.ratings = ratings;
+        if (!plan.eaten) plan.eaten = eaten;
+        if (!plan.leftovers) plan.leftovers = leftovers;
+      }
+      if (res && res.source === 'local') showSync('Gespeichert auf diesem Gerät. Mit Token landet es auch im Daten-Repo.', 'info');
       else showSync('', '');
     } catch (e) { showSync(e.message + ' — Häkchen liegt vorerst nur auf diesem Gerät.', 'err'); }
   }
@@ -284,8 +373,28 @@
     const key = A.eatenKey(date, slot);
     if (on) plan.eaten[key] = { eaten: true, at: new Date().toISOString() };
     else delete plan.eaten[key];
+    planDrawQuiet = true;
     if (view === 'plan') drawPlan();
-    await persist();
+    planDrawQuiet = false;
+    await persist('Gegessen');
+  }
+  async function setLeftover(date, slot, on) {
+    if (!plan.leftovers) plan.leftovers = {};
+    const key = A.eatenKey(date, slot);
+    if (on) {
+      const src = leftoverSource(date, slot);
+      plan.leftovers[key] = {
+        leftover: true,
+        at: new Date().toISOString(),
+        from: src.recipe || undefined,
+        fromName: src.name || undefined,
+        fromDate: src.date || undefined
+      };
+    } else delete plan.leftovers[key];
+    planDrawQuiet = true;
+    if (view === 'plan') drawPlan();
+    planDrawQuiet = false;
+    await persist('Reste vom Vortag');
   }
 
   $('views').onclick = e => { const b = e.target.closest('button'); if (b) setView(b.dataset.view); };
@@ -302,6 +411,8 @@
     if (rb) { e.preventDefault(); setRating(rb.dataset.rate, rb.dataset.v); }
   });
   document.body.addEventListener('change', e => {
+    const rb = e.target.closest('input[data-reste-date]');
+    if (rb) { setLeftover(rb.dataset.resteDate, rb.dataset.resteSlot, rb.checked); return; }
     const cb = e.target.closest('input[data-eaten-date]');
     if (cb) setEaten(cb.dataset.eatenDate, cb.dataset.eatenSlot, cb.checked);
   });
@@ -315,11 +426,13 @@
     try {
       const res = await A.loadPlan();
       plan = res.data;
+      if (!plan.leftovers) plan.leftovers = {};
       if (res.source === 'local') syncNote = 'local';
       else if (res.source === 'cache') showSync('Keine Verbindung zum Daten-Repo – zeige zuletzt gespeicherte Bewertungen von diesem Gerät.', 'info');
       else if (res.source === 'new' && !A.getToken()) syncNote = 'local';
     } catch (e) {
       plan = A.readPlanCache() || A.emptyPlan();
+      if (!plan.leftovers) plan.leftovers = {};
       showSync(e.message, 'err');
     }
     setWho(who);
@@ -330,7 +443,7 @@
       if (el) { el.classList.add('deep-hit'); setTimeout(() => el.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60); }
     } else setView('plan');
     if (syncNote === 'local' && !A.getToken()) {
-      showSync('Ohne Zugangs-Token bleiben Bewertungen und Häkchen nur auf diesem Gerät. Unter Einstellungen kannst du sie dauerhaft sichern.', 'info');
+      showSync('Ohne Zugangs-Token bleiben Bewertungen und Häkchen (Gegessen, Reste vom Vortag) nur auf diesem Gerät. Unter Einstellungen kannst du sie dauerhaft sichern.', 'info');
     }
   })();
 })();

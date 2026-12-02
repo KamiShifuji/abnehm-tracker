@@ -9,7 +9,7 @@ Diese Seite enthält **keine Gewichtsdaten und keinen Token**.
 - **Heute (`heute.html`):** Gewicht morgens (9:00) und abends (19:30) eintragen, fehlende Einträge der Woche nachtragen
 - **Verlauf:** Diagramm mit Trendlinie, Ziel-Linie, Prognose
 - **Woche:** Wochenübersicht Mo–So
-- **Rezepte:** Wochenplan Mo–So (Shake, Mittag, Abendessen, Snack) plus alle Rezepte zum Durchstöbern; Bewertungen und „Gegessen“-Häkchen
+- **Rezepte:** Wochenplan Mo–So (Shake, Mittag, Abendessen, Snack) plus alle Rezepte zum Durchstöbern; Bewertungen, „Gegessen“ und „Reste vom Vortag“ (an dem Tag nicht kochen; Zutaten entfallen beim nächsten Listen-Bau in `build_week.py --shop`)
 - **Einstellungen:** einmalig den Zugangs-Token eintragen (liegt nur im `localStorage` des Browsers)
 
 ## Daten
