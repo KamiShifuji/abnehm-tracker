@@ -4,7 +4,10 @@
    wurde (keine Werte), und das gibt einen kleinen Bonus – fehlende Einträge machen Kiko nie traurig. */
 (function () {
   'use strict';
-  const A = App, K = A.Kiko; A.nav('kiko');
+  const A = App, K = A.Kiko;
+  /* Kiko gehört nur Conny. Als Kami: alten lokalen Stand löschen und zum Start weiterleiten. */
+  if (!A.hatKiko()) { A.wipeKamiKiko(); location.replace('index.html'); return; }
+  A.nav('kiko');
   const $ = id => document.getElementById(id);
   const me = A.profile();
   const IMG = n => 'img/kiko-' + n + '.webp';

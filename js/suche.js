@@ -17,12 +17,12 @@
     const terms = norm(raw).split(/\s+/).filter(Boolean);
     const match = hay => terms.every(t => norm(hay).includes(t));
     if (!terms.length) {
-      root.innerHTML = `<h2 class="res-h">Alle Apps</h2><div class="res-list">${A.APPS.map(a => row(a.href, a.icon, a.color, a.title, '', [])).join('')}</div>
+      root.innerHTML = `<h2 class="res-h">Alle Apps</h2><div class="res-list">${A.sichtbareApps().map(a => row(a.href, a.icon, a.color, a.title, '', [])).join('')}</div>
         <p class="small res-hint">Tipp: Suche nach einem Rezept („Lachs“), einer Zutat, einem Artikel auf der Einkaufsliste oder einem Termin.</p>`;
       return;
     }
     const sec = [];
-    const apps = A.APPS.filter(a => match(a.title + ' ' + a.label + ' ' + a.words));
+    const apps = A.sichtbareApps().filter(a => match(a.title + ' ' + a.label + ' ' + a.words));
     if (apps.length) sec.push(['Apps', apps.map(a => row(a.href, a.icon, a.color, a.title, '', terms))]);
     const recs = (window.RECIPES || []).filter(r => match(r.name + ' ' + (r.cats || []).join(' ') + ' ' + (r.ing || []).map(i => i[0]).join(' ')));
     if (recs.length) sec.push(['Rezepte', recs.slice(0, 25).map(r => {

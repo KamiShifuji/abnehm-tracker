@@ -644,13 +644,21 @@
     { id: 'einkauf', href: 'einkaufsliste.html', label: 'Einkauf', title: 'Einkaufsliste', icon: 'cart', color: '#FF9F0A', words: 'einkauf einkaufsliste hofer billa spar liste' },
     { id: 'finanzen', href: 'finanzen.html', label: 'Finanzen', title: 'Finanzen', icon: 'euro', color: '#34C759', words: 'finanzen geld budget rechnung bon ausgaben kosten' },
     { id: 'woche', href: 'woche.html', label: 'Woche', title: 'Wochenübersicht', icon: 'week', color: '#5E5CE6', words: 'woche wochenübersicht wiegungen tageswerte' },
-    { id: 'kiko', href: 'tamagotchi.html', label: 'Kiko', title: 'Kiko – Tamagotchi', icon: 'pet', color: '#2CF5A0', words: 'tamagotchi kiko haustier pet spiel füttern spielen chibi anime' },
+    { id: 'kiko', href: 'tamagotchi.html', label: 'Kiko', title: 'Kiko – Tamagotchi', icon: 'pet', color: '#2CF5A0', words: 'tamagotchi kiko haustier pet spiel füttern spielen chibi anime', connyOnly: true },
     { id: 'einstellungen', href: 'einstellungen.html', label: 'Einstellungen', title: 'Profil & Einstellungen', icon: 'gear', color: '#8E8E93', words: 'einstellungen profil token zugang abmelden push', tab: true }
   ];
-  /* Tab-Leiste unten (seit 02.12.2026 mit Kiko und Einstellungen; Einstellungen ist dafür nicht mehr im App-Raster) */
+  /* Tab-Leiste unten (seit 02.12.2026 mit Kiko und Einstellungen; Einstellungen ist dafür nicht mehr im App-Raster).
+     Kiko nur bei Conny: Kami hat ihn am 02.12.2026 abgewählt („ich vergess es zu oft“). */
   const TABS = [['index.html', 'start', 'home', 'Start'], ['suche.html', 'suche', 'search', 'Suchen'], ['tamagotchi.html', 'kiko', 'pet', 'Kiko'], ['benachrichtigungen.html', 'mitteilungen', 'bell', 'Mitteilungen'], ['einstellungen.html', 'einstellungen', 'gear', 'Einstellungen']];
   const profile = () => (window.Profil && window.Profil.get()) || null;
   const fuelltCheckin = () => { const p = profile(); return !p || p.id === 'conny'; };
+  const hatKiko = () => !!(profile() && profile().id === 'conny');
+  function sichtbareApps() { return APPS.filter(a => !a.connyOnly || hatKiko()); }
+  function sichtbareTabs() {
+    /* „Benachrichtigungen“ wird auch bei 4 Tabs (Kami) auf 320 px abgeschnitten, darum überall „Mitteilungen“ */
+    return TABS.filter(t => t[1] !== 'kiko' || hatKiko());
+  }
+  function wipeKamiKiko() { try { localStorage.removeItem('familie_kiko_v1:kami'); } catch (e) {} }
   const avatarHtml = (p, cls) => p ? `<span class="avatar ${cls || ''}" style="--c:${p.color}" aria-hidden="true">${esc(p.name[0])}</span>` : '';
   /* Connys Tracker-Seiten: für Kami klar als „Connys …“ beschriften */
   const CONNY_PAGES = { heute: ['Connys Gewicht & Verlauf ⚖️', 'Connys Gewicht & Verlauf'], tag: ['Connys Tages-Check-in 📔', 'Connys Check-in'], verlauf: ['Connys Verlauf 📉', 'Connys Verlauf'], woche: ['Connys Wochenübersicht 📅', 'Connys Woche'] };
@@ -669,10 +677,11 @@
     }
     const n = document.createElement('nav'); n.className = 'tabs apptabs'; n.setAttribute('aria-label', 'Hauptmenü');
     /* Einstellungen: Zahnrad mit kleinem Profil-Punkt (Buchstabe), damit man sieht, wer angemeldet ist */
-    n.innerHTML = TABS.map(t => `<a href="${t[0]}" class="${t[1] === active ? 'on' : ''}" data-tab="${t[1]}" ${t[1] === active ? 'aria-current="page"' : ''}><span class="tab-ic">${icon(t[2])}${t[1] === 'einstellungen' && me ? avatarHtml(me, 'tab-av') : ''}</span><span class="lbl">${t[3]}</span><i class="tab-badge" hidden></i></a>`).join('');
+    n.innerHTML = sichtbareTabs().map(t => `<a href="${t[0]}" class="${t[1] === active ? 'on' : ''}" data-tab="${t[1]}" ${t[1] === active ? 'aria-current="page"' : ''}><span class="tab-ic">${icon(t[2])}${t[1] === 'einstellungen' && me ? avatarHtml(me, 'tab-av') : ''}</span><span class="lbl">${t[3]}</span><i class="tab-badge" hidden></i></a>`).join('');
     document.body.appendChild(n);
     document.body.classList.add('has-bar');
-    if (active !== 'kiko') { const k = Kiko.read(); if (k) setTabBadge('kiko', Kiko.needs(Kiko.tick(k)) ? '!' : 0); }
+    if (hatKiko() && active !== 'kiko') { const k = Kiko.read(); if (k) setTabBadge('kiko', Kiko.needs(Kiko.tick(k)) ? '!' : 0); }
+    else wipeKamiKiko();
     if (!['start', 'suche', 'mitteilungen', 'kiko', 'einstellungen'].includes(active)) {
       const title = (document.title.split(' · ')[0] || '').trim();
       const bar = document.createElement('header'); bar.className = 'appbar';
@@ -871,5 +880,5 @@
     });
   }
 
-  window.App = { Kiko, profile, fuelltCheckin, avatarHtml, ICONS, icon, APPS, setTabBadge, CFG, SLOTS, getToken, setToken, clearToken, viennaNow, addDays, addMon, dow, weekStart, diffDays, dm, dmy, wdShort, isoWeek, PERIODE_ERSTE, periodeRegel, periodeStart, periodeEnde, periodeVonDatum, periodeVonRechnung, periodeSpanne, periodeLabel, fmt1, sgn, esc, defaultSlot, isDue, load, update, loadFile, updateFile, cachedFile, saveEntry, find, parseWeight, dailyAverages, regression, summary, nav, ensureData, weekSlots, ApiError, emptyPlan, eatenKey, loadPlan, savePlan, readPlanCache, JOURNAL_PATH, JOURNAL_PENDING, JOURNAL_MISS_LABELS, STRESS_KEYS, STRESS_VALS, emptyJournal, raidRequired, requiredStress, parseTime, sleepHours, fmtHours, journalMissing, journalComplete, journalRequired, journalProgress, journalMissLabels, hasJournalContent, mergeJournalEntry, finalizeJournalEntry, cacheJournalEntry, loadJournal, saveJournal, saveJournalEntry, readJournalCache, readJournalPending, mountCheckinBanner, checkinProgressHtml, JOURNAL_START, WATER_GLASS, WATER_GOAL, waterLiters, fmtL, waterEntered, hasV2Fields, needsV2, v1Complete, STRESS_FACES, STRESS_TITLES, ENERGY_TITLES, wellbeingExpected, wellbeingFace, wellbeingTableHtml };
+  window.App = { Kiko, profile, fuelltCheckin, hatKiko, sichtbareApps, wipeKamiKiko, avatarHtml, ICONS, icon, APPS, setTabBadge, CFG, SLOTS, getToken, setToken, clearToken, viennaNow, addDays, addMon, dow, weekStart, diffDays, dm, dmy, wdShort, isoWeek, PERIODE_ERSTE, periodeRegel, periodeStart, periodeEnde, periodeVonDatum, periodeVonRechnung, periodeSpanne, periodeLabel, fmt1, sgn, esc, defaultSlot, isDue, load, update, loadFile, updateFile, cachedFile, saveEntry, find, parseWeight, dailyAverages, regression, summary, nav, ensureData, weekSlots, ApiError, emptyPlan, eatenKey, loadPlan, savePlan, readPlanCache, JOURNAL_PATH, JOURNAL_PENDING, JOURNAL_MISS_LABELS, STRESS_KEYS, STRESS_VALS, emptyJournal, raidRequired, requiredStress, parseTime, sleepHours, fmtHours, journalMissing, journalComplete, journalRequired, journalProgress, journalMissLabels, hasJournalContent, mergeJournalEntry, finalizeJournalEntry, cacheJournalEntry, loadJournal, saveJournal, saveJournalEntry, readJournalCache, readJournalPending, mountCheckinBanner, checkinProgressHtml, JOURNAL_START, WATER_GLASS, WATER_GOAL, waterLiters, fmtL, waterEntered, hasV2Fields, needsV2, v1Complete, STRESS_FACES, STRESS_TITLES, ENERGY_TITLES, wellbeingExpected, wellbeingFace, wellbeingTableHtml };
 })();
