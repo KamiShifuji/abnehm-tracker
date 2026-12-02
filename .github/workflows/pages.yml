@@ -1,0 +1,40 @@
+name: Seite veröffentlichen
+# Veröffentlicht die Seite auf GitHub Pages. Im Repo bleiben JS/CSS lesbar; nur die veröffentlichte Kopie wird
+# verkleinert (esbuild --minify, ca. 17 % weniger Daten). Klappt das Verkleinern nicht, geht die Seite unverändert online.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  veroeffentlichen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v5
+      - name: Bauen (Kopie nach _site, JS/CSS verkleinern)
+        run: |
+          set -u
+          kopie() { rm -rf _site && mkdir _site && tar --exclude=./.git --exclude=./.github --exclude=./_site -cf - . | tar -xf - -C _site; }
+          kopie
+          if npx --yes esbuild@0.24.2 js/*.js --minify --log-level=warning --outdir=_site/js --allow-overwrite \
+             && npx --yes esbuild@0.24.2 css/style.css --minify --log-level=warning --outdir=_site/css --allow-overwrite; then
+            echo "verkleinert: $(du -sk js css | awk '{s+=$1} END {print s}') KB -> $(du -sk _site/js _site/css | awk '{s+=$1} END {print s}') KB"
+          else
+            echo "::warning::Verkleinern fehlgeschlagen – veröffentliche die lesbaren Dateien"; kopie
+          fi
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site
+      - id: deploy
+        uses: actions/deploy-pages@v5
