@@ -1110,3 +1110,87 @@ main>.card,main>details,.page-start .home-widget{animation:hudin .35s ease-out b
   .mz-mic,main>.card,main>details,.page-start .home-widget{animation:none}
   button,.btn{transition:none}}
 @media print{body::before,body::after{display:none}}
+
+
+/* ===================================================================
+   v232: HUD-Linien-Icons (Neon) + exakt zentrierter Profil-Buchstabe
+   nav.tabs a span { display:block } hat .avatar zuvor aus dem Grid genommen.
+   =================================================================== */
+.avatar{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  line-height:1;
+  letter-spacing:0;
+  font-family:var(--font-hud);
+  font-weight:700;
+  font-style:normal;
+  text-shadow:none;
+  margin:0;
+  padding:0;
+  box-sizing:border-box
+}
+nav.tabs a span.avatar,
+nav.tabs.apptabs a .avatar{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  width:26px;height:26px;
+  font-size:.82rem;
+  line-height:1;
+  letter-spacing:0;
+  margin:0;
+  padding:0;
+  font-family:var(--font-hud);
+  font-weight:700;
+  color:#fff
+}
+.home-hello .avatar,.profile-card .avatar{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  line-height:1;
+  letter-spacing:0;
+  font-family:var(--font-hud);
+  font-weight:700
+}
+
+/* Startkacheln, Suche und Listen: dunkles Glas, Neon-Linien, leichter Glow */
+.app-ic{
+  color:#e8fff6;
+  border:1px solid color-mix(in srgb,var(--c) 65%,var(--neon));
+  border-radius:16px;
+  box-shadow:
+    0 0 0 1px rgba(44,245,160,.12) inset,
+    0 0 16px color-mix(in srgb,var(--c) 45%,transparent),
+    0 0 10px rgba(44,245,160,.22),
+    0 8px 16px rgba(0,0,0,.5);
+  background:
+    linear-gradient(var(--neon),var(--neon)) left 7px top 7px/10px 1.5px no-repeat,
+    linear-gradient(var(--neon),var(--neon)) left 7px top 7px/1.5px 10px no-repeat,
+    linear-gradient(var(--cyan),var(--cyan)) right 7px bottom 7px/10px 1.5px no-repeat,
+    linear-gradient(var(--cyan),var(--cyan)) right 7px bottom 7px/1.5px 10px no-repeat,
+    linear-gradient(165deg,rgba(18,52,60,.9),rgba(6,16,22,.95));
+}
+.app-ic svg{
+  color:#e8fff6;
+  filter:drop-shadow(0 0 3px var(--neon)) drop-shadow(0 0 7px color-mix(in srgb,var(--c) 55%,var(--cyan)));
+  stroke-width:1.85
+}
+.res-ic{
+  background:
+    linear-gradient(165deg,rgba(18,52,60,.9),rgba(6,16,22,.95));
+  border:1px solid color-mix(in srgb,var(--c) 60%,var(--neon));
+  color:#e8fff6;
+  box-shadow:0 0 10px color-mix(in srgb,var(--c) 40%,transparent)
+}
+.res-ic svg{filter:drop-shadow(0 0 3px var(--neon));color:#e8fff6}
+nav.tabs.apptabs a svg,nav.tabs a svg{
+  color:#9ecdc8;
+  filter:drop-shadow(0 0 3px rgba(44,245,160,.28))
+}
+nav.tabs.apptabs a.on svg,nav.tabs a.on svg{
+  color:var(--neon);
+  filter:drop-shadow(0 0 6px rgba(44,245,160,.85))
+}
+.homebar-logo svg{filter:drop-shadow(0 0 4px var(--neon));color:var(--pri-d)}

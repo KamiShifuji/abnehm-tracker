@@ -1,7 +1,7 @@
 /* Service Worker der Familien-App: Push + HTML/JS/CSS netzwerk-zuerst (sonst bleibt auf dem iPhone eine alte Version im Cache). */
-const CACHE = 'familie-v231';
+const CACHE = 'familie-v232';
 
-const ASSETS = ['img/bg-hoch.webp', 'img/bg-quer.webp', 'fonts/orbitron-700.woff', 'fonts/rajdhani-600.woff', 'fonts/rajdhani-700.woff'];
+const ASSETS = ['img/bg-hoch.webp', 'img/bg-quer.webp', 'fonts/orbitron-700.woff', 'fonts/rajdhani-600.woff', 'fonts/rajdhani-700.woff', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png', 'icons/apple-touch-icon.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => Promise.all(ASSETS.map(a => c.add(a).catch(() => {})))).catch(() => {}));
   self.skipWaiting();
@@ -18,7 +18,7 @@ self.addEventListener('fetch', e => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
   const path = url.pathname;
-  if (/\/(img|fonts)\/[^/]+\.(webp|woff2?)$/.test(path)) {
+  if (/\/(img|fonts|icons)\/[^/]+\.(webp|woff2?|png)$/.test(path)) {
     e.respondWith((async () => {
       const hit = await caches.match(req);
       if (hit) return hit;
