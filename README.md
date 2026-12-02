@@ -2,7 +2,7 @@
 
 Installierbare Familien-App (manifest.webmanifest, „Zum Home-Bildschirm“). Startbildschirm mit App-Raster, Tab-Leiste unten: Start · Suchen · Benachrichtigungen · Profil.
 
-Kleine, private Gewichts-Tagebuch-Seite (statisches HTML/CSS/JS, kein Build, Chart.js per CDN).
+Kleine, private Gewichts-Tagebuch-Seite (statisches HTML/CSS/JS, Chart.js per CDN). Im Repo bleibt alles lesbar; nur die veröffentlichte Kopie wird verkleinert (siehe „Veröffentlichen & Ladezeit“).
 Diese Seite enthält **keine Gewichtsdaten und keinen Token**.
 
 - **Start (`index.html`):** Panda, Check-in-Fortschritt und große Buttons zu allen Unterseiten. Alte Links `index.html?date=…&slot=…` leiten auf `heute.html` weiter
@@ -43,3 +43,11 @@ Pull Request „Bon: <Laden> <Datum>“. Der geöffnete Pull Request ist die Ben
 Offene Bon-PRs erscheinen unter „Wartet auf Verbuchung“. Nach dem Verbuchen wird der PR geschlossen und der Branch gelöscht.
 
 Der Zugangs-Schlüssel braucht dafür zusätzlich **Pull requests: Read and write** (neben Contents: Read and write).
+
+## Veröffentlichen & Ladezeit
+
+- **Veröffentlichen:** `.github/workflows/pages.yml` baut bei jedem Push auf `main` eine Kopie nach `_site`, verkleinert dort `js/*.js` und `css/style.css` (esbuild `--minify`) und stellt sie auf GitHub Pages. Klappt das Verkleinern nicht, geht die lesbare Fassung online. Lokal testen geht weiter direkt mit diesem Ordner.
+- **Version hochzählen:** bei jeder Änderung `CACHE = 'familie-vNNN'` in `sw.js` **und** alle `?v=NNN` in den HTML-Seiten gemeinsam erhöhen. Neue JS-Datei? Auch in die `JS`-Liste in `sw.js` eintragen.
+- **Service Worker (`sw.js`):** HTML netzwerk-zuerst ohne HTTP-Cache (Updates kommen sicher an). JS/CSS/Manifest mit `?v=` der aktuellen Version werden beim Installieren vorgeladen und dann aus dem Cache geliefert; Schriften/Bilder/Icons aus dem Cache. Registriert wird erst nach dem Laden; neu geladen wird die Seite nur bei einem Update, nicht beim allerersten Installieren.
+- **Daten schnell da:** `App.loadFile` holt jede Datei je Seite nur einmal gleichzeitig, fragt mit ETag (unverändert = 304) und merkt sich den letzten Stand im `localStorage` (`gh_raw_v1:<datei>`, nur auf dem Gerät). Start, Kalender, Rezepte, Finanzen, Merkzettel, Einkauf und Benachrichtigungen zeigen sofort diesen Stand und zeichnen nur neu, wenn der frische Stand anders ist.
+- **Messung:** `perf/messen.js` im Arbeitsordner (Slow 4G, iPhone-Viewport), Test `tests/schnellstart-playwright.js`.
