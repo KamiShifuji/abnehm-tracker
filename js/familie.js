@@ -155,7 +155,7 @@
       if (onUpdate) onUpdate(n);
     };
     tick();
-    const iv = setInterval(tick, 60 * 1000);
+    const iv = setInterval(() => { if (typeof document === 'undefined' || !document.hidden) tick(); }, 60 * 1000);   // im Hintergrund nicht rechnen; beim Zurückkommen zieht onVis nach
     const onVis = () => { if (typeof document === 'undefined' || document.visibilityState === 'visible') tick(); };
     if (typeof document !== 'undefined') document.addEventListener('visibilitychange', onVis);
     if (typeof window !== 'undefined') window.addEventListener('pageshow', tick);

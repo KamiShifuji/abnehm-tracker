@@ -1,9 +1,17 @@
-/* Service Worker der Familien-App: Push + HTML/JS/CSS netzwerk-zuerst (sonst bleibt auf dem iPhone eine alte Version im Cache). */
-const CACHE = 'familie-v233';
+/* Service Worker der Familien-App: Push + Offline/Schnellstart.
+   - HTML (und alles ohne passende Version): netzwerk-zuerst ohne HTTP-Cache, sonst bleibt auf dem iPhone eine alte Version hängen.
+   - JS/CSS/Manifest mit ?v=<diese Version>: aus dem Cache (beim Installieren vorgeladen). Jede neue Version hat eine neue
+     ?v=-Nummer in den HTML-Seiten UND hier in CACHE; dadurch holt die neue Seite neue Dateien, der neue SW lädt sie vor
+     und löscht beim Aktivieren den alten Cache. Darum CACHE und alle ?v= immer gemeinsam hochzählen.
+   - Bilder/Schriften/Icons: aus dem Cache, sonst Netz. */
+const CACHE = 'familie-v234';
+const VER = CACHE.replace(/^\D+/, '');
 
-const ASSETS = ['img/bg-hoch.webp', 'img/bg-quer.webp', 'fonts/orbitron-700.woff', 'fonts/rajdhani-600.woff', 'fonts/rajdhani-700.woff', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png', 'icons/apple-touch-icon.png'];
+const JS = ['app', 'benachrichtigungen', 'bon', 'einkaufsliste', 'einstellungen', 'familie', 'finanzen', 'heute', 'kalender', 'kami', 'merkzettel-zeit', 'merkzettel', 'panda', 'pin', 'push', 'recipes', 'rezepte', 'start', 'suche', 'tagebuch', 'verlauf', 'weekplan', 'woche'];
+const SHELL = ['css/style.css', 'manifest.webmanifest'].concat(JS.map(n => 'js/' + n + '.js')).map(u => u + '?v=' + VER);
+const ASSETS = ['img/bg-hoch.webp', 'fonts/orbitron-700.woff2', 'fonts/rajdhani-600.woff2', 'fonts/rajdhani-700.woff2', 'icons/icon-192.png', 'icons/icon-32.png'];
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => Promise.all(ASSETS.map(a => c.add(a).catch(() => {})))).catch(() => {}));
+  e.waitUntil(caches.open(CACHE).then(c => Promise.all(SHELL.concat(ASSETS).map(a => c.add(new Request(a, { cache: 'reload' })).catch(() => {})))).catch(() => {}));
   self.skipWaiting();
 });
 self.addEventListener('activate', e => e.waitUntil((async () => {
@@ -12,22 +20,21 @@ self.addEventListener('activate', e => e.waitUntil((async () => {
   await self.clients.claim();
 })()));
 
+async function ausCache(req) {
+  const hit = await caches.match(req);
+  if (hit) return hit;
+  const fresh = await fetch(req);
+  if (fresh && fresh.ok) { const copy = fresh.clone(); caches.open(CACHE).then(c => c.put(req, copy)).catch(() => {}); }
+  return fresh;
+}
 self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
   const path = url.pathname;
-  if (/\/(img|fonts|icons)\/[^/]+\.(webp|woff2?|png)$/.test(path)) {
-    e.respondWith((async () => {
-      const hit = await caches.match(req);
-      if (hit) return hit;
-      const fresh = await fetch(req);
-      if (fresh && fresh.ok) { const copy = fresh.clone(); caches.open(CACHE).then(c => c.put(req, copy)).catch(() => {}); }
-      return fresh;
-    })());
-    return;
-  }
+  if (/\/(img|fonts|icons)\/[^/]+\.(webp|woff2?|png)$/.test(path)) { e.respondWith(ausCache(req)); return; }
+  if (/\.(js|css|webmanifest)$/.test(path) && url.searchParams.get('v') === VER) { e.respondWith(ausCache(req)); return; }
   const netFirst = req.mode === 'navigate' || path.endsWith('/') || /\.(html|js|css|webmanifest)$/.test(path);
   if (!netFirst) return;
   e.respondWith((async () => {

@@ -88,13 +88,41 @@
     if (status === 404) return 'Daten nicht gefunden. Der Token hat evtl. keinen Zugriff auf das Daten-Repository „abnehm-tracker-daten“.';
     return 'GitHub-Fehler (' + status + '). Bitte später nochmal versuchen.';
   }
-  async function loadFile(path) {
+  /* Schneller laden: gleiche Datei nur 1× gleichzeitig holen (mehrere Module einer Seite teilen sich die Antwort),
+     ETag-Abfrage gegen den letzten Stand im localStorage (unverändert = 304, kaum Daten) und Sofort-Anzeige aus diesem Stand. */
+  const RAW_PFX = 'gh_raw_v1:', MEMO_MS = 3000, memo = {};
+  function rawGet(path) { try { const r = localStorage.getItem(RAW_PFX + path); return r ? JSON.parse(r) : null; } catch (e) { return null; } }
+  function rawSet(path, v) { try { localStorage.setItem(RAW_PFX + path, JSON.stringify(v)); } catch (e) {} }
+  /* zuletzt geladener Stand einer Datei (oder null) – für die Sofort-Anzeige, bevor die frische Antwort da ist */
+  function cachedFile(path) {
+    if (!getToken()) return null;
+    const c = rawGet(path);
+    try { return c && c.text ? JSON.parse(c.text) : null; } catch (e) { return null; }
+  }
+  async function fetchFile(path) {
+    const c = rawGet(path), h = headers();
+    if (c && c.etag && c.text) h['If-None-Match'] = c.etag;
     let r;
-    try { r = await fetch(apiUrl(path) + '?t=' + Date.now(), { headers: headers(), cache: 'no-store' }); }
+    try { r = await fetch(apiUrl(path) + '?t=' + Date.now(), { headers: h, cache: 'no-store' }); }
     catch (e) { throw new ApiError('Keine Internetverbindung.', 0); }
+    if (r.status === 304 && c && c.text) return { text: c.text, sha: c.sha };
     if (!r.ok) throw new ApiError(explain(r.status), r.status);
     const j = await r.json();
-    return { data: JSON.parse(b64dec(j.content)), sha: j.sha };
+    const text = b64dec(j.content);
+    rawSet(path, { etag: r.headers.get('ETag') || '', sha: j.sha, text });
+    return { text, sha: j.sha };
+  }
+  async function loadFile(path, fresh) {
+    const now = Date.now(), m = memo[path];
+    let p;
+    if (!fresh && m && (m.pending || now - m.t < MEMO_MS)) p = m.p;
+    else {
+      p = fetchFile(path);
+      const e = memo[path] = { p, t: now, pending: true };
+      p.then(() => { e.pending = false; e.t = Date.now(); }, () => { if (memo[path] === e) delete memo[path]; });
+    }
+    const { text, sha } = await p;
+    return { data: JSON.parse(text), sha };   // jede Aufruferin bekommt ihre eigene Kopie
   }
   async function load() {
     const r = await loadFile(CFG.path);
@@ -104,7 +132,7 @@
   async function updateFile(path, mutator, message, emptyFactory) {
     for (let attempt = 0; attempt < 4; attempt++) {
       let data, sha;
-      try { ({ data, sha } = await loadFile(path)); }
+      try { ({ data, sha } = await loadFile(path, true)); }
       catch (e) {
         if (e.status === 404 && emptyFactory) { data = emptyFactory(); sha = undefined; }
         else throw e;
@@ -116,7 +144,14 @@
       let r;
       try { r = await fetch(apiUrl(path), { method: 'PUT', headers: headers(), body: JSON.stringify(body) }); }
       catch (e) { throw new ApiError('Keine Internetverbindung.', 0); }
-      if (r.ok) return data;
+      if (r.ok) {
+        const text = JSON.stringify(data, null, 2) + '\n';
+        let nsha = '';
+        try { nsha = ((await r.clone().json()).content || {}).sha || ''; } catch (e) {}
+        rawSet(path, { etag: '', sha: nsha, text });   // neuer Stand sofort für die nächste Seite; ETag kommt beim nächsten Laden
+        delete memo[path];
+        return data;
+      }
       if (r.status === 409 || r.status === 422) { await new Promise(res => setTimeout(res, 300 * (attempt + 1))); continue; } // sha-Konflikt: neu laden und nochmal
       throw new ApiError(explain(r.status), r.status);
     }
@@ -525,11 +560,21 @@
       return { data: cached, source: 'local', error: e, pending: true };
     }
   }
+  /* Banner sofort aus dem letzten Stand auf diesem Gerät, nach dem frischen Laden ggf. ersetzen/entfernen */
   async function mountCheckinBanner() {
     const main = document.querySelector('main');
     if (!main) return;
-    let data;
-    try { data = (await loadJournal()).data; } catch (e) { data = emptyJournal(); }
+    const frisch = loadJournal().then(r => r.data, () => emptyJournal());
+    const vorab = getToken() ? readJournalCache() : null;
+    let alt = null;
+    if (vorab && vorab.entries) alt = checkinBanner(main, vorab, null);
+    const data = await frisch;
+    if (vorab && JSON.stringify(data) === JSON.stringify(vorab)) return;
+    checkinBanner(main, data, alt);
+  }
+  function checkinBanner(main, data, alt) {
+    const weg = () => { if (alt && alt.isConnected) alt.remove(); return null; };
+    if (!data || !data.entries) return weg();
     const now = viennaNow();
     const today = now.date;
     const yest = addDays(today, -1);
@@ -537,7 +582,7 @@
     const yEntry = data.entries[yest];
     const todayMiss = today >= JOURNAL_START && !journalComplete(tEntry, today);
     const yestMiss = yest >= JOURNAL_START && !journalComplete(yEntry, yest);
-    if (!todayMiss && !yestMiss) return;
+    if (!todayMiss && !yestMiss) return weg();
     const el = document.createElement('div');
     el.className = 'checkin-banner' + (todayMiss ? '' : ' is-yest');
     el.setAttribute('role', 'status');
@@ -559,7 +604,9 @@
     const href = todayMiss ? 'tagebuch.html' : 'tagebuch.html?date=' + yest;
     const label = todayMiss ? 'Jetzt ausfüllen' : 'Gestern nachtragen';
     el.innerHTML = `<div class="checkin-banner-text">${body}</div><a class="btn" href="${href}">${label}</a>`;
-    main.insertBefore(el, main.firstChild);
+    if (alt && alt.isConnected) { if (alt.outerHTML !== el.outerHTML) alt.replaceWith(el); else return alt; }
+    else main.insertBefore(el, main.firstChild);
+    return el;
   }
 
   /* ---------- UI ---------- */
@@ -770,16 +817,20 @@
     </div>`;
   }
 
-  /* Service Worker auf jeder Seite: neue Version kommt auch in der iPhone-PWA an. */
+  /* Service Worker auf jeder Seite: neue Version kommt auch in der iPhone-PWA an.
+     Registriert erst nach dem Laden (die Seite bekommt die Leitung zuerst). Neu laden nur bei einem Update,
+     nicht beim allerersten Installieren (da hat die Seite schon alles frisch vom Netz). */
   if (typeof navigator !== 'undefined' && 'serviceWorker' in navigator) {
-    navigator.serviceWorker.register('sw.js', { scope: './' }).catch(() => {});
+    const hatteSW = !!navigator.serviceWorker.controller;
+    const reg = () => navigator.serviceWorker.register('sw.js', { scope: './' }).catch(() => {});
+    if (document.readyState === 'complete') reg(); else window.addEventListener('load', reg, { once: true });
     let swReloading = false;
     navigator.serviceWorker.addEventListener('controllerchange', () => {
-      if (swReloading) return;
+      if (swReloading || !hatteSW) return;
       swReloading = true;
       location.reload();
     });
   }
 
-  window.App = { profile, fuelltCheckin, avatarHtml, ICONS, icon, APPS, setTabBadge, CFG, SLOTS, getToken, setToken, clearToken, viennaNow, addDays, addMon, dow, weekStart, diffDays, dm, dmy, wdShort, isoWeek, PERIODE_ERSTE, periodeRegel, periodeStart, periodeEnde, periodeVonDatum, periodeVonRechnung, periodeSpanne, periodeLabel, fmt1, sgn, esc, defaultSlot, isDue, load, update, loadFile, updateFile, saveEntry, find, parseWeight, dailyAverages, regression, summary, nav, ensureData, weekSlots, ApiError, emptyPlan, eatenKey, loadPlan, savePlan, readPlanCache, JOURNAL_PATH, JOURNAL_PENDING, JOURNAL_MISS_LABELS, STRESS_KEYS, STRESS_VALS, emptyJournal, raidRequired, requiredStress, parseTime, sleepHours, fmtHours, journalMissing, journalComplete, journalRequired, journalProgress, journalMissLabels, hasJournalContent, mergeJournalEntry, finalizeJournalEntry, cacheJournalEntry, loadJournal, saveJournal, saveJournalEntry, readJournalCache, readJournalPending, mountCheckinBanner, checkinProgressHtml, JOURNAL_START, WATER_GLASS, WATER_GOAL, waterLiters, fmtL, waterEntered, hasV2Fields, needsV2, v1Complete, STRESS_FACES, STRESS_TITLES, ENERGY_TITLES, wellbeingExpected, wellbeingFace, wellbeingTableHtml };
+  window.App = { profile, fuelltCheckin, avatarHtml, ICONS, icon, APPS, setTabBadge, CFG, SLOTS, getToken, setToken, clearToken, viennaNow, addDays, addMon, dow, weekStart, diffDays, dm, dmy, wdShort, isoWeek, PERIODE_ERSTE, periodeRegel, periodeStart, periodeEnde, periodeVonDatum, periodeVonRechnung, periodeSpanne, periodeLabel, fmt1, sgn, esc, defaultSlot, isDue, load, update, loadFile, updateFile, cachedFile, saveEntry, find, parseWeight, dailyAverages, regression, summary, nav, ensureData, weekSlots, ApiError, emptyPlan, eatenKey, loadPlan, savePlan, readPlanCache, JOURNAL_PATH, JOURNAL_PENDING, JOURNAL_MISS_LABELS, STRESS_KEYS, STRESS_VALS, emptyJournal, raidRequired, requiredStress, parseTime, sleepHours, fmtHours, journalMissing, journalComplete, journalRequired, journalProgress, journalMissLabels, hasJournalContent, mergeJournalEntry, finalizeJournalEntry, cacheJournalEntry, loadJournal, saveJournal, saveJournalEntry, readJournalCache, readJournalPending, mountCheckinBanner, checkinProgressHtml, JOURNAL_START, WATER_GLASS, WATER_GOAL, waterLiters, fmtL, waterEntered, hasV2Fields, needsV2, v1Complete, STRESS_FACES, STRESS_TITLES, ENERGY_TITLES, wellbeingExpected, wellbeingFace, wellbeingTableHtml };
 })();
