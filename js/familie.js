@@ -105,13 +105,14 @@
   /* ---------- Hinweise (Benachrichtigungen-Seite und Badges) ---------- */
   function finStatus(fin, now) {
     if (!fin || !fin.rechnungen) return null;
-    const mon = now.date.slice(0, 7);
+    const regel = A.periodeRegel(fin);
+    const mon = A.periodeVonDatum(now.date, regel);
     let le = 0, su = 0;
-    fin.rechnungen.filter(r => r.datum.startsWith(mon)).forEach(r => r.positionen.forEach(x => {
+    fin.rechnungen.filter(r => A.periodeVonRechnung(r, regel) === mon).forEach(r => r.positionen.forEach(x => {
       if (x.kategorie === 'lebensmittel') le += x.betrag; else if (x.kategorie === 'suess_alkohol') su += x.betrag;
     }));
     const b = Object.assign({ lebensmittel: 500, suess_alkohol: 100 }, fin.budgets || {}, (fin.budgets_monat || {})[mon] || {});
-    return { mon, le: Math.round(le * 100) / 100, su: Math.round(su * 100) / 100, bl: b.lebensmittel, bs: b.suess_alkohol, th: fin.warnschwelle || 0.8 };
+    return { mon, label: A.periodeLabel(mon, regel), span: A.periodeSpanne(mon, regel), le: Math.round(le * 100) / 100, su: Math.round(su * 100) / 100, bl: b.lebensmittel, bs: b.suess_alkohol, th: fin.warnschwelle || 0.8 };
   }
   const eur = n => n.toFixed(2).replace('.', ',') + ' €';
   /* liefert {alerts:[{level, icon, title, text, href}], termine:[occ], count} */

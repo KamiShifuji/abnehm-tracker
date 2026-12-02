@@ -37,7 +37,39 @@
     const wk = 1 + Math.round(((d - first) / 86400000 - 3 + ((first.getUTCDay() + 6) % 7)) / 7);
     return { year: d.getUTCFullYear(), week: wk };
   }
+  /* Budgetperiode: Monat M beginnt am 27. von M-1, am Sa/So am folgenden Montag. Alles vor der ersten Periode zählt zu dieser. */
+  const PERIODE_ERSTE = '2026-12';
+  const periodeRegel = data => Object.assign({ stichtag: 27, erste: PERIODE_ERSTE }, (data && data.periode_regel) || {});
+  const addMon = (m, n) => { let y = +m.slice(0, 4), mo = +m.slice(5, 7) - 1 + n; y += Math.floor(mo / 12); mo = ((mo % 12) + 12) % 12; return `${y}-${String(mo + 1).padStart(2, '0')}`; };
+  function periodeStart(ym, regel) {
+    const r = regel || { stichtag: 27 };
+    const prev = addMon(ym, -1) + '-' + String(r.stichtag || 27).padStart(2, '0');
+    const wd = P(prev).getUTCDay();
+    return wd === 6 ? addDays(prev, 2) : wd === 0 ? addDays(prev, 1) : prev;
+  }
+  function periodeEnde(ym, regel) { return addDays(periodeStart(addMon(ym, 1), regel), -1); }
+  function periodeVonDatum(iso, regel) {
+    const r = regel || { stichtag: 27, erste: PERIODE_ERSTE };
+    const erste = r.erste || PERIODE_ERSTE, cur = iso.slice(0, 7);
+    const p = iso >= periodeStart(addMon(cur, 1), r) ? addMon(cur, 1) : iso >= periodeStart(cur, r) ? cur : addMon(cur, -1);
+    return p < erste ? erste : p;
+  }
+  function periodeVonRechnung(r, regel) {
+    const erste = (regel && regel.erste) || PERIODE_ERSTE;
+    if (r && /^\d{4}-\d{2}$/.test(r.periode || '')) return r.periode < erste ? erste : r.periode;
+    return periodeVonDatum((r && r.datum) || '', regel);
+  }
+  function periodeSpanne(ym, regel) {
+    const a = periodeStart(ym, regel), b = periodeEnde(ym, regel);
+    const fmt = (s, y) => `${+s.slice(8, 10)}.${+s.slice(5, 7)}.` + (y ? s.slice(0, 4) : '');
+    return a.slice(0, 4) !== b.slice(0, 4) ? `${fmt(a, 1)}–${fmt(b, 1)}` : `${fmt(a)}–${fmt(b)}`;
+  }
+  function periodeLabel(ym, regel) {
+    const MONL = ['Jänner', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
+    return `${MONL[+ym.slice(5, 7) - 1]} ${ym.slice(0, 4)} (${periodeSpanne(ym, regel)})`;
+  }
   const fmt1 = n => (Math.round(n * 10) / 10).toFixed(1).replace('.', ',');
+
   const sgn = n => (n > 0 ? '+' : n < 0 ? '−' : '±') + fmt1(Math.abs(n));
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const defaultSlot = now => (now.minutes < 14 * 60 ? 'morgens' : 'abends');
@@ -746,5 +778,5 @@
     });
   }
 
-  window.App = { profile, fuelltCheckin, avatarHtml, ICONS, icon, APPS, setTabBadge, CFG, SLOTS, getToken, setToken, clearToken, viennaNow, addDays, dow, weekStart, diffDays, dm, dmy, wdShort, isoWeek, fmt1, sgn, esc, defaultSlot, isDue, load, update, loadFile, updateFile, saveEntry, find, parseWeight, dailyAverages, regression, summary, nav, ensureData, weekSlots, ApiError, emptyPlan, eatenKey, loadPlan, savePlan, readPlanCache, JOURNAL_PATH, JOURNAL_PENDING, JOURNAL_MISS_LABELS, STRESS_KEYS, STRESS_VALS, emptyJournal, raidRequired, requiredStress, parseTime, sleepHours, fmtHours, journalMissing, journalComplete, journalRequired, journalProgress, journalMissLabels, hasJournalContent, mergeJournalEntry, finalizeJournalEntry, cacheJournalEntry, loadJournal, saveJournal, saveJournalEntry, readJournalCache, readJournalPending, mountCheckinBanner, checkinProgressHtml, JOURNAL_START, WATER_GLASS, WATER_GOAL, waterLiters, fmtL, waterEntered, hasV2Fields, needsV2, v1Complete, STRESS_FACES, STRESS_TITLES, ENERGY_TITLES, wellbeingExpected, wellbeingFace, wellbeingTableHtml };
+  window.App = { profile, fuelltCheckin, avatarHtml, ICONS, icon, APPS, setTabBadge, CFG, SLOTS, getToken, setToken, clearToken, viennaNow, addDays, addMon, dow, weekStart, diffDays, dm, dmy, wdShort, isoWeek, PERIODE_ERSTE, periodeRegel, periodeStart, periodeEnde, periodeVonDatum, periodeVonRechnung, periodeSpanne, periodeLabel, fmt1, sgn, esc, defaultSlot, isDue, load, update, loadFile, updateFile, saveEntry, find, parseWeight, dailyAverages, regression, summary, nav, ensureData, weekSlots, ApiError, emptyPlan, eatenKey, loadPlan, savePlan, readPlanCache, JOURNAL_PATH, JOURNAL_PENDING, JOURNAL_MISS_LABELS, STRESS_KEYS, STRESS_VALS, emptyJournal, raidRequired, requiredStress, parseTime, sleepHours, fmtHours, journalMissing, journalComplete, journalRequired, journalProgress, journalMissLabels, hasJournalContent, mergeJournalEntry, finalizeJournalEntry, cacheJournalEntry, loadJournal, saveJournal, saveJournalEntry, readJournalCache, readJournalPending, mountCheckinBanner, checkinProgressHtml, JOURNAL_START, WATER_GLASS, WATER_GOAL, waterLiters, fmtL, waterEntered, hasV2Fields, needsV2, v1Complete, STRESS_FACES, STRESS_TITLES, ENERGY_TITLES, wellbeingExpected, wellbeingFace, wellbeingTableHtml };
 })();

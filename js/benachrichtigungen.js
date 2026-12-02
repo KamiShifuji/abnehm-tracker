@@ -20,7 +20,7 @@
   html += `<h2 class="res-h">Zu erledigen <span>${n.alerts.length}</span></h2>`;
   html += n.alerts.length ? `<div class="res-list">${n.alerts.map(alertRow).join('')}</div>` : `<div class="card ok"><b>Alles erledigt 🎉</b><p class="small" style="margin:.3rem 0 0">Kein offenes Gewicht, Budget im grünen Bereich.</p></div>`;
   if (n.fin && !n.alerts.some(a => a.icon === 'euro')) {
-    html += `<p class="small res-hint">💶 Budget ${Fam.MON[+n.fin.mon.slice(5, 7) - 1]}: Lebensmittel ${Fam.eur(n.fin.le)} von ${Fam.eur(n.fin.bl)} · Süßes ${Fam.eur(n.fin.su)} von ${Fam.eur(n.fin.bs)}</p>`;
+    html += `<p class="small res-hint">💶 Budget ${A.esc(n.fin.label || Fam.MON[+n.fin.mon.slice(5, 7) - 1])}: Lebensmittel ${Fam.eur(n.fin.le)} von ${Fam.eur(n.fin.bl)} · Süßes ${Fam.eur(n.fin.su)} von ${Fam.eur(n.fin.bs)}</p>`;
   }
   html += `<h2 class="res-h">Termine – nächste 14 Tage <span>${n.termine.length}</span></h2>`;
   if (!n.termine.length) html += `<div class="card"><p class="small" style="margin:0">Keine Termine. <a href="kalender.html">Termin eintragen</a></p></div>`;

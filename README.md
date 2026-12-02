@@ -24,7 +24,7 @@ Alle Nährwertangaben sind Schätzungen. Kein Ersatz für ärztliche Beratung.
 
 ## Finanzen
 
-`finanzen.html` zeigt die Lebensmittel-Ausgaben pro Monat (Budget 500 € Lebensmittel + 100 € Süßes & Alkohol, eigene Tabelle für Unsicheres) aus `finanzen.json` im **privaten** Daten-Repo. In diesem Repo liegen keine Rechnungsdaten. Welche Listen-Artikel schon gekauft sind, kommt aus `einkauf_status.json` (ebenfalls privat).
+`finanzen.html` zeigt die Lebensmittel-Ausgaben pro Budgetmonat (500 € Lebensmittel + 100 € Süßes & Alkohol, eigene Tabelle für Unsicheres) aus `finanzen.json` im **privaten** Daten-Repo. Ein Budgetmonat beginnt am 27. des Vormonats; fällt der 27. auf ein Wochenende, am folgenden Montag (z. B. Dezember 2026 = 27.11.–27.12.). In diesem Repo liegen keine Rechnungsdaten. Welche Listen-Artikel schon gekauft sind, kommt aus `einkauf_status.json` (ebenfalls privat).
 
 ## Kalender
 
