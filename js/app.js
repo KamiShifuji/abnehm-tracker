@@ -629,7 +629,9 @@
     settings: '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',
     back: '<path d="M15 5l-7 7 7 7"/>',
     mic: '<rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3M8.5 21h7"/>',
-    plus: '<path d="M12 5v14M5 12h14"/>'
+    plus: '<path d="M12 5v14M5 12h14"/>',
+    gear: '<circle cx="12" cy="12" r="3"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/><circle cx="12" cy="12" r="6.2"/>',
+    pet: '<path d="M6.5 9.5 5 3.8l4.6 3.1M17.5 9.5 19 3.8l-4.6 3.1"/><path d="M4.5 13.5a7.5 6.8 0 0 0 15 0 7.5 6.8 0 0 0-15 0z"/><path d="M9.3 13v.6M14.7 13v.6M10.6 16.4a2 2 0 0 0 2.8 0"/>'
   };
   const icon = name => SVG(ICONS[name] || '');
   /* alle Unterseiten der Familien-App (auch für Start und Suche) */
@@ -642,9 +644,11 @@
     { id: 'einkauf', href: 'einkaufsliste.html', label: 'Einkauf', title: 'Einkaufsliste', icon: 'cart', color: '#FF9F0A', words: 'einkauf einkaufsliste hofer billa spar liste' },
     { id: 'finanzen', href: 'finanzen.html', label: 'Finanzen', title: 'Finanzen', icon: 'euro', color: '#34C759', words: 'finanzen geld budget rechnung bon ausgaben kosten' },
     { id: 'woche', href: 'woche.html', label: 'Woche', title: 'Wochenübersicht', icon: 'week', color: '#5E5CE6', words: 'woche wochenübersicht wiegungen tageswerte' },
-    { id: 'einstellungen', href: 'einstellungen.html', label: 'Einstellungen', title: 'Profil & Einstellungen', icon: 'settings', color: '#8E8E93', words: 'einstellungen profil token zugang' }
+    { id: 'kiko', href: 'tamagotchi.html', label: 'Kiko', title: 'Kiko – Tamagotchi', icon: 'pet', color: '#2CF5A0', words: 'tamagotchi kiko haustier pet spiel füttern spielen chibi anime' },
+    { id: 'einstellungen', href: 'einstellungen.html', label: 'Einstellungen', title: 'Profil & Einstellungen', icon: 'gear', color: '#8E8E93', words: 'einstellungen profil token zugang abmelden push', tab: true }
   ];
-  const TABS = [['index.html', 'start', 'home', 'Start'], ['suche.html', 'suche', 'search', 'Suchen'], ['benachrichtigungen.html', 'mitteilungen', 'bell', 'Benachrichtigungen'], ['einstellungen.html', 'einstellungen', 'user', 'Profil']];
+  /* Tab-Leiste unten (seit 02.12.2026 mit Kiko und Einstellungen; Einstellungen ist dafür nicht mehr im App-Raster) */
+  const TABS = [['index.html', 'start', 'home', 'Start'], ['suche.html', 'suche', 'search', 'Suchen'], ['tamagotchi.html', 'kiko', 'pet', 'Kiko'], ['benachrichtigungen.html', 'mitteilungen', 'bell', 'Mitteilungen'], ['einstellungen.html', 'einstellungen', 'gear', 'Einstellungen']];
   const profile = () => (window.Profil && window.Profil.get()) || null;
   const fuelltCheckin = () => { const p = profile(); return !p || p.id === 'conny'; };
   const avatarHtml = (p, cls) => p ? `<span class="avatar ${cls || ''}" style="--c:${p.color}" aria-hidden="true">${esc(p.name[0])}</span>` : '';
@@ -664,10 +668,12 @@
       document.title = CONNY_PAGES[active][1] + ' · Familie';
     }
     const n = document.createElement('nav'); n.className = 'tabs apptabs'; n.setAttribute('aria-label', 'Hauptmenü');
-    n.innerHTML = TABS.map(t => `<a href="${t[0]}" class="${t[1] === active ? 'on' : ''}" data-tab="${t[1]}" ${t[1] === active ? 'aria-current="page"' : ''}>${t[1] === 'einstellungen' && me ? avatarHtml(me) : icon(t[2])}<span class="lbl">${t[1] === 'einstellungen' && me ? esc(me.name) : t[3]}</span><i class="tab-badge" hidden></i></a>`).join('');
+    /* Einstellungen: Zahnrad mit kleinem Profil-Punkt (Buchstabe), damit man sieht, wer angemeldet ist */
+    n.innerHTML = TABS.map(t => `<a href="${t[0]}" class="${t[1] === active ? 'on' : ''}" data-tab="${t[1]}" ${t[1] === active ? 'aria-current="page"' : ''}><span class="tab-ic">${icon(t[2])}${t[1] === 'einstellungen' && me ? avatarHtml(me, 'tab-av') : ''}</span><span class="lbl">${t[3]}</span><i class="tab-badge" hidden></i></a>`).join('');
     document.body.appendChild(n);
     document.body.classList.add('has-bar');
-    if (!['start', 'suche', 'mitteilungen'].includes(active)) {
+    if (active !== 'kiko') { const k = Kiko.read(); if (k) setTabBadge('kiko', Kiko.needs(Kiko.tick(k)) ? '!' : 0); }
+    if (!['start', 'suche', 'mitteilungen', 'kiko', 'einstellungen'].includes(active)) {
       const title = (document.title.split(' · ')[0] || '').trim();
       const bar = document.createElement('header'); bar.className = 'appbar';
       bar.innerHTML = `<a class="appbar-back" href="index.html" aria-label="Zurück zum Start">${icon('back')}<span>Start</span></a><span class="appbar-title">${esc(title)}</span><span class="appbar-sp"></span>`;
@@ -680,8 +686,40 @@
   function setTabBadge(tab, n) {
     const b = document.querySelector(`nav.apptabs a[data-tab="${tab}"] .tab-badge`);
     if (!b) return;
-    if (n > 0) { b.textContent = n > 9 ? '9+' : String(n); b.hidden = false; } else b.hidden = true;
+    if (typeof n === 'string' && n) { b.textContent = n; b.hidden = false; }
+    else if (n > 0) { b.textContent = n > 9 ? '9+' : String(n); b.hidden = false; } else b.hidden = true;
   }
+  /* ---------- Kiko (Tamagotchi): Werte pro Profil nur auf diesem Gerät (localStorage), keine Gesundheitsdaten ---------- */
+  const Kiko = (function () {
+    const KEY = 'familie_kiko_v1:';
+    const STATS = ['hunger', 'laune', 'energie', 'sauber'];
+    /* Abnahme pro Stunde (wach); im Schlaf lädt Energie, Hunger sinkt langsamer */
+    const RATE = { hunger: 5, laune: 3.5, energie: 3, sauber: 2 };
+    const MAX_H = 48, MIN = 4;   // nach langer Pause nicht ins Bodenlose, Kiko „stirbt“ nie
+    const key = () => KEY + ((profile() && profile().id) || 'gast');
+    const clamp = v => Math.max(0, Math.min(100, v));
+    function fresh() { const t = Date.now(); return { v: 1, hunger: 80, laune: 80, energie: 90, sauber: 90, schlaf: false, zuletzt: t, geboren: t, xp: 0, bonus: {}, log: [] }; }
+    function read() { try { const r = localStorage.getItem(key()); return r ? Object.assign(fresh(), JSON.parse(r)) : null; } catch (e) { return null; } }
+    function write(s) { try { localStorage.setItem(key(), JSON.stringify(s)); } catch (e) {} return s; }
+    function tick(s, now) {
+      now = now || Date.now();
+      const h = Math.min(MAX_H, Math.max(0, (now - (s.zuletzt || now)) / 3600000));
+      if (h > 0) {
+        if (s.schlaf) {
+          s.energie = clamp(s.energie + 14 * h);
+          s.hunger = Math.max(Math.min(s.hunger, MIN), s.hunger - RATE.hunger * 0.4 * h);
+          s.sauber = Math.max(Math.min(s.sauber, MIN), s.sauber - RATE.sauber * 0.3 * h);
+        } else {
+          STATS.forEach(k => { s[k] = Math.max(Math.min(s[k], MIN), s[k] - RATE[k] * h); });
+          if (s.hunger < 25 || s.sauber < 25) s.laune = Math.max(Math.min(s.laune, MIN), s.laune - 2 * h);
+        }
+      }
+      s.zuletzt = now;
+      return s;
+    }
+    const needs = s => !s.schlaf && (s.hunger < 30 || s.laune < 30 || s.energie < 20 || s.sauber < 30);
+    return { read, write, tick, needs, fresh, clamp, STATS };
+  })();
   function setupCard() {
     return `<div class="card warn"><h2>Willkommen! Einmal einrichten 🔑</h2>
       <p>Damit deine Gewichte sicher gespeichert werden, braucht diese Seite einmalig einen Zugangs-Schlüssel (Token). Das dauert ca. 3 Minuten.</p>
@@ -833,5 +871,5 @@
     });
   }
 
-  window.App = { profile, fuelltCheckin, avatarHtml, ICONS, icon, APPS, setTabBadge, CFG, SLOTS, getToken, setToken, clearToken, viennaNow, addDays, addMon, dow, weekStart, diffDays, dm, dmy, wdShort, isoWeek, PERIODE_ERSTE, periodeRegel, periodeStart, periodeEnde, periodeVonDatum, periodeVonRechnung, periodeSpanne, periodeLabel, fmt1, sgn, esc, defaultSlot, isDue, load, update, loadFile, updateFile, cachedFile, saveEntry, find, parseWeight, dailyAverages, regression, summary, nav, ensureData, weekSlots, ApiError, emptyPlan, eatenKey, loadPlan, savePlan, readPlanCache, JOURNAL_PATH, JOURNAL_PENDING, JOURNAL_MISS_LABELS, STRESS_KEYS, STRESS_VALS, emptyJournal, raidRequired, requiredStress, parseTime, sleepHours, fmtHours, journalMissing, journalComplete, journalRequired, journalProgress, journalMissLabels, hasJournalContent, mergeJournalEntry, finalizeJournalEntry, cacheJournalEntry, loadJournal, saveJournal, saveJournalEntry, readJournalCache, readJournalPending, mountCheckinBanner, checkinProgressHtml, JOURNAL_START, WATER_GLASS, WATER_GOAL, waterLiters, fmtL, waterEntered, hasV2Fields, needsV2, v1Complete, STRESS_FACES, STRESS_TITLES, ENERGY_TITLES, wellbeingExpected, wellbeingFace, wellbeingTableHtml };
+  window.App = { Kiko, profile, fuelltCheckin, avatarHtml, ICONS, icon, APPS, setTabBadge, CFG, SLOTS, getToken, setToken, clearToken, viennaNow, addDays, addMon, dow, weekStart, diffDays, dm, dmy, wdShort, isoWeek, PERIODE_ERSTE, periodeRegel, periodeStart, periodeEnde, periodeVonDatum, periodeVonRechnung, periodeSpanne, periodeLabel, fmt1, sgn, esc, defaultSlot, isDue, load, update, loadFile, updateFile, cachedFile, saveEntry, find, parseWeight, dailyAverages, regression, summary, nav, ensureData, weekSlots, ApiError, emptyPlan, eatenKey, loadPlan, savePlan, readPlanCache, JOURNAL_PATH, JOURNAL_PENDING, JOURNAL_MISS_LABELS, STRESS_KEYS, STRESS_VALS, emptyJournal, raidRequired, requiredStress, parseTime, sleepHours, fmtHours, journalMissing, journalComplete, journalRequired, journalProgress, journalMissLabels, hasJournalContent, mergeJournalEntry, finalizeJournalEntry, cacheJournalEntry, loadJournal, saveJournal, saveJournalEntry, readJournalCache, readJournalPending, mountCheckinBanner, checkinProgressHtml, JOURNAL_START, WATER_GLASS, WATER_GOAL, waterLiters, fmtL, waterEntered, hasV2Fields, needsV2, v1Complete, STRESS_FACES, STRESS_TITLES, ENERGY_TITLES, wellbeingExpected, wellbeingFace, wellbeingTableHtml };
 })();

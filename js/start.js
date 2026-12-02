@@ -6,7 +6,7 @@
   const grid = document.getElementById('grid'), widget = document.getElementById('widget');
   const badges = {};
   function drawGrid() {
-    grid.innerHTML = A.APPS.map(a => {
+    grid.innerHTML = A.APPS.filter(a => !a.tab).map(a => {
       const b = badges[a.id];
       return `<a class="app" href="${a.href}" data-app="${a.id}" aria-label="${A.esc(a.title + (b ? ' – ' + b.aria : ''))}">
         <span class="app-ic" style="--c:${a.color}">${A.icon(a.icon)}${b ? `<i class="app-badge ${b.cls || ''}">${A.esc(b.txt)}</i>` : ''}</span>

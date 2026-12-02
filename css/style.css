@@ -1280,3 +1280,73 @@ nav.tabs.apptabs a .avatar,
   text-shadow:none;
   -webkit-font-smoothing:antialiased
 }
+
+/* ---------- Tab-Leiste: 5 Tabs (Start, Suchen, Kiko, Mitteilungen, Einstellungen) ---------- */
+nav.tabs.apptabs a .tab-ic{position:relative;display:grid;place-items:center;width:28px;height:26px}
+nav.tabs.apptabs a .tab-ic .tab-av{position:absolute;right:-7px;bottom:-4px;width:15px;height:15px;font-size:.55rem;font-family:system-ui,-apple-system,sans-serif;line-height:1;border:1.5px solid #060b10;box-shadow:0 0 6px rgba(0,0,0,.6)}
+nav.tabs.apptabs a{padding:4px 0;font-size:.68rem}
+@media (max-width:400px){nav.tabs.apptabs a{font-size:.6rem;letter-spacing:0}nav.tabs.apptabs a svg{width:23px;height:23px}}
+@media (max-width:350px){nav.tabs.apptabs a{font-size:.54rem}}
+@media (min-width:760px){nav.tabs.apptabs a{min-width:110px}}
+
+/* ---------- Kiko (Tamagotchi) ---------- */
+.page-kiko{max-width:520px;margin:0 auto}
+.kiko-hud{position:relative;border-radius:22px;padding:12px 12px 14px;background:linear-gradient(180deg,rgba(8,26,32,.82),rgba(5,12,17,.9));border:1px solid rgba(44,245,160,.4);box-shadow:0 0 24px rgba(44,245,160,.18),inset 0 0 30px rgba(53,216,255,.06);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.kiko-top{display:flex;align-items:center;justify-content:space-between;gap:8px;font-family:var(--font-hud);font-size:.72rem;letter-spacing:.12em;color:var(--cyan)}
+.kiko-name{color:var(--ink);text-shadow:0 0 10px rgba(44,245,160,.6);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kiko-lv{padding:3px 8px;border:1px solid rgba(53,216,255,.5);border-radius:8px;background:rgba(53,216,255,.08)}
+.kiko-room{position:relative;margin:10px 0 12px;height:clamp(250px,62vw,320px);border-radius:16px;overflow:hidden;
+  background:radial-gradient(ellipse at 50% 85%,rgba(44,245,160,.22),transparent 60%),linear-gradient(180deg,#0b2430 0%,#071820 60%,#06121a 100%);border:1px solid rgba(53,216,255,.25);transition:filter .6s ease}
+.kiko-room::before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(53,216,255,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(53,216,255,.07) 1px,transparent 1px);background-size:22px 22px;pointer-events:none}
+.kiko-floor{position:absolute;left:50%;bottom:16px;width:52%;height:22px;margin-left:-26%;border-radius:50%;background:radial-gradient(ellipse,rgba(44,245,160,.55),rgba(44,245,160,0) 70%);animation:kikoGlow 3s ease-in-out infinite}
+.kiko-room.is-night{background:radial-gradient(ellipse at 50% 85%,rgba(120,90,255,.2),transparent 60%),linear-gradient(180deg,#0a1230,#070c1e 70%)}
+.kiko-room.is-dark{filter:brightness(.42) saturate(.7)}
+.kiko-room.is-dark .kiko-bubble{filter:brightness(2)}
+.kiko-char{position:absolute;left:50%;bottom:22px;width:min(64%,260px);height:auto;margin:0;padding:0;transform:translateX(-50%);background:none!important;border:0!important;box-shadow:none!important;min-height:0;cursor:pointer;-webkit-tap-highlight-color:transparent;z-index:2}
+.kiko-char img{display:block;width:100%;height:auto;max-height:clamp(210px,54vw,270px);object-fit:contain;filter:drop-shadow(0 0 10px rgba(44,245,160,.35));transform-origin:50% 100%;animation:kikoBob 2.6s ease-in-out infinite,kikoBlink 5.5s infinite}
+.kiko-char[data-pose=sleep] img{animation:kikoBreath 4s ease-in-out infinite}
+.kiko-char[data-pose=happy] img,.kiko-char[data-pose=play] img{animation:kikoHop .7s ease-in-out infinite}
+.kiko-char[data-pose=eat] img{animation:kikoChew .5s ease-in-out infinite}
+.kiko-char[data-pose=sad] img{animation:kikoBreath 3.5s ease-in-out infinite;filter:drop-shadow(0 0 8px rgba(53,140,255,.35)) saturate(.85)}
+.kiko-char:active img{transform:scale(.96)}
+.kiko-bubble{position:absolute;left:50%;top:10px;z-index:3;max-width:86%;transform:translate(-50%,-6px) scale(.9);opacity:0;padding:8px 13px;border-radius:14px;background:rgba(236,255,248,.95);color:#06201a;font-weight:700;font-size:.92rem;line-height:1.25;text-align:center;box-shadow:0 0 16px rgba(44,245,160,.45);transition:opacity .25s ease,transform .25s ease;pointer-events:none}
+.kiko-bubble::after{content:"";position:absolute;left:50%;bottom:-7px;margin-left:-7px;border:7px solid transparent;border-bottom:0;border-top-color:rgba(236,255,248,.95)}
+.kiko-bubble.show{opacity:1;transform:translate(-50%,0) scale(1)}
+.kiko-fx{position:absolute;inset:0;pointer-events:none;z-index:3}
+.kiko-fx span{position:absolute;bottom:35%;font-size:1.3rem;animation:kikoFloat 1.6s ease-out forwards;opacity:0}
+.kiko-dust{position:absolute;left:50%;bottom:18px;width:60%;margin-left:-30%;height:40px;z-index:3;pointer-events:none}
+.kiko-dust i{position:absolute;bottom:0;width:22px;height:14px;border-radius:50%;background:rgba(160,170,160,.55);box-shadow:8px -4px 0 -2px rgba(160,170,160,.45);animation:kikoBreath 3s ease-in-out infinite}
+.kiko-dust i:nth-child(1){left:4%}.kiko-dust i:nth-child(2){right:6%}.kiko-dust i:nth-child(3){left:46%;bottom:-6px}
+.kiko-orb{position:absolute;z-index:4;width:46px;height:46px;min-height:0;margin:-23px 0 0 -23px;padding:0;border-radius:50%;border:0!important;background:radial-gradient(circle at 35% 35%,#eafff5,#2cf5a0 45%,rgba(44,245,160,.1) 72%)!important;box-shadow:0 0 18px #2cf5a0!important;animation:kikoOrb 1.4s ease-out forwards;cursor:pointer;touch-action:manipulation}
+.kiko-orb.c{background:radial-gradient(circle at 35% 35%,#f0fdff,#35d8ff 45%,rgba(53,216,255,.1) 72%)!important;box-shadow:0 0 18px #35d8ff!important}
+.kiko-orb.pop{animation:kikoPop .25s ease-out forwards}
+.kiko-stats{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px}
+.kiko-stat{display:grid;grid-template-columns:1fr auto;align-items:center;gap:3px 8px;min-width:0}
+.ks-l{font-size:.82rem;font-weight:700;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kiko-stat b{font-family:var(--font-hud);font-size:.75rem;color:var(--ink)}
+.ks-bar{grid-column:1/-1;height:9px;border-radius:6px;background:rgba(20,48,58,.8);border:1px solid #1f4650;overflow:hidden}
+.ks-bar i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,#0a7f5e,var(--neon),var(--cyan));box-shadow:0 0 10px rgba(44,245,160,.5);transition:width .5s ease}
+.kiko-stat.mid .ks-bar i{background:linear-gradient(90deg,#8a7a1a,#f5d32c)}
+.kiko-stat.low .ks-bar i{background:linear-gradient(90deg,#8a2a3a,#ff5f86);box-shadow:0 0 10px rgba(255,95,134,.5)}
+.kiko-stat.low b{color:#ff8aa3}
+.kiko-bonus{margin:12px 0 0;font-size:.85rem;color:var(--ok-ink)}
+.kiko-bonus small{display:block;color:var(--muted);font-size:.76rem;margin-top:2px}
+.kiko-actions,.kiko-snacks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:12px 0 0}
+.kiko-actions button,.kiko-snacks button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;margin:0;padding:8px 2px;min-height:62px;font-size:.8rem;line-height:1.1;white-space:nowrap}
+.kiko-actions button span,.kiko-snacks button span{font-size:1.45rem;line-height:1}
+.kiko-actions button:disabled{opacity:.4}
+.kiko-snacks{padding:10px;border-radius:16px;background:rgba(5,12,17,.75);border:1px dashed rgba(44,245,160,.45)}
+.kiko-snacks button{background:rgba(20,48,58,.85)!important;border:1px solid #2a5a66!important;box-shadow:none!important}
+.kiko-game{margin:12px 0 0;padding:10px 12px;border-radius:14px;text-align:center;background:rgba(53,216,255,.08);border:1px solid rgba(53,216,255,.4);font-weight:700}
+.kiko-note{text-align:center;margin-top:14px}
+@media (max-width:360px){.kiko-actions button,.kiko-snacks button{font-size:.7rem}.kiko-stats{gap:7px 9px}}
+@keyframes kikoBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+@keyframes kikoBlink{0%,95%,100%{scale:1 1}97%{scale:1.03 .96}}
+@keyframes kikoBreath{0%,100%{transform:scale(1,1)}50%{transform:scale(1.02,.98)}}
+@keyframes kikoHop{0%,100%{transform:translateY(0) scale(1,1)}40%{transform:translateY(-14px) scale(.98,1.03)}80%{transform:translateY(0) scale(1.03,.97)}}
+@keyframes kikoChew{0%,100%{transform:scale(1,1)}50%{transform:scale(1.03,.97)}}
+@keyframes kikoFloat{0%{opacity:0;transform:translateY(0) scale(.6)}20%{opacity:1}100%{opacity:0;transform:translateY(-120px) scale(1.2)}}
+@keyframes kikoGlow{0%,100%{opacity:.7}50%{opacity:1}}
+@keyframes kikoOrb{0%{transform:scale(.2);opacity:0}20%{transform:scale(1);opacity:1}80%{opacity:1}100%{transform:scale(.6);opacity:0}}
+@keyframes kikoPop{to{transform:scale(1.8);opacity:0}}
+@media (prefers-reduced-motion:reduce){.kiko-char img,.kiko-floor,.kiko-dust i{animation:none!important}}

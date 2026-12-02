@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#060b10">
+<link rel="manifest" href="manifest.webmanifest?v=236">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/icon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Familie"><meta name="application-name" content="Familie">
+<title>Kiko · Familie</title><link rel="preconnect" href="https://api.github.com" crossorigin><link rel="preload" as="image" href="img/kiko-idle.webp"><link rel="stylesheet" href="css/style.css?v=236"><script src="js/pin.js?v=236"></script></head><body class="is-tab has-bar">
+<header class="homebar"><span class="homebar-sp"></span><h1>Kiko</h1><span class="homebar-sp"></span></header><main class="page-kiko">
+<section class="kiko-hud" aria-label="Kiko">
+  <div class="kiko-top"><span class="kiko-lv" id="lv">LV 1</span><span class="kiko-name" id="who">Kiko</span><span class="kiko-age" id="age">Tag 1</span></div>
+  <div class="kiko-room" id="room">
+    <div class="kiko-bubble" id="bubble" role="status" aria-live="polite"></div>
+    <button type="button" class="kiko-char" id="char" aria-label="Kiko streicheln"><img id="img" src="img/kiko-idle.webp" alt="Kiko" width="300" height="300" decoding="async"></button>
+    <div class="kiko-fx" id="fx" aria-hidden="true"></div>
+    <div class="kiko-dust" id="dust" aria-hidden="true"></div>
+    <div class="kiko-floor" aria-hidden="true"></div>
+  </div>
+  <div class="kiko-stats" id="stats"></div>
+  <p class="kiko-bonus" id="bonus" hidden></p>
+</section>
+<div class="kiko-actions" id="actions">
+  <button type="button" data-a="feed"><span>🍡</span>Füttern</button>
+  <button type="button" data-a="play"><span>✨</span>Spielen</button>
+  <button type="button" data-a="wash"><span>🫧</span>Waschen</button>
+  <button type="button" data-a="sleep" id="sleepbtn"><span>🌙</span>Licht aus</button>
+</div>
+<div class="kiko-snacks" id="snacks" hidden></div>
+<div class="kiko-game" id="game" hidden></div>
+<p class="small kiko-note">Kiko lebt auf diesem Gerät (jedes Profil hat seinen eigenen Kiko). Streicheln: einfach auf Kiko tippen.</p>
+</main>
+<script src="js/app.js?v=236"></script><script src="js/tamagotchi.js?v=236"></script></body></html>
