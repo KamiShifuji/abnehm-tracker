@@ -1194,3 +1194,89 @@ nav.tabs.apptabs a.on svg,nav.tabs a.on svg{
   filter:drop-shadow(0 0 6px rgba(44,245,160,.85))
 }
 .homebar-logo svg{filter:drop-shadow(0 0 4px var(--neon));color:var(--pri-d)}
+
+
+/* ===================================================================
+   v235: iOS-Safe-Area für Header und Tab-Leiste, Datumsfelder in der
+   Karte, Profil-Buchstabe mit Systemschrift und Grid (mittig unabhängig von der Engine).
+   body.has-bar: der Header übernimmt das obere Inset, damit die Leiste
+   unter die Statusleiste reicht und der Inhalt nicht darunter rutscht.
+   =================================================================== */
+body.has-bar{padding-top:0}
+.homebar{
+  padding-top:calc(10px + env(safe-area-inset-top, 0px));
+  padding-left:max(16px, env(safe-area-inset-left, 0px));
+  padding-right:max(16px, env(safe-area-inset-right, 0px))
+}
+.appbar{
+  padding-top:calc(6px + env(safe-area-inset-top, 0px));
+  padding-left:max(10px, env(safe-area-inset-left, 0px));
+  padding-right:max(10px, env(safe-area-inset-right, 0px))
+}
+main{
+  padding-left:max(16px, env(safe-area-inset-left, 0px));
+  padding-right:max(16px, env(safe-area-inset-right, 0px))
+}
+nav.tabs{
+  padding-left:max(0px, env(safe-area-inset-left, 0px));
+  padding-right:max(0px, env(safe-area-inset-right, 0px));
+  padding-bottom:max(8px, env(safe-area-inset-bottom, 0px))
+}
+nav.tabs.apptabs{
+  padding-left:max(4px, env(safe-area-inset-left, 0px));
+  padding-right:max(4px, env(safe-area-inset-right, 0px));
+  padding-bottom:max(8px, env(safe-area-inset-bottom, 0px))
+}
+.searchbox{top:calc(57px + env(safe-area-inset-top, 0px))}
+.fab{right:max(18px, env(safe-area-inset-right, 0px))}
+
+input[type=date],input[type=time],input[type=datetime-local]{
+  -webkit-appearance:none;
+  appearance:none;
+  display:block;
+  width:100%;
+  min-width:0;
+  max-width:100%;
+  box-sizing:border-box
+}
+input[type=date]::-webkit-date-and-time-value,
+input[type=time]::-webkit-date-and-time-value,
+input[type=datetime-local]::-webkit-date-and-time-value{
+  text-align:center;
+  min-width:0;
+  width:100%
+}
+input[type=date]::-webkit-datetime-edit,
+input[type=time]::-webkit-datetime-edit,
+input[type=datetime-local]::-webkit-datetime-edit{
+  min-width:0;
+  max-width:100%;
+  padding:0
+}
+.date-jumps input[type=date]{
+  width:auto;
+  max-width:100%;
+  min-width:0;
+  flex:1 1 10rem
+}
+
+/* Systemschrift statt Orbitron: deren Metriken sitzen in WebKit zu hoch.
+   Grid + line-height:1 zentriert den Buchstaben unabhängig von der Engine. */
+.avatar,
+nav.tabs a span.avatar,
+nav.tabs.apptabs a .avatar,
+.home-hello .avatar,
+.profile-card .avatar{
+  display:inline-grid;
+  place-items:center;
+  overflow:hidden;
+  margin:0;
+  padding:0;
+  line-height:1;
+  letter-spacing:0;
+  font-style:normal;
+  font-weight:700;
+  font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  text-shadow:none;
+  -webkit-font-smoothing:antialiased
+}

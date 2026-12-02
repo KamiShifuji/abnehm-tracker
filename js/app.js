@@ -666,6 +666,7 @@
     const n = document.createElement('nav'); n.className = 'tabs apptabs'; n.setAttribute('aria-label', 'Hauptmenü');
     n.innerHTML = TABS.map(t => `<a href="${t[0]}" class="${t[1] === active ? 'on' : ''}" data-tab="${t[1]}" ${t[1] === active ? 'aria-current="page"' : ''}>${t[1] === 'einstellungen' && me ? avatarHtml(me) : icon(t[2])}<span class="lbl">${t[1] === 'einstellungen' && me ? esc(me.name) : t[3]}</span><i class="tab-badge" hidden></i></a>`).join('');
     document.body.appendChild(n);
+    document.body.classList.add('has-bar');
     if (!['start', 'suche', 'mitteilungen'].includes(active)) {
       const title = (document.title.split(' · ')[0] || '').trim();
       const bar = document.createElement('header'); bar.className = 'appbar';
