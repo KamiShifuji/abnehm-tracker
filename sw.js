@@ -1,7 +1,11 @@
 /* Service Worker der Familien-App: Push + HTML/JS/CSS netzwerk-zuerst (sonst bleibt auf dem iPhone eine alte Version im Cache). */
-const CACHE = 'familie-v230';
+const CACHE = 'familie-v231';
 
-self.addEventListener('install', () => self.skipWaiting());
+const ASSETS = ['img/bg-hoch.webp', 'img/bg-quer.webp', 'fonts/orbitron-700.woff', 'fonts/rajdhani-600.woff', 'fonts/rajdhani-700.woff'];
+self.addEventListener('install', e => {
+  e.waitUntil(caches.open(CACHE).then(c => Promise.all(ASSETS.map(a => c.add(a).catch(() => {})))).catch(() => {}));
+  self.skipWaiting();
+});
 self.addEventListener('activate', e => e.waitUntil((async () => {
   const keys = await caches.keys();
   await Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k)));
@@ -14,6 +18,16 @@ self.addEventListener('fetch', e => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
   const path = url.pathname;
+  if (/\/(img|fonts)\/[^/]+\.(webp|woff2?)$/.test(path)) {
+    e.respondWith((async () => {
+      const hit = await caches.match(req);
+      if (hit) return hit;
+      const fresh = await fetch(req);
+      if (fresh && fresh.ok) { const copy = fresh.clone(); caches.open(CACHE).then(c => c.put(req, copy)).catch(() => {}); }
+      return fresh;
+    })());
+    return;
+  }
   const netFirst = req.mode === 'navigate' || path.endsWith('/') || /\.(html|js|css|webmanifest)$/.test(path);
   if (!netFirst) return;
   e.respondWith((async () => {
