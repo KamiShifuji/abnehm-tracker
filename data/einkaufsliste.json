@@ -1,7 +1,7 @@
 {
   "version": 1,
   "stand": "2026-12-05",
-  "preise_stand": "2026-11-30",
+  "preise_stand": "2026-12-03",
   "titel": "Einkaufsliste für den Zeitraum",
   "einkauf": "Samstag, 5.12.2026 (für 5.12.–13.12.)",
   "einkauf_iso": "2026-12-05",
@@ -148,7 +148,7 @@
           "gruppe": "Obst & Gemüse",
           "name": "Äpfel (Österreich)",
           "menge": "1 kg",
-          "anzahl": 3,
+          "anzahl": 2,
           "einzelpreis": 1.99,
           "ca": true,
           "hinweis": "Ca. 2630 g nötig. Rest vom letzten Einkauf ist schon abgezogen."
