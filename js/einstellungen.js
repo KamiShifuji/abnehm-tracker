@@ -9,6 +9,12 @@
     const h1 = document.querySelector('main h1'); const sub = h1.nextElementSibling;
     (sub && sub.classList.contains('sub') ? sub : h1).after(card);
     card.querySelector('#logout').addEventListener('click', () => window.Profil.logout());
+    /* Befehle per Sprache: nur in Kamis Profil */
+    if (me.id === 'kami') {
+      const bf = document.createElement('a'); bf.className = 'card bf-link'; bf.href = 'befehle.html'; bf.id = 'befehle-link';
+      bf.innerHTML = '<span class="bf-link-ic" aria-hidden="true">🎙️</span><span><b>Befehle</b><small>Per Sprache sagen, was in der App passieren soll – z. B. Termin eintragen oder etwas auf die Einkaufsliste setzen.</small></span><span class="bf-link-go" aria-hidden="true">›</span>';
+      card.after(bf);
+    }
   })();
   const $ = id => document.getElementById(id);
   const msg = (t, c) => { $('msg').className = 'msg show ' + c; $('msg').textContent = t; };

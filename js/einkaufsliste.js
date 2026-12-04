@@ -53,11 +53,11 @@
     });
     saveLocal();
   }
-  let bonItems = {}, extras = [], statusInfo = '', syncState = hasToken ? 'ok' : 'local';
+  let bonItems = {}, extras = [], zusatz = [], statusInfo = '', syncState = hasToken ? 'ok' : 'local';
   const emptyStatus = () => ({ version: 1, timezone: 'Europe/Vienna', listen: {} });
   function applyStatus(stat) {
     const lst = stat && stat.listen ? stat.listen[stand] : null;
-    bonItems = (lst && lst.items) || {}; extras = (lst && lst.extras) || [];
+    bonItems = (lst && lst.items) || {}; extras = (lst && lst.extras) || []; zusatz = (lst && lst.zusatz) || [];
     mergeRemote(lst && lst.haken);
     statusInfo = 'ok';
   }
@@ -68,7 +68,7 @@
   }
   /* letzten Stand von diesem Gerät sofort zeigen, frischen Stand danach einarbeiten (nur neu zeichnen, wenn anders) */
   const vorab = hasToken ? A.cachedFile(STATUS_PATH) : null;
-  const zustand = () => JSON.stringify([bonItems, extras, local.haken, statusInfo]);
+  const zustand = () => JSON.stringify([bonItems, extras, zusatz, local.haken, statusInfo]);
   if (vorab) {
     applyStatus(vorab);
     const vorher = zustand();
@@ -94,7 +94,7 @@
         lst.haken = lst.haken || {};
         Object.entries(sent).forEach(([id, h]) => { if (h && newer(h, lst.haken[id])) lst.haken[id] = h; });
         lst.haken_updated = new Date().toISOString();
-        bonItems = lst.items || {}; extras = lst.extras || [];
+        bonItems = lst.items || {}; extras = lst.extras || []; zusatz = lst.zusatz || [];
         remoteAfter = JSON.parse(JSON.stringify(lst.haken));
       }, `Einkaufsliste ${stand}: Häkchen (${me ? me.name : 'Gerät'})`, emptyStatus);
       ids.forEach(id => { if (local.haken[id] === sent[id] || (local.haken[id] && sent[id] && local.haken[id].t === sent[id].t)) delete local.dirty[id]; });
@@ -198,9 +198,22 @@
     const boughtHtml = extras.length ? `<details class="card tips bought-card"><summary>🧾 Zusätzlich gekauft (${extras.length})</summary>
       <p class="small">Laut Kassenbon gekauft, steht aber nicht auf der Liste. Preise siehe <a href="finanzen.html">Finanzen</a>.</p><ul class="plain">` +
       extras.map(x => `<li><span class="small">${esc(x.artikel)}${x.notiz ? ' · ' + esc(x.notiz) : ''}</span></li>`).join('') + '</ul></details>' : '';
+    /* Selbst hinzugefügt (z. B. per Befehl): listen[<stand>].zusatz, Häkchen wie die anderen Artikel in haken[<id>]. Ohne Preise. */
+    const zus = zusatz.filter(z => z && z.id && z.name);
+    zus.forEach(z => { const h = local.haken[z.id]; if (h && h.an) checked[z.id] = true; });
+    const zusDone = zus.filter(z => checked[z.id]).length;
+    const zusatzHtml = zus.length ? `<section class="card store zusatz-card"><div class="store-head"><h2>➕ Zusätzlich auf die Liste</h2><span class="badge ${zusDone === zus.length ? 'ok' : 'grey'}">${zusDone}/${zus.length} im Wagen</span></div>
+      <p class="small">Selbst hinzugefügt, nicht im Wochenplan und nicht in der Summe.</p><ul class="shop">` + zus.map(z => {
+        const on = !!checked[z.id], h = local.haken[z.id];
+        const wer = z.von && PEOPLE[z.von] ? PEOPLE[z.von] : '';
+        const meta = [z.menge ? esc(z.menge) : '', wer ? 'von ' + esc(wer) : '', z.erstellt ? esc(timeTxt(z.erstellt)) : ''].filter(Boolean).join(' · ');
+        const src = on && h ? `<small class="tick-src man">✓ abgehakt${h.von && PEOPLE[h.von] ? ' · ' + PEOPLE[h.von] : ''}${h.t ? ' · ' + esc(timeTxt(h.t)) : ''}</small>` : '';
+        return `<li class="${on ? 'done' : ''}"><label class="row"><input type="checkbox" data-id="${esc(z.id)}" ${on ? 'checked' : ''}>
+          <span class="what"><b>${esc(z.name)}</b>${meta ? `<small>${meta}</small>` : ''}${src}</span><span class="price"></span></label></li>`;
+      }).join('') + '</ul></section>' : '';
     const statusNote = statusInfo === 'err' ? '<p class="small hint0">Hinweis: Der Stand „schon gekauft“ konnte nicht geladen werden, darum steht hier die ganze Liste.</p>' : '';
     root.innerHTML = `${statusNote}${syncHtml()}<div class="card ok sumbox"><div><small>Gesamt${anyCa ? ' (ca.)' : ''}</small><b>${eur(grand)}</b></div><div><small>Wochenbudget</small><b>${bw ? eur(bw) : '–'}</b></div><div><small>Noch offen</small><b>${eur(left)}</b></div><div><small>Im Wagen</small><b>${allDone}/${allItems}</b></div></div>
-      ${budget}<p class="small hint0">${esc(data.hinweis || '')}${data.einkauf_hinweis ? ' ' + esc(data.einkauf_hinweis) : ''}</p>${storeHtml}${weg}${boughtHtml}${opt}${need}
+      ${budget}<p class="small hint0">${esc(data.hinweis || '')}${data.einkauf_hinweis ? ' ' + esc(data.einkauf_hinweis) : ''}</p>${storeHtml}${zusatzHtml}${weg}${boughtHtml}${opt}${need}
       <button class="sec" id="reset" type="button">Alle Häkchen zurücksetzen</button>${src}`;
     root.querySelectorAll('input[type=checkbox]').forEach(cb => cb.addEventListener('change', () => {
       local.haken[cb.dataset.id] = { an: cb.checked, t: new Date().toISOString(), von: me ? me.id : null };

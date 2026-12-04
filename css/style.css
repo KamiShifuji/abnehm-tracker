@@ -1350,3 +1350,14 @@ nav.tabs.apptabs a{padding:4px 0;font-size:.68rem}
 @keyframes kikoOrb{0%{transform:scale(.2);opacity:0}20%{transform:scale(1);opacity:1}80%{opacity:1}100%{transform:scale(.6);opacity:0}}
 @keyframes kikoPop{to{transform:scale(1.8);opacity:0}}
 @media (prefers-reduced-motion:reduce){.kiko-char img,.kiko-floor,.kiko-dust i{animation:none!important}}
+/* Befehle (Kamis Profil) */
+a.bf-link{display:flex;align-items:center;gap:12px;text-decoration:none;color:var(--ink)!important}
+.bf-link-ic{font-size:1.6rem;line-height:1}
+.bf-link b{display:block}.bf-link small{display:block;color:var(--muted);font-size:.85rem;line-height:1.35;margin-top:2px}
+.bf-link-go{margin-left:auto;font-size:1.6rem;color:var(--muted)}
+.bf-head{margin:18px 0 10px;font-size:1.05rem}
+.bf-item .mz-meta{align-items:center}
+.bf-erg{margin:8px 0 0;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--ink)}
+.bf-zeit{margin:2px 0 0}
+/* Einkaufsliste: selbst hinzugefügte Artikel */
+.zusatz-card .shop{margin-top:6px}

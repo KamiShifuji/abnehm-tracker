@@ -4,10 +4,10 @@
      ?v=-Nummer in den HTML-Seiten UND hier in CACHE; dadurch holt die neue Seite neue Dateien, der neue SW lädt sie vor
      und löscht beim Aktivieren den alten Cache. Darum CACHE und alle ?v= immer gemeinsam hochzählen.
    - Bilder/Schriften/Icons: aus dem Cache, sonst Netz. */
-const CACHE = 'familie-v240';
+const CACHE = 'familie-v241';
 const VER = CACHE.replace(/^\D+/, '');
 
-const JS = ['app', 'benachrichtigungen', 'bon', 'einkaufsliste', 'einstellungen', 'familie', 'finanzen', 'heute', 'kalender', 'kami', 'merkzettel-zeit', 'merkzettel', 'panda', 'pin', 'push', 'recipes', 'rezepte', 'start', 'suche', 'tagebuch', 'tamagotchi', 'verlauf', 'weekplan', 'woche'];
+const JS = ['app', 'befehle', 'benachrichtigungen', 'bon', 'einkaufsliste', 'einstellungen', 'familie', 'finanzen', 'heute', 'kalender', 'kami', 'merkzettel-zeit', 'merkzettel', 'panda', 'pin', 'push', 'recipes', 'rezepte', 'start', 'suche', 'tagebuch', 'tamagotchi', 'verlauf', 'weekplan', 'woche'];
 const SHELL = ['css/style.css', 'manifest.webmanifest'].concat(JS.map(n => 'js/' + n + '.js')).map(u => u + '?v=' + VER);
 const ASSETS = ['img/bg-hoch.webp', 'img/kiko-idle.webp', 'fonts/orbitron-700.woff2', 'fonts/rajdhani-600.woff2', 'fonts/rajdhani-700.woff2', 'icons/icon-192.png', 'icons/icon-32.png'];
 self.addEventListener('install', e => {
