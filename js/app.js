@@ -629,6 +629,7 @@
     settings: '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',
     back: '<path d="M15 5l-7 7 7 7"/>',
     mic: '<rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3M8.5 21h7"/>',
+    command: '<path d="M5 6h14a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H9l-4 3v-3H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z"/><path d="M8 10h8M8 13h5"/>',
     plus: '<path d="M12 5v14M5 12h14"/>',
     gear: '<circle cx="12" cy="12" r="3"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/><circle cx="12" cy="12" r="6.2"/>',
     pet: '<path d="M6.5 9.5 5 3.8l4.6 3.1M17.5 9.5 19 3.8l-4.6 3.1"/><path d="M4.5 13.5a7.5 6.8 0 0 0 15 0 7.5 6.8 0 0 0-15 0z"/><path d="M9.3 13v.6M14.7 13v.6M10.6 16.4a2 2 0 0 0 2.8 0"/>'
@@ -640,6 +641,7 @@
     { id: 'tag', href: 'tagebuch.html', label: 'Check-in', title: 'Tages-Check-in', icon: 'checkin', color: '#10B981', words: 'tagebuch check-in stress schlaf hunger wasser energie pflicht' },
     { id: 'kalender', href: 'kalender.html', label: 'Kalender', title: 'Familienkalender', icon: 'calendar', color: '#FF375F', words: 'kalender termine termin raid einkauf arzt familie' },
     { id: 'merkzettel', href: 'merkzettel.html', label: 'Merkzettel', title: 'Merkzettel & Erinnerungen', icon: 'mic', color: '#2DB5A3', words: 'merkzettel notiz notizen sprachnotiz sprachnachricht diktieren aufnehmen mikrofon erinnerung erinnerungslücke vergessen merken' },
+    { id: 'befehle', href: 'befehle.html', label: 'Befehle', title: 'Befehle', icon: 'command', color: '#BF5AF2', words: 'befehle befehl sprache sprechen diktieren kalender einkauf', kamiOnly: true },
     { id: 'rezepte', href: 'rezepte.html', label: 'Rezepte', title: 'Wochenplan & Rezepte', icon: 'food', color: '#FF7A50', words: 'rezepte wochenplan essen kochen mahlzeit shake' },
     { id: 'einkauf', href: 'einkaufsliste.html', label: 'Einkauf', title: 'Einkaufsliste', icon: 'cart', color: '#FF9F0A', words: 'einkauf einkaufsliste hofer billa spar liste' },
     { id: 'finanzen', href: 'finanzen.html', label: 'Finanzen', title: 'Finanzen', icon: 'euro', color: '#34C759', words: 'finanzen geld budget rechnung bon ausgaben kosten' },
@@ -653,7 +655,8 @@
   const profile = () => (window.Profil && window.Profil.get()) || null;
   const fuelltCheckin = () => { const p = profile(); return !p || p.id === 'conny'; };
   const hatKiko = () => !!(profile() && profile().id === 'conny');
-  function sichtbareApps() { return APPS.filter(a => !a.connyOnly || hatKiko()); }
+  const hatBefehle = () => !!(profile() && profile().id === 'kami');
+  function sichtbareApps() { return APPS.filter(a => (!a.connyOnly || hatKiko()) && (!a.kamiOnly || hatBefehle())); }
   function sichtbareTabs() {
     /* „Benachrichtigungen“ wird auch bei 4 Tabs (Kami) auf 320 px abgeschnitten, darum überall „Mitteilungen“ */
     return TABS.filter(t => t[1] !== 'kiko' || hatKiko());

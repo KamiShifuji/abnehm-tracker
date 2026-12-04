@@ -4,7 +4,7 @@
      ?v=-Nummer in den HTML-Seiten UND hier in CACHE; dadurch holt die neue Seite neue Dateien, der neue SW lädt sie vor
      und löscht beim Aktivieren den alten Cache. Darum CACHE und alle ?v= immer gemeinsam hochzählen.
    - Bilder/Schriften/Icons: aus dem Cache, sonst Netz. */
-const CACHE = 'familie-v242';
+const CACHE = 'familie-v243';
 const VER = CACHE.replace(/^\D+/, '');
 
 const JS = ['app', 'befehle', 'benachrichtigungen', 'bon', 'einkaufsliste', 'einstellungen', 'familie', 'finanzen', 'heute', 'kalender', 'kami', 'merkzettel-zeit', 'merkzettel', 'panda', 'pin', 'push', 'recipes', 'rezepte', 'start', 'suche', 'tagebuch', 'tamagotchi', 'verlauf', 'weekplan', 'woche'];

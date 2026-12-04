@@ -7,9 +7,7 @@
    Keine Schlüssel, keine Befehle und keine Audiodaten in diesem Code. */
 (async function () {
   const A = App; A.nav('befehle');
-  /* Zurück-Leiste: zum Profil statt zum Start (nur auf dieser Seite) */
-  const back = document.querySelector('.appbar-back');
-  if (back) { back.href = 'einstellungen.html'; back.setAttribute('aria-label', 'Zurück zum Profil'); const s = back.querySelector('span'); if (s) s.textContent = 'Profil'; }
+  /* Zurück-Leiste bleibt „Start“, wie bei den anderen Kacheln. Der Einstieg im Profil bleibt zusätzlich. */
   const $ = id => document.getElementById(id);
   const root = $('root'), esc = A.esc;
   const me = A.profile(), istKami = !!(me && me.id === 'kami');
