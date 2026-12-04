@@ -1359,5 +1359,3 @@ a.bf-link{display:flex;align-items:center;gap:12px;text-decoration:none;color:va
 .bf-item .mz-meta{align-items:center}
 .bf-erg{margin:8px 0 0;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--ink)}
 .bf-zeit{margin:2px 0 0}
-/* Einkaufsliste: selbst hinzugefügte Artikel */
-.zusatz-card .shop{margin-top:6px}

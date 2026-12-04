@@ -90,7 +90,7 @@
       let remoteAfter = null;
       await A.updateFile(STATUS_PATH, d => {
         d.listen = d.listen || {};
-        const lst = d.listen[stand] = d.listen[stand] || { items: {}, extras: [] };
+        const lst = d.listen[stand] = d.listen[stand] || { items: {}, extras: [], zusatz: [] };
         lst.haken = lst.haken || {};
         Object.entries(sent).forEach(([id, h]) => { if (h && newer(h, lst.haken[id])) lst.haken[id] = h; });
         lst.haken_updated = new Date().toISOString();
@@ -137,39 +137,73 @@
   const PEOPLE = { conny: 'Conny', kami: 'Kami' };
   const timeTxt = t => { try { return new Date(t).toLocaleString('de-AT', { timeZone: 'Europe/Vienna', weekday: 'short', hour: '2-digit', minute: '2-digit' }); } catch (e) { return ''; } };
   let rerender = () => {};
-  const lineSum = it => it.anzahl * it.einzelpreis;
+  const lineSum = it => (it.anzahl || 0) * (it.einzelpreis || 0);
   const dmy = iso => { const [y, m, d] = iso.split('-'); return `${+d}.${+m}.${y}`; };
+  /* Zusatz-Artikel (per Befehl in listen[<stand>].zusatz) in die bestehende Hofer-Liste einreihen, ohne eigene Karte. */
+  const normGrp = s => String(s || '').trim().toLowerCase();
+  function gruppeFuer(z, vorhandene) {
+    const treffer = name => vorhandene.find(g => normGrp(g) === normGrp(name));
+    if (z.gruppe) { const g = treffer(z.gruppe); if (g) return g; }
+    if (/zucker/i.test(z.name || '')) { const g = treffer('Vorrat & Tiefkühl'); if (g) return g; }
+    return null;
+  }
   sub.textContent = `Einkauf: ${data.einkauf}`;
 
   function render() {
     const checked = {}; const ticks = {};
     data.stores.forEach(st => st.items.forEach(it => { const t = ticks[it.id] = tickOf(it); if (t.on) checked[it.id] = true; }));
+    const zus = (zusatz || []).filter(z => z && z.id && z.name);
+    zus.forEach(z => {
+      const h = local.haken[z.id];
+      ticks[z.id] = { on: !!(h && h.an), src: h ? 'manuell' : null, h: h || null, b: null };
+      if (ticks[z.id].on) checked[z.id] = true;
+    });
+
+    function lineHtml(it) {
+      const on = !!checked[it.id], tk = ticks[it.id] || {};
+      if (it.zusatz) {
+        const qty = it.menge ? `<small>${esc(it.menge)}</small>` : '';
+        const src = on && tk.h ? `<small class="tick-src man">✓ manuell${tk.h.von && PEOPLE[tk.h.von] ? ' · ' + PEOPLE[tk.h.von] : ''}${tk.h.t ? ' · ' + esc(timeTxt(tk.h.t)) : ''}</small>` : '';
+        return `<li class="${on ? 'done' : ''}"><label class="row"><input type="checkbox" data-id="${esc(it.id)}" ${on ? 'checked' : ''}>
+              <span class="what"><b>${esc(it.name)}</b>${qty}${src}</span>
+              <span class="price"></span></label></li>`;
+      }
+      const part = !on && tk.b && tk.b.status === 'teilweise' ? Math.max(0, it.anzahl - (tk.b.gekauft_anzahl || 0)) : 0;
+      const qty = it.anzahl > 1 ? `${it.anzahl} × ${esc(it.menge)} à ${it.ca ? 'ca. ' : ''}${eur(it.einzelpreis)}` : esc(it.menge);
+      let src = '';
+      if (on && tk.src === 'bon') src = `<small class="tick-src bon">🧾 Bon${tk.b.laden ? ' ' + esc(shops[tk.b.laden] || tk.b.laden) : ''}${tk.b.datum ? ', ' + dmy(tk.b.datum) : ''}${tk.b.status === 'ersetzt' ? ' · ersetzt: ' + esc(tk.b.artikel || '') : ''}</small>`;
+      else if (on) src = `<small class="tick-src man">✓ manuell${tk.h.von && PEOPLE[tk.h.von] ? ' · ' + PEOPLE[tk.h.von] : ''}${tk.h.t ? ' · ' + esc(timeTxt(tk.h.t)) : ''}</small>${tk.b ? `<small class="tick-src bon">🧾 Bon${tk.b.laden ? ' ' + esc(shops[tk.b.laden] || tk.b.laden) : ''}${tk.b.datum ? ', ' + dmy(tk.b.datum) : ''}${tk.b.artikel ? ' · ' + esc(tk.b.artikel) : ''}${tk.b.status === 'teilweise' ? ` · ${tk.b.gekauft_anzahl} von ${it.anzahl} laut Bon` : ''}</small>` : ''}`;
+      else if (tk.src === 'manuell' && tk.b) src = '<small class="tick-src">Laut 🧾 Bon gekauft, Häkchen manuell entfernt</small>';
+      else if (part) src = `<small class="tick-src bon">🧾 Bon: ${tk.b.gekauft_anzahl} von ${it.anzahl} gekauft – noch ${part} offen${tk.b.notiz ? ' · ' + esc(tk.b.notiz) : ''}</small>`;
+      return `<li class="${on ? 'done' : ''}"><label class="row"><input type="checkbox" data-id="${esc(it.id)}" ${on ? 'checked' : ''}>
+              <span class="what"><b>${esc(it.name)}</b>${part ? '<span class="tag-part">Rest</span>' : ''}<small>${qty}</small>${src}${it.hinweis ? `<small class="hint">${esc(it.hinweis)}</small>` : ''}</span>
+              <span class="price">${it.ca ? '<i>ca.</i> ' : ''}${eur(lineSum(it))}</span></label></li>`;
+    }
+    const hofer = data.stores.find(st => st.id === 'hofer') || data.stores[0];
     let allItems = 0, allDone = 0, grand = 0, left = 0, anyCa = false;
     const storeHtml = data.stores.map(st => {
       const groups = [];
       st.items.forEach(it => { let g = groups.find(x => x.name === it.gruppe); if (!g) groups.push(g = { name: it.gruppe, items: [] }); g.items.push(it); });
+      const vorhandene = groups.map(g => g.name);
+      const extra = (st === hofer) ? zus : [];
+      const rest = [];
+      extra.forEach(z => {
+        const item = { id: z.id, name: z.name, menge: z.menge || '', zusatz: true };
+        const gname = gruppeFuer(z, vorhandene);
+        if (gname) groups.find(x => x.name === gname).items.push(item);
+        else rest.push(item);
+      });
       const total = st.items.reduce((s, it) => s + lineSum(it), 0);
-      const done = st.items.filter(it => checked[it.id]).length;
+      const n = st.items.length + extra.length;
+      const done = st.items.filter(it => checked[it.id]).length + extra.filter(z => checked[z.id]).length;
       const leftSt = st.items.reduce((s, it) => s + (checked[it.id] ? 0 : lineSum(it)), 0);
-      allItems += st.items.length; allDone += done; grand += total; left += leftSt;
+      allItems += n; allDone += done; grand += total; left += leftSt;
       if (st.items.some(it => it.ca)) anyCa = true;
       const rows = groups.map(g => {
-        const gs = g.items.reduce((s, it) => s + lineSum(it), 0);
-        return `<h3 class="grp">${esc(g.name)} <span>${eur(gs)}</span></h3><ul class="shop">` + g.items.map(it => {
-          const on = !!checked[it.id], tk = ticks[it.id];
-          const part = !on && tk.b && tk.b.status === 'teilweise' ? Math.max(0, it.anzahl - (tk.b.gekauft_anzahl || 0)) : 0;
-          const qty = it.anzahl > 1 ? `${it.anzahl} × ${esc(it.menge)} à ${it.ca ? 'ca. ' : ''}${eur(it.einzelpreis)}` : esc(it.menge);
-          let src = '';
-          if (on && tk.src === 'bon') src = `<small class="tick-src bon">🧾 Bon${tk.b.laden ? ' ' + esc(shops[tk.b.laden] || tk.b.laden) : ''}${tk.b.datum ? ', ' + dmy(tk.b.datum) : ''}${tk.b.status === 'ersetzt' ? ' · ersetzt: ' + esc(tk.b.artikel || '') : ''}</small>`;
-          else if (on) src = `<small class="tick-src man">✓ manuell${tk.h.von && PEOPLE[tk.h.von] ? ' · ' + PEOPLE[tk.h.von] : ''}${tk.h.t ? ' · ' + esc(timeTxt(tk.h.t)) : ''}</small>${tk.b ? `<small class="tick-src bon">🧾 Bon${tk.b.laden ? ' ' + esc(shops[tk.b.laden] || tk.b.laden) : ''}${tk.b.datum ? ', ' + dmy(tk.b.datum) : ''}${tk.b.artikel ? ' · ' + esc(tk.b.artikel) : ''}${tk.b.status === 'teilweise' ? ` · ${tk.b.gekauft_anzahl} von ${it.anzahl} laut Bon` : ''}</small>` : ''}`;
-          else if (tk.src === 'manuell' && tk.b) src = '<small class="tick-src">Laut 🧾 Bon gekauft, Häkchen manuell entfernt</small>';
-          else if (part) src = `<small class="tick-src bon">🧾 Bon: ${tk.b.gekauft_anzahl} von ${it.anzahl} gekauft – noch ${part} offen${tk.b.notiz ? ' · ' + esc(tk.b.notiz) : ''}</small>`;
-          return `<li class="${on ? 'done' : ''}"><label class="row"><input type="checkbox" data-id="${esc(it.id)}" ${on ? 'checked' : ''}>
-            <span class="what"><b>${esc(it.name)}</b>${part ? '<span class="tag-part">Rest</span>' : ''}<small>${qty}</small>${src}${it.hinweis ? `<small class="hint">${esc(it.hinweis)}</small>` : ''}</span>
-            <span class="price">${it.ca ? '<i>ca.</i> ' : ''}${eur(lineSum(it))}</span></label></li>`;
-        }).join('') + '</ul>';
-      }).join('');
-      return `<section class="card store"><div class="store-head"><h2>${esc(st.emoji || '')} ${esc(st.name)}</h2><span class="badge ${done === st.items.length ? 'ok' : 'grey'}">${done}/${st.items.length} im Wagen</span></div>
+        const gs = g.items.reduce((s, it) => s + (it.zusatz ? 0 : lineSum(it)), 0);
+        return `<h3 class="grp">${esc(g.name)} <span>${eur(gs)}</span></h3><ul class="shop">` + g.items.map(lineHtml).join('') + '</ul>';
+      }).join('') + (rest.length ? `<ul class="shop">` + rest.map(lineHtml).join('') + '</ul>' : '');
+      return `<section class="card store"><div class="store-head"><h2>${esc(st.emoji || '')} ${esc(st.name)}</h2><span class="badge ${done === n ? 'ok' : 'grey'}">${done}/${n} im Wagen</span></div>
         ${st.begruendung ? `<p class="small">${esc(st.begruendung)}</p>` : ''}${rows}
         <div class="total"><span>Summe ${esc(st.name)}</span><b>${eur(total)}</b></div></section>`;
     }).join('');
@@ -198,22 +232,9 @@
     const boughtHtml = extras.length ? `<details class="card tips bought-card"><summary>🧾 Zusätzlich gekauft (${extras.length})</summary>
       <p class="small">Laut Kassenbon gekauft, steht aber nicht auf der Liste. Preise siehe <a href="finanzen.html">Finanzen</a>.</p><ul class="plain">` +
       extras.map(x => `<li><span class="small">${esc(x.artikel)}${x.notiz ? ' · ' + esc(x.notiz) : ''}</span></li>`).join('') + '</ul></details>' : '';
-    /* Selbst hinzugefügt (z. B. per Befehl): listen[<stand>].zusatz, Häkchen wie die anderen Artikel in haken[<id>]. Ohne Preise. */
-    const zus = zusatz.filter(z => z && z.id && z.name);
-    zus.forEach(z => { const h = local.haken[z.id]; if (h && h.an) checked[z.id] = true; });
-    const zusDone = zus.filter(z => checked[z.id]).length;
-    const zusatzHtml = zus.length ? `<section class="card store zusatz-card"><div class="store-head"><h2>➕ Zusätzlich auf die Liste</h2><span class="badge ${zusDone === zus.length ? 'ok' : 'grey'}">${zusDone}/${zus.length} im Wagen</span></div>
-      <p class="small">Selbst hinzugefügt, nicht im Wochenplan und nicht in der Summe.</p><ul class="shop">` + zus.map(z => {
-        const on = !!checked[z.id], h = local.haken[z.id];
-        const wer = z.von && PEOPLE[z.von] ? PEOPLE[z.von] : '';
-        const meta = [z.menge ? esc(z.menge) : '', wer ? 'von ' + esc(wer) : '', z.erstellt ? esc(timeTxt(z.erstellt)) : ''].filter(Boolean).join(' · ');
-        const src = on && h ? `<small class="tick-src man">✓ abgehakt${h.von && PEOPLE[h.von] ? ' · ' + PEOPLE[h.von] : ''}${h.t ? ' · ' + esc(timeTxt(h.t)) : ''}</small>` : '';
-        return `<li class="${on ? 'done' : ''}"><label class="row"><input type="checkbox" data-id="${esc(z.id)}" ${on ? 'checked' : ''}>
-          <span class="what"><b>${esc(z.name)}</b>${meta ? `<small>${meta}</small>` : ''}${src}</span><span class="price"></span></label></li>`;
-      }).join('') + '</ul></section>' : '';
     const statusNote = statusInfo === 'err' ? '<p class="small hint0">Hinweis: Der Stand „schon gekauft“ konnte nicht geladen werden, darum steht hier die ganze Liste.</p>' : '';
     root.innerHTML = `${statusNote}${syncHtml()}<div class="card ok sumbox"><div><small>Gesamt${anyCa ? ' (ca.)' : ''}</small><b>${eur(grand)}</b></div><div><small>Wochenbudget</small><b>${bw ? eur(bw) : '–'}</b></div><div><small>Noch offen</small><b>${eur(left)}</b></div><div><small>Im Wagen</small><b>${allDone}/${allItems}</b></div></div>
-      ${budget}<p class="small hint0">${esc(data.hinweis || '')}${data.einkauf_hinweis ? ' ' + esc(data.einkauf_hinweis) : ''}</p>${storeHtml}${zusatzHtml}${weg}${boughtHtml}${opt}${need}
+      ${budget}<p class="small hint0">${esc(data.hinweis || '')}${data.einkauf_hinweis ? ' ' + esc(data.einkauf_hinweis) : ''}</p>${storeHtml}${weg}${boughtHtml}${opt}${need}
       <button class="sec" id="reset" type="button">Alle Häkchen zurücksetzen</button>${src}`;
     root.querySelectorAll('input[type=checkbox]').forEach(cb => cb.addEventListener('change', () => {
       local.haken[cb.dataset.id] = { an: cb.checked, t: new Date().toISOString(), von: me ? me.id : null };
