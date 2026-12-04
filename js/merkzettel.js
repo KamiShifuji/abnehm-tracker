@@ -382,15 +382,65 @@
       if (!canEdit()) return;
       if (!confirm('Willst du diese Notiz wirklich löschen?')) return;
       try { await save(d => { d.notizen = d.notizen.filter(x => x.id !== id); }, 'Merkzettel: Notiz gelöscht'); toast('Gelöscht'); drawList(); }
-      catch (err) { toast(err.message || 'Löschen hat nicht geklappt'); }
+      catch (err) { toast(err.message || 'Löschen hat nicht geklappt'); return; }
+      try { await termineEntfernen([n]); } catch (err) { toast('Notiz gelöscht, aber der Kalendertermin ließ sich nicht entfernen'); }
       return;
     }
     if (b.dataset.act !== 'done' || !canEdit()) return;
     const was = !!n.erledigt, now = !was;
+    if (now && !(await frageAbschliessen(n))) return;                // Rückfrage nur beim Abschließen; Abbruch lässt die Notiz offen
     n.erledigt = now; drawList();                                   // sofort sichtbar, dann speichern
     try { await save(d => { const x = d.notizen.find(y => y.id === id); if (x) { x.erledigt = now; if (now) x.erledigt_am = new Date().toISOString(); else delete x.erledigt_am; } }, 'Merkzettel: ' + (now ? 'erledigt' : 'wieder offen')); drawList(); }
-    catch (err) { n.erledigt = was; drawList(); toast(err.message || 'Speichern hat nicht geklappt'); }
+    catch (err) { n.erledigt = was; drawList(); toast(err.message || 'Speichern hat nicht geklappt'); return; }
+    /* erledigt -> verknüpften Kalendertermin löschen. „Wieder öffnen“ legt ihn bewusst nicht neu an. */
+    if (now) { try { await termineEntfernen([n]); } catch (err) { toast('Erledigt, aber der Kalendertermin ließ sich nicht entfernen – wird beim nächsten Öffnen nachgeholt'); } }
   });
+
+  /* ---------- Rückfrage „Bestätigen zum Abschließen“ ---------- */
+  function frageAbschliessen(n) {
+    return new Promise(resolve => {
+      const bg = document.createElement('div'); bg.className = 'sheet-bg'; bg.id = 'mz-cf-bg';
+      const sh = document.createElement('div'); sh.className = 'sheet open'; sh.id = 'mz-cf'; sh.setAttribute('role', 'dialog'); sh.setAttribute('aria-modal', 'true'); sh.setAttribute('aria-labelledby', 'mz-cf-h');
+      const kurz = String(n.text || '').replace(/\s+/g, ' ').trim(); const vorschau = kurz.length > 140 ? kurz.slice(0, 137) + ' …' : kurz;
+      sh.innerHTML = `<div class="sheet-head"><span></span><h2 id="mz-cf-h">Notiz abschließen?</h2><span></span></div>
+        <p class="mz-text" style="margin:14px 0 4px">„${esc(vorschau)}“</p>
+        <p class="small" style="margin:0 0 4px">Ist das wirklich erledigt? Ein zugehöriger Termin im Kalender wird dabei gelöscht.</p>
+        <button type="button" id="mz-cf-ok">Bestätigen zum Abschließen</button>
+        <button type="button" class="sec" id="mz-cf-no">Abbrechen</button>`;
+      document.body.appendChild(bg); document.body.appendChild(sh); document.body.classList.add('sheet-open');
+      const zu = ok => { document.removeEventListener('keydown', key); bg.remove(); sh.remove(); document.body.classList.remove('sheet-open'); resolve(ok); };
+      const key = e => { if (e.key === 'Escape') zu(false); };
+      document.addEventListener('keydown', key);
+      bg.addEventListener('click', () => zu(false));
+      sh.querySelector('#mz-cf-no').addEventListener('click', () => zu(false));
+      sh.querySelector('#mz-cf-ok').addEventListener('click', () => zu(true));
+      sh.querySelector('#mz-cf-no').focus();
+    });
+  }
+
+  /* ---------- verknüpfte Kalendertermine ---------- */
+  const KAL = 'kalender.json';
+  /* nur Termine aus dem Merkzettel (quelle „merkzettel“) und nur die dieser Notizen: über merkzettel_id bzw. auftrag.termin_id */
+  function termineDerNotizen(notizen) {
+    const ids = new Set(notizen.map(n => n.id)), tids = new Set(notizen.map(n => n.auftrag && n.auftrag.termin_id).filter(Boolean));
+    return t => !!t && t.quelle === 'merkzettel' && (ids.has(t.merkzettel_id) || (!t.merkzettel_id && tids.has(t.id)));
+  }
+  async function termineEntfernen(notizen) {
+    if (!canEdit() || !notizen.length) return 0;
+    const trifft = termineDerNotizen(notizen);
+    let cur;
+    try { cur = (await A.loadFile(KAL, true)).data; } catch (e) { if (e.status === 404) return 0; throw e; }
+    if (!(cur.termine || []).some(trifft)) return 0;              // nichts zu tun: kein Schreibvorgang
+    let n = 0;
+    await A.updateFile(KAL, d => { const vorher = (d.termine || []).length; d.termine = (d.termine || []).filter(t => !trifft(t)); n = vorher - d.termine.length; }, 'Merkzettel: Kalendertermin entfernt [skip ci]');
+    return n;
+  }
+  async function erledigteTermineAufraeumen() {
+    if (!canEdit()) return;
+    const fertig = mine().filter(n => n.erledigt);
+    if (!fertig.length) return;
+    try { if (await termineEntfernen(fertig)) toast('Kalendertermine erledigter Notizen entfernt'); } catch (e) { /* beim nächsten Öffnen erneut */ }
+  }
 
   const ZWEI_WOCHEN_MS = 14 * 24 * 60 * 60 * 1000;
   function istAltErledigt(n, nowMs) {
@@ -407,17 +457,18 @@
     } catch (e) { /* beim nächsten Öffnen oder im Erinnerungslauf erneut */ }
   }
 
+  const aufraeumen = async () => { await alteErledigteLoeschen(); await erledigteTermineAufraeumen(); };
   shell();
   if (vorab) {
     const s0 = speicherungen, vorher = JSON.stringify(data);
     frisch.then(d => {
       if (loadErr) fehlerHinweis();
-      if (speicherungen !== s0 || JSON.stringify(d) === vorher) { alteErledigteLoeschen(); return; }
+      if (speicherungen !== s0 || JSON.stringify(d) === vorher) { aufraeumen(); return; }
       data = d; drawList();
-      alteErledigteLoeschen();
+      aufraeumen();
     }, e => { loadErr = e; fehlerHinweis(); });
   } else {
-    alteErledigteLoeschen();
+    aufraeumen();
   }
   function fehlerHinweis() {
     if (root.querySelector('.mz-loaderr')) return;
