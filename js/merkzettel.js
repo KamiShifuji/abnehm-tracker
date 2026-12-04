@@ -266,6 +266,42 @@
     window.addEventListener('pagehide', () => { stopListening(); releaseStream(); });
     document.addEventListener('visibilitychange', () => { if (document.hidden) stopListening(); });
   }
+  /* Melde-Pull-Request, wie bei Bon-Uploads: eigener Branch merkzettel/<id> mit einer kleinen Datei,
+     PR „Merkzettel: neue Notiz“. Der PR weckt Fastingway. Die Notiz selbst liegt schon auf main. */
+  async function gh(path, opts = {}) {
+    const r = await fetch(`https://api.github.com/repos/${A.CFG.owner}/${A.CFG.repo}${path}`, Object.assign({}, opts, {
+      headers: { Authorization: 'Bearer ' + A.getToken(), Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28', ...(opts.body ? { 'Content-Type': 'application/json' } : {}) },
+      cache: 'no-store'
+    }));
+    if (!r.ok) {
+      let m = ''; try { m = (await r.json()).message || ''; } catch (e) {}
+      const err = new Error(m || ('HTTP ' + r.status)); err.status = r.status; throw err;
+    }
+    return r.status === 204 ? null : r.json();
+  }
+  function b64txt(t) {
+    const u = new TextEncoder().encode(t); let s = '';
+    for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000));
+    return btoa(s);
+  }
+  async function meldeNeueNotiz(notizId) {
+    const branch = 'merkzettel/' + notizId;
+    const ref = await gh('/git/ref/heads/main');
+    await gh('/git/refs', { method: 'POST', body: JSON.stringify({ ref: 'refs/heads/' + branch, sha: ref.object.sha }) });
+    const info = { version: 1, notiz_id: notizId, gemeldet: new Date().toISOString() };
+    await gh('/contents/merkzettel-meldungen/' + notizId + '.json', { method: 'PUT', body: JSON.stringify({
+      message: 'Merkzettel: Meldung für Fastingway',
+      content: b64txt(JSON.stringify(info, null, 2) + '\n'),
+      branch
+    }) });
+    await gh('/pulls', { method: 'POST', body: JSON.stringify({
+      title: 'Merkzettel: neue Notiz',
+      head: branch,
+      base: 'main',
+      body: 'Neue Merkzettel-Notiz `' + notizId + '`.\n\n_Nur eine Meldung. Nicht mergen, danach schließen._'
+    }) });
+  }
+
   async function saveNote() {
     if (listening) stopListening();
     const text = $('mz-text').value.trim();
@@ -277,16 +313,24 @@
     const tags = TAGS.filter(t => st.tags.has(t));
     const editing = st.editing, voice = st.voice;
     const btn = $('mz-save'); btn.disabled = true; msg('');
+    let neueId = null;
     try {
       await save(d => {
         if (editing) {
           const n = d.notizen.find(x => x.id === editing); if (!n) throw new Error('Die Notiz gibt es nicht mehr.');
           n.text = text; n.tags = tags; n.erinnerung = erinnerung;
         } else {
-          d.notizen.push({ id: newId(), wer: owner, text, tags, erstellt: new Date().toISOString(), erledigt: false, quelle: voice ? 'sprache' : 'text', erinnerung });
+          neueId = newId();
+          d.notizen.push({ id: neueId, wer: owner, text, tags, erstellt: new Date().toISOString(), erledigt: false, quelle: voice ? 'sprache' : 'text', erinnerung });
         }
       }, editing ? 'Merkzettel: Notiz geändert' : 'Merkzettel: neue Notiz');
-      toast(erinnerung ? 'Gespeichert – ich erinnere dich ⏰' : 'Gespeichert ✓');
+      let gemeldet = false;
+      if (!editing && neueId) {
+        try { await meldeNeueNotiz(neueId); gemeldet = true; }
+        catch (e) { gemeldet = false; }
+      }
+      if (!editing && neueId && !gemeldet) toast('Gespeichert, aber Fastingway konnte nicht benachrichtigt werden');
+      else toast(erinnerung ? 'Gespeichert – ich erinnere dich ⏰' : 'Gespeichert ✓');
       resetComposer(); drawList();
     } catch (e) { msg(e.message || 'Speichern hat nicht geklappt.'); }
     finally { btn.disabled = !canEdit(); }
