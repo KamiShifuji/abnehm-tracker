@@ -361,10 +361,13 @@
       const z = n.erinnerung && n.erinnerung.zeit;
       const past = z && wallAbs(z.slice(0, 10), +z.slice(11, 13) * 60 + +z.slice(14, 16)) <= nowAbs;
       return `<article class="mz-note${n.erledigt ? ' done' : ''}" data-id="${esc(n.id)}">
-        <button type="button" class="mz-check" role="checkbox" aria-checked="${!!n.erledigt}" aria-label="${n.erledigt ? 'Wieder öffnen' : 'Als erledigt abhaken'}" data-act="done">${n.erledigt ? '✓' : ''}</button>
         <div class="mz-body"><p class="mz-text">${esc(n.text)}</p>
-          <div class="mz-meta">${z && !n.erledigt ? `<span class="mz-rem${past ? ' past' : ''}">⏰ ${esc(lbl(z))}${past ? ' · erinnert' : ''}</span>` : ''}${(n.tags || []).map(t => `<span class="mz-tag">${esc(t)}</span>`).join('')}${n.quelle === 'sprache' ? '<span class="mz-tag">🎙️</span>' : ''}</div></div>
-        <div class="mz-act"><button type="button" class="mz-ib" data-act="edit" aria-label="Bearbeiten">✎</button><button type="button" class="mz-ib del" data-act="del" aria-label="Löschen">🗑</button></div>
+          <div class="mz-meta">${z && !n.erledigt ? `<span class="mz-rem${past ? ' past' : ''}">⏰ ${esc(lbl(z))}${past ? ' · erinnert' : ''}</span>` : ''}${(n.tags || []).map(t => `<span class="mz-tag">${esc(t)}</span>`).join('')}${n.quelle === 'sprache' ? '<span class="mz-tag">🎙️</span>' : ''}</div>
+          <div class="mz-btns">
+            <button type="button" class="mz-done" data-act="done">${n.erledigt ? 'Wieder öffnen' : 'Erledigt'}</button>
+            <button type="button" class="mz-ib" data-act="edit" aria-label="Bearbeiten">✎</button>
+            <button type="button" class="mz-ib del" data-act="del" aria-label="Löschen">🗑</button>
+          </div></div>
       </article>`;
     }).join('') : `<div class="card mz-empty"><b>${all.length ? (view === 'offen' ? 'Alles erledigt 🎉' : 'Nichts in dieser Ansicht') : 'Noch keine Notizen'}</b><p class="small">${all.length ? '' : 'Tippe aufs Mikrofon und sag, was du nicht vergessen willst – zum Beispiel „Morgen um 8 den Müll rausbringen“.'}</p></div>`;
   }
@@ -376,26 +379,45 @@
     const card = b.closest('.mz-note'), id = card.dataset.id, n = (data.notizen || []).find(x => x.id === id); if (!n) return;
     if (b.dataset.act === 'edit') return editNote(n);
     if (b.dataset.act === 'del') {
-      if (!b.classList.contains('arm')) { b.classList.add('arm'); b.textContent = 'Löschen?'; setTimeout(() => { if (b.isConnected) { b.classList.remove('arm'); b.textContent = '🗑'; } }, 3000); return; }
+      if (!canEdit()) return;
+      if (!confirm('Willst du diese Notiz wirklich löschen?')) return;
       try { await save(d => { d.notizen = d.notizen.filter(x => x.id !== id); }, 'Merkzettel: Notiz gelöscht'); toast('Gelöscht'); drawList(); }
       catch (err) { toast(err.message || 'Löschen hat nicht geklappt'); }
       return;
     }
-    if (!canEdit()) return;
+    if (b.dataset.act !== 'done' || !canEdit()) return;
     const was = !!n.erledigt, now = !was;
     n.erledigt = now; drawList();                                   // sofort sichtbar, dann speichern
     try { await save(d => { const x = d.notizen.find(y => y.id === id); if (x) { x.erledigt = now; if (now) x.erledigt_am = new Date().toISOString(); else delete x.erledigt_am; } }, 'Merkzettel: ' + (now ? 'erledigt' : 'wieder offen')); drawList(); }
     catch (err) { n.erledigt = was; drawList(); toast(err.message || 'Speichern hat nicht geklappt'); }
   });
 
+  const ZWEI_WOCHEN_MS = 14 * 24 * 60 * 60 * 1000;
+  function istAltErledigt(n, nowMs) {
+    if (!n || !n.erledigt || !n.erledigt_am) return false;
+    const t = Date.parse(n.erledigt_am);
+    return Number.isFinite(t) && nowMs - t >= ZWEI_WOCHEN_MS;
+  }
+  async function alteErledigteLoeschen() {
+    if (!canEdit()) return;
+    if (!(data.notizen || []).some(n => istAltErledigt(n, Date.now()))) return;
+    try {
+      await save(d => { d.notizen = (d.notizen || []).filter(n => !istAltErledigt(n, Date.now())); }, 'Merkzettel: erledigte Notizen nach 2 Wochen gelöscht [skip ci]');
+      drawList();
+    } catch (e) { /* beim nächsten Öffnen oder im Erinnerungslauf erneut */ }
+  }
+
   shell();
   if (vorab) {
     const s0 = speicherungen, vorher = JSON.stringify(data);
     frisch.then(d => {
       if (loadErr) fehlerHinweis();
-      if (speicherungen !== s0 || JSON.stringify(d) === vorher) return;   // inzwischen gespeichert oder unverändert
+      if (speicherungen !== s0 || JSON.stringify(d) === vorher) { alteErledigteLoeschen(); return; }
       data = d; drawList();
+      alteErledigteLoeschen();
     }, e => { loadErr = e; fehlerHinweis(); });
+  } else {
+    alteErledigteLoeschen();
   }
   function fehlerHinweis() {
     if (root.querySelector('.mz-loaderr')) return;
