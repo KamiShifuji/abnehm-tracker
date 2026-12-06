@@ -1,10 +1,10 @@
 {
   "version": 1,
-  "week": "2026-W49",
-  "start": "2026-11-30",
-  "end": "2026-12-06",
+  "week": "2026-W50",
+  "start": "2026-12-07",
+  "end": "2026-12-13",
   "timezone": "Europe/Vienna",
-  "generated": "2026-11-30T00:33:48.579120+01:00",
+  "generated": "2026-12-07T00:33:19.193903+01:00",
   "changes": {
     "up_repeated": [],
     "down_replaced": [],
@@ -13,7 +13,7 @@
   },
   "days": [
     {
-      "date": "2026-11-30",
+      "date": "2026-12-07",
       "dow": 0,
       "meals": [
         {
@@ -83,7 +83,7 @@
       }
     },
     {
-      "date": "2026-12-01",
+      "date": "2026-12-08",
       "dow": 1,
       "meals": [
         {
@@ -105,7 +105,9 @@
           "optional": true,
           "recipe": "ei-snack",
           "scale": 1,
-          "sides": [],
+          "sides": [
+            "obst-beilage"
+          ],
           "hint": "Optional – nur wenn du magst. Lange haltbar: Was liegen bleibt, kommt einfach morgen oder nächste Woche dran."
         },
         {
@@ -117,14 +119,13 @@
           "recipe": "haehnchen-paprika",
           "scale": 1.0,
           "sides": [
-            "kartoffeln-beilage",
-            "brot-beilage"
+            "kartoffeln-beilage"
           ],
           "hint": "Gemeinsam mit Kami (er isst die größere Variante). Zuerst das Eiweiß, dann Gemüse, die Beilage zuletzt. Langsam essen und aufhören, wenn du satt bist.",
           "split": {
-            "total": 1.75,
+            "total": 2.0,
             "now": 1.0,
-            "later": 0.75
+            "later": 1.0
           }
         },
         {
@@ -135,7 +136,7 @@
           "optional": true,
           "part2": true,
           "recipe": "haehnchen-paprika",
-          "scale": 0.75,
+          "scale": 1.0,
           "sides": [
             "obst-beilage"
           ],
@@ -143,16 +144,16 @@
         }
       ],
       "totals": {
-        "kcal": 1220,
-        "protein": 116,
-        "core_kcal": 930,
-        "core_protein": 100,
+        "kcal": 1245,
+        "protein": 121,
+        "core_kcal": 880,
+        "core_protein": 104,
         "kami_kcal": 1030,
         "kami_protein": 50
       }
     },
     {
-      "date": "2026-12-02",
+      "date": "2026-12-09",
       "dow": 2,
       "meals": [
         {
@@ -191,39 +192,33 @@
             "kartoffeln-beilage",
             "brot-beilage"
           ],
-          "hint": "Gemeinsam mit Kami (er isst die größere Variante). Zuerst das Eiweiß, dann Gemüse, die Beilage zuletzt. Langsam essen und aufhören, wenn du satt bist.",
-          "split": {
-            "total": 1.5,
-            "now": 1.0,
-            "later": 0.5
-          }
+          "hint": "Gemeinsam mit Kami (er isst die größere Variante). Zuerst das Eiweiß, dann Gemüse, die Beilage zuletzt. Geht nicht alles rein: Rest in eine Dose – um 20:00 statt Snack oder morgen Mittag."
         },
         {
           "slot": "spaet",
-          "label": "Teil 2 der Hauptmahlzeit",
+          "label": "Abend-Snack",
           "time": "ca. 20:00",
           "sort": 4,
           "optional": true,
-          "part2": true,
-          "recipe": "ofenlachs",
-          "scale": 0.5,
+          "recipe": "topfen-beeren-creme",
+          "scale": 1,
           "sides": [
             "obst-beilage"
           ],
-          "hint": "Der Rest vom Abendessen, gleich um 17:00 in eine Dose gepackt – statt eines Abend-Snacks. Hilft gegen den Heißhunger am Abend. Kein Hunger mehr? Dann morgen Mittag als Mini-Snack, nichts wird weggeworfen. Lust auf etwas Süßes? Dann ein paar Löffel Skyr mit Zimt und Teil 2 morgen."
+          "hint": "Optional – gegen den Heißhunger am Abend. Lange haltbar, nichts verdirbt."
         }
       ],
       "totals": {
-        "kcal": 1250,
-        "protein": 119,
-        "core_kcal": 890,
-        "core_protein": 84,
+        "kcal": 1240,
+        "protein": 126,
+        "core_kcal": 740,
+        "core_protein": 72,
         "kami_kcal": 1030,
         "kami_protein": 50
       }
     },
     {
-      "date": "2026-12-03",
+      "date": "2026-12-10",
       "dow": 3,
       "meals": [
         {
@@ -291,7 +286,7 @@
       }
     },
     {
-      "date": "2026-12-04",
+      "date": "2026-12-11",
       "dow": 4,
       "meals": [
         {
@@ -362,7 +357,7 @@
       }
     },
     {
-      "date": "2026-12-05",
+      "date": "2026-12-12",
       "dow": 5,
       "meals": [
         {
@@ -384,9 +379,7 @@
           "optional": true,
           "recipe": "protein-pudding",
           "scale": 1,
-          "sides": [
-            "obst-beilage"
-          ],
+          "sides": [],
           "hint": "Optional – nur wenn du magst. Lange haltbar: Was liegen bleibt, kommt einfach morgen oder nächste Woche dran."
         },
         {
@@ -398,13 +391,13 @@
           "recipe": "frikadellen",
           "scale": 1.0,
           "sides": [
-            "reis-beilage"
+            "kartoffeln-beilage"
           ],
           "hint": "Gemeinsam mit Kami (er isst die größere Variante). Zuerst das Eiweiß, dann Gemüse, die Beilage zuletzt. Langsam essen und aufhören, wenn du satt bist.",
           "split": {
-            "total": 1.75,
+            "total": 2.0,
             "now": 1.0,
-            "later": 0.75
+            "later": 1.0
           }
         },
         {
@@ -415,7 +408,7 @@
           "optional": true,
           "part2": true,
           "recipe": "frikadellen",
-          "scale": 0.75,
+          "scale": 1.0,
           "sides": [
             "obst-beilage"
           ],
@@ -423,16 +416,16 @@
         }
       ],
       "totals": {
-        "kcal": 1225,
-        "protein": 119,
-        "core_kcal": 925,
-        "core_protein": 97,
+        "kcal": 1215,
+        "protein": 126,
+        "core_kcal": 990,
+        "core_protein": 105,
         "kami_kcal": 980,
         "kami_protein": 54
       }
     },
     {
-      "date": "2026-12-06",
+      "date": "2026-12-13",
       "dow": 6,
       "meals": [
         {
@@ -468,14 +461,13 @@
           "recipe": "hendl-tomaten-gulasch",
           "scale": 1.0,
           "sides": [
-            "kartoffeln-beilage",
-            "brot-beilage"
+            "reis-beilage"
           ],
           "hint": "Gemeinsam mit Kami (er isst die größere Variante). Zuerst das Eiweiß, dann Gemüse, die Beilage zuletzt. Langsam essen und aufhören, wenn du satt bist.",
           "split": {
-            "total": 1.75,
+            "total": 2.0,
             "now": 1.0,
-            "later": 0.75
+            "later": 1.0
           }
         },
         {
@@ -486,7 +478,7 @@
           "optional": true,
           "part2": true,
           "recipe": "hendl-tomaten-gulasch",
-          "scale": 0.75,
+          "scale": 1.0,
           "sides": [
             "obst-beilage"
           ],
@@ -494,10 +486,10 @@
         }
       ],
       "totals": {
-        "kcal": 1251,
-        "protein": 118,
-        "core_kcal": 886,
-        "core_protein": 100,
+        "kcal": 1215,
+        "protein": 121,
+        "core_kcal": 850,
+        "core_protein": 104,
         "kami_kcal": 983,
         "kami_protein": 57
       }
