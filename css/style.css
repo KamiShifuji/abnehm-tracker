@@ -1359,3 +1359,36 @@ a.bf-link{display:flex;align-items:center;gap:12px;text-decoration:none;color:va
 .bf-item .mz-meta{align-items:center}
 .bf-erg{margin:8px 0 0;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--ink)}
 .bf-zeit{margin:2px 0 0}
+
+/* ---------- Kiko: Spielauswahl und Minispiele ---------- */
+.kiko-games{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0 0;padding:10px;border-radius:16px;background:rgba(5,12,17,.75);border:1px dashed rgba(53,216,255,.5)}
+.kiko-games .kg-h{grid-column:1/-1;text-align:center;font-family:var(--font-hud);font-size:.8rem;letter-spacing:.08em;color:var(--cyan)}
+.kiko-games button[data-g]{display:flex;flex-direction:column;align-items:center;gap:1px;margin:0;padding:9px 4px;min-height:84px;background:rgba(20,48,58,.85)!important;border:1px solid #2a5a66!important;box-shadow:none!important;text-align:center;line-height:1.15}
+.kiko-games button[data-g] span{font-size:1.5rem;line-height:1}
+.kiko-games button[data-g] b{font-size:.88rem}
+.kiko-games button[data-g] small{font-size:.7rem;color:var(--muted);font-weight:600}
+.kiko-games button[data-g] em{font-style:normal;font-size:.7rem;color:var(--neon);font-weight:700}
+.kiko-games .kg-close{grid-column:1/-1;min-height:40px!important;flex-direction:row!important;justify-content:center}
+.kiko-game .kg-sub{font-weight:600;color:var(--muted);font-size:.88rem}
+.kg-end{display:flex;gap:8px;justify-content:center;margin-top:10px}
+.kg-end button{margin:0;flex:1 1 0;min-height:42px;font-size:.85rem}
+.kiko-fall{position:absolute;z-index:4;top:-14%;width:48px;height:48px;min-height:0;margin:0 0 0 -24px;padding:0;border:0!important;border-radius:50%;font-size:1.9rem;line-height:48px;background:rgba(10,40,50,.55)!important;box-shadow:0 0 14px rgba(44,245,160,.45)!important;animation:kikoFall 2.2s linear forwards;cursor:pointer;touch-action:manipulation}
+.kiko-fall.bad{box-shadow:0 0 14px rgba(255,80,100,.7)!important}
+.kiko-fall.pop{animation:kikoPop .22s ease-out forwards}
+.mem-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:10px 0 0}
+.mem-card{position:relative;aspect-ratio:1;margin:0;padding:3px;min-height:0;overflow:hidden;border-radius:12px;background:rgba(20,48,58,.9)!important;border:1px solid #2a5a66!important;box-shadow:none!important}
+.mem-card img{display:block;width:100%;height:100%;object-fit:contain;opacity:0;transition:opacity .2s ease}
+.mem-card .mem-back{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--font-hud);font-size:1.4rem;color:var(--cyan);text-shadow:0 0 10px var(--cyan);transition:opacity .2s ease}
+.mem-card.on img,.mem-card.done img{opacity:1}.mem-card.on .mem-back,.mem-card.done .mem-back{opacity:0}
+.mem-card.done{border-color:var(--neon)!important;box-shadow:0 0 12px rgba(44,245,160,.45)!important}
+.rsp-res{margin:10px 0 0;min-height:3.2em;font-weight:700;line-height:1.4}
+.rsp-big{font-size:1.9rem;vertical-align:middle}
+.rsp-btns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.rsp-btns button{display:flex;flex-direction:column;align-items:center;margin:0;min-height:70px;font-size:1.8rem;line-height:1.1}
+.rsp-btns small{font-size:.72rem;font-weight:700}
+.bl-pad{display:block;width:100%;margin:10px 0 0;min-height:110px;font-family:var(--font-hud);font-size:1.4rem;letter-spacing:.1em;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.bl-pad.wait{background:linear-gradient(135deg,#7a2340,#4a1a30)!important;border-color:#ff5f86!important}
+.bl-pad.go{background:linear-gradient(135deg,#0fbf7f,#2cf5a0)!important;color:#021510!important;box-shadow:0 0 30px rgba(44,245,160,.8)!important}
+.bl-pad.bad{background:linear-gradient(135deg,#6b5a10,#8a7a1a)!important}
+@keyframes kikoFall{0%{top:-14%}100%{top:104%}}
+@media (max-width:360px){.kiko-games button[data-g]{min-height:78px}.kiko-games button[data-g] small{font-size:.64rem}.mem-grid{gap:5px}}
