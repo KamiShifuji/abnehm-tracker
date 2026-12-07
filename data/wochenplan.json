@@ -4,12 +4,55 @@
   "start": "2026-12-07",
   "end": "2026-12-13",
   "timezone": "Europe/Vienna",
-  "generated": "2026-12-07T00:33:19.193903+01:00",
+  "generated": "2026-12-07T12:43:43.726945+01:00",
   "changes": {
     "up_repeated": [],
     "down_replaced": [],
     "mid_deferred": [],
-    "rotated": []
+    "rotated": [
+      {
+        "from": "haehnchen-paprika",
+        "to": "paprikahendl-erdaepfel",
+        "slot": "abend",
+        "date": "2026-12-08",
+        "why": "Rotation (neue Abwechslung)"
+      },
+      {
+        "from": "ofenlachs",
+        "to": "erdaepfel-frittata",
+        "slot": "abend",
+        "date": "2026-12-09",
+        "why": "Rotation (neue Abwechslung)"
+      },
+      {
+        "from": "gefuellte-paprika",
+        "to": "haendl-zoodles",
+        "slot": "abend",
+        "date": "2026-12-10",
+        "why": "Rotation (neue Abwechslung)"
+      },
+      {
+        "from": "seelachs-gemuese",
+        "to": "hackbraten-karotten",
+        "slot": "abend",
+        "date": "2026-12-11",
+        "why": "Rotation (neue Abwechslung)"
+      },
+      {
+        "from": "frikadellen",
+        "to": "putenschnitzel-kohlrabi",
+        "slot": "abend",
+        "date": "2026-12-12",
+        "why": "Rotation (neue Abwechslung)"
+      },
+      {
+        "from": "hendl-tomaten-gulasch",
+        "to": "seelachs-kraut",
+        "slot": "abend",
+        "date": "2026-12-13",
+        "why": "Rotation (neue Abwechslung)"
+      }
+    ]
   },
   "days": [
     {
@@ -92,7 +135,7 @@
           "time": "ab 9:00 (bis Mittag)",
           "sort": 1,
           "optional": false,
-          "recipe": "shake-plus-banane",
+          "recipe": "shake-plus-topfen-zimt",
           "scale": 1,
           "sides": [],
           "hint": "Die feste Basis des Tages. Kein Hunger? Kein Problem: Der Shake darf bis Mittag nebenbei getrunken werden."
@@ -116,16 +159,16 @@
           "time": "17:00",
           "sort": 3,
           "optional": false,
-          "recipe": "haehnchen-paprika",
+          "recipe": "paprikahendl-erdaepfel",
           "scale": 1.0,
           "sides": [
             "kartoffeln-beilage"
           ],
           "hint": "Gemeinsam mit Kami (er isst die größere Variante). Zuerst das Eiweiß, dann Gemüse, die Beilage zuletzt. Langsam essen und aufhören, wenn du satt bist.",
           "split": {
-            "total": 2.0,
+            "total": 1.75,
             "now": 1.0,
-            "later": 1.0
+            "later": 0.75
           }
         },
         {
@@ -135,8 +178,8 @@
           "sort": 4,
           "optional": true,
           "part2": true,
-          "recipe": "haehnchen-paprika",
-          "scale": 1.0,
+          "recipe": "paprikahendl-erdaepfel",
+          "scale": 0.75,
           "sides": [
             "obst-beilage"
           ],
@@ -144,12 +187,12 @@
         }
       ],
       "totals": {
-        "kcal": 1245,
-        "protein": 121,
-        "core_kcal": 880,
-        "core_protein": 104,
-        "kami_kcal": 1030,
-        "kami_protein": 50
+        "kcal": 1232,
+        "protein": 122,
+        "core_kcal": 868,
+        "core_protein": 105,
+        "kami_kcal": 995,
+        "kami_protein": 64
       }
     },
     {
@@ -162,211 +205,7 @@
           "time": "ab 9:00 (bis Mittag)",
           "sort": 1,
           "optional": false,
-          "recipe": "sattmacher-skyr",
-          "scale": 1,
-          "sides": [],
-          "hint": "Die feste Basis des Tages. Kein Hunger? Kein Problem: Der Shake darf bis Mittag nebenbei getrunken werden."
-        },
-        {
-          "slot": "zwischen",
-          "label": "Mini-Snack",
-          "time": "ca. 12–13 Uhr",
-          "sort": 2,
-          "optional": true,
-          "recipe": "thunfisch-reiswaffel",
-          "scale": 1,
-          "sides": [
-            "obst-beilage"
-          ],
-          "hint": "Optional – nur wenn du magst. Lange haltbar: Was liegen bleibt, kommt einfach morgen oder nächste Woche dran."
-        },
-        {
-          "slot": "abend",
-          "label": "Hauptmahlzeit",
-          "time": "17:00",
-          "sort": 3,
-          "optional": false,
-          "recipe": "ofenlachs",
-          "scale": 1.0,
-          "sides": [
-            "kartoffeln-beilage",
-            "brot-beilage"
-          ],
-          "hint": "Gemeinsam mit Kami (er isst die größere Variante). Zuerst das Eiweiß, dann Gemüse, die Beilage zuletzt. Geht nicht alles rein: Rest in eine Dose – um 20:00 statt Snack oder morgen Mittag."
-        },
-        {
-          "slot": "spaet",
-          "label": "Abend-Snack",
-          "time": "ca. 20:00",
-          "sort": 4,
-          "optional": true,
-          "recipe": "topfen-beeren-creme",
-          "scale": 1,
-          "sides": [
-            "obst-beilage"
-          ],
-          "hint": "Optional – gegen den Heißhunger am Abend. Lange haltbar, nichts verdirbt."
-        }
-      ],
-      "totals": {
-        "kcal": 1240,
-        "protein": 126,
-        "core_kcal": 740,
-        "core_protein": 72,
-        "kami_kcal": 1030,
-        "kami_protein": 50
-      }
-    },
-    {
-      "date": "2026-12-10",
-      "dow": 3,
-      "meals": [
-        {
-          "slot": "fruehstueck",
-          "label": "Shake plus",
-          "time": "ab 9:00 (bis Mittag)",
-          "sort": 1,
-          "optional": false,
-          "recipe": "shake-plus-kiwi",
-          "scale": 1,
-          "sides": [],
-          "hint": "Die feste Basis des Tages. Kein Hunger? Kein Problem: Der Shake darf bis Mittag nebenbei getrunken werden."
-        },
-        {
-          "slot": "zwischen",
-          "label": "Mini-Snack",
-          "time": "ca. 12–13 Uhr",
-          "sort": 2,
-          "optional": true,
-          "recipe": "mini-skyr-apfel",
-          "scale": 1,
-          "sides": [],
-          "hint": "Optional – nur wenn du magst. Lange haltbar: Was liegen bleibt, kommt einfach morgen oder nächste Woche dran."
-        },
-        {
-          "slot": "abend",
-          "label": "Hauptmahlzeit",
-          "time": "17:00",
-          "sort": 3,
-          "optional": false,
-          "recipe": "gefuellte-paprika",
-          "scale": 1.0,
-          "sides": [
-            "brot-beilage"
-          ],
-          "hint": "Gemeinsam mit Kami (er isst die größere Variante). Zuerst das Eiweiß, dann Gemüse, die Beilage zuletzt. Langsam essen und aufhören, wenn du satt bist.",
-          "split": {
-            "total": 2.0,
-            "now": 1.0,
-            "later": 1.0
-          }
-        },
-        {
-          "slot": "spaet",
-          "label": "Teil 2 der Hauptmahlzeit",
-          "time": "ca. 20:00",
-          "sort": 4,
-          "optional": true,
-          "part2": true,
-          "recipe": "gefuellte-paprika",
-          "scale": 1.0,
-          "sides": [
-            "obst-beilage"
-          ],
-          "hint": "Der Rest vom Abendessen, gleich um 17:00 in eine Dose gepackt – statt eines Abend-Snacks. Hilft gegen den Heißhunger am Abend. Kein Hunger mehr? Dann morgen Mittag als Mini-Snack, nichts wird weggeworfen. Lust auf etwas Süßes? Dann ein paar Löffel Skyr mit Zimt und Teil 2 morgen."
-        }
-      ],
-      "totals": {
-        "kcal": 1235,
-        "protein": 111,
-        "core_kcal": 985,
-        "core_protein": 93,
-        "kami_kcal": 985,
-        "kami_protein": 43
-      }
-    },
-    {
-      "date": "2026-12-11",
-      "dow": 4,
-      "meals": [
-        {
-          "slot": "fruehstueck",
-          "label": "Shake plus",
-          "time": "ab 9:00 (bis Mittag)",
-          "sort": 1,
-          "optional": false,
-          "recipe": "shake-plus-apfel",
-          "scale": 1,
-          "sides": [],
-          "hint": "Die feste Basis des Tages. Kein Hunger? Kein Problem: Der Shake darf bis Mittag nebenbei getrunken werden."
-        },
-        {
-          "slot": "zwischen",
-          "label": "Mini-Snack",
-          "time": "ca. 12–13 Uhr",
-          "sort": 2,
-          "optional": true,
-          "recipe": "ei-snack",
-          "scale": 1,
-          "sides": [
-            "obst-beilage"
-          ],
-          "hint": "Optional – nur wenn du magst. Lange haltbar: Was liegen bleibt, kommt einfach morgen oder nächste Woche dran."
-        },
-        {
-          "slot": "abend",
-          "label": "Hauptmahlzeit",
-          "time": "17:00",
-          "sort": 3,
-          "optional": false,
-          "recipe": "seelachs-gemuese",
-          "scale": 1.0,
-          "sides": [
-            "reis-beilage",
-            "brot-beilage"
-          ],
-          "hint": "Gemeinsam mit Kami (er isst die größere Variante). Zuerst das Eiweiß, dann Gemüse, die Beilage zuletzt. Langsam essen und aufhören, wenn du satt bist.",
-          "split": {
-            "total": 2.0,
-            "now": 1.0,
-            "later": 1.0
-          }
-        },
-        {
-          "slot": "spaet",
-          "label": "Teil 2 der Hauptmahlzeit",
-          "time": "ca. 20:00",
-          "sort": 4,
-          "optional": true,
-          "part2": true,
-          "recipe": "seelachs-gemuese",
-          "scale": 1.0,
-          "sides": [
-            "obst-beilage"
-          ],
-          "hint": "Der Rest vom Abendessen, gleich um 17:00 in eine Dose gepackt – statt eines Abend-Snacks. Hilft gegen den Heißhunger am Abend. Kein Hunger mehr? Dann morgen Mittag als Mini-Snack, nichts wird weggeworfen. Lust auf etwas Süßes? Dann ein paar Löffel Skyr mit Zimt und Teil 2 morgen."
-        }
-      ],
-      "totals": {
-        "kcal": 1230,
-        "protein": 117,
-        "core_kcal": 865,
-        "core_protein": 100,
-        "kami_kcal": 965,
-        "kami_protein": 56
-      }
-    },
-    {
-      "date": "2026-12-12",
-      "dow": 5,
-      "meals": [
-        {
-          "slot": "fruehstueck",
-          "label": "Shake plus",
-          "time": "ab 9:00 (bis Mittag)",
-          "sort": 1,
-          "optional": false,
-          "recipe": "shake-plus-beeren",
+          "recipe": "shake-plus-birne",
           "scale": 1,
           "sides": [],
           "hint": "Die feste Basis des Tages. Kein Hunger? Kein Problem: Der Shake darf bis Mittag nebenbei getrunken werden."
@@ -388,7 +227,7 @@
           "time": "17:00",
           "sort": 3,
           "optional": false,
-          "recipe": "frikadellen",
+          "recipe": "erdaepfel-frittata",
           "scale": 1.0,
           "sides": [
             "kartoffeln-beilage"
@@ -407,7 +246,7 @@
           "sort": 4,
           "optional": true,
           "part2": true,
-          "recipe": "frikadellen",
+          "recipe": "erdaepfel-frittata",
           "scale": 1.0,
           "sides": [
             "obst-beilage"
@@ -416,17 +255,17 @@
         }
       ],
       "totals": {
-        "kcal": 1215,
-        "protein": 126,
-        "core_kcal": 990,
-        "core_protein": 105,
-        "kami_kcal": 980,
-        "kami_protein": 54
+        "kcal": 1260,
+        "protein": 121,
+        "core_kcal": 1035,
+        "core_protein": 100,
+        "kami_kcal": 930,
+        "kami_protein": 55
       }
     },
     {
-      "date": "2026-12-13",
-      "dow": 6,
+      "date": "2026-12-10",
+      "dow": 3,
       "meals": [
         {
           "slot": "fruehstueck",
@@ -434,7 +273,7 @@
           "time": "ab 9:00 (bis Mittag)",
           "sort": 1,
           "optional": false,
-          "recipe": "sattmacher-skyr",
+          "recipe": "shake-plus-karotte-apfel",
           "scale": 1,
           "sides": [],
           "hint": "Die feste Basis des Tages. Kein Hunger? Kein Problem: Der Shake darf bis Mittag nebenbei getrunken werden."
@@ -445,11 +284,9 @@
           "time": "ca. 12–13 Uhr",
           "sort": 2,
           "optional": true,
-          "recipe": "ei-snack",
+          "recipe": "ei-topfen-aufstrich",
           "scale": 1,
-          "sides": [
-            "obst-beilage"
-          ],
+          "sides": [],
           "hint": "Optional – nur wenn du magst. Lange haltbar: Was liegen bleibt, kommt einfach morgen oder nächste Woche dran."
         },
         {
@@ -458,7 +295,76 @@
           "time": "17:00",
           "sort": 3,
           "optional": false,
-          "recipe": "hendl-tomaten-gulasch",
+          "recipe": "haendl-zoodles",
+          "scale": 1.0,
+          "sides": [
+            "kartoffeln-beilage",
+            "brot-beilage"
+          ],
+          "hint": "Gemeinsam mit Kami (er isst die größere Variante). Zuerst das Eiweiß, dann Gemüse, die Beilage zuletzt. Langsam essen und aufhören, wenn du satt bist.",
+          "split": {
+            "total": 2.0,
+            "now": 1.0,
+            "later": 1.0
+          }
+        },
+        {
+          "slot": "spaet",
+          "label": "Teil 2 der Hauptmahlzeit",
+          "time": "ca. 20:00",
+          "sort": 4,
+          "optional": true,
+          "part2": true,
+          "recipe": "haendl-zoodles",
+          "scale": 1.0,
+          "sides": [
+            "obst-beilage"
+          ],
+          "hint": "Der Rest vom Abendessen, gleich um 17:00 in eine Dose gepackt – statt eines Abend-Snacks. Hilft gegen den Heißhunger am Abend. Kein Hunger mehr? Dann morgen Mittag als Mini-Snack, nichts wird weggeworfen. Lust auf etwas Süßes? Dann ein paar Löffel Skyr mit Zimt und Teil 2 morgen."
+        }
+      ],
+      "totals": {
+        "kcal": 1215,
+        "protein": 123,
+        "core_kcal": 945,
+        "core_protein": 105,
+        "kami_kcal": 904,
+        "kami_protein": 52
+      }
+    },
+    {
+      "date": "2026-12-11",
+      "dow": 4,
+      "meals": [
+        {
+          "slot": "fruehstueck",
+          "label": "Shake plus",
+          "time": "ab 9:00 (bis Mittag)",
+          "sort": 1,
+          "optional": false,
+          "recipe": "shake-plus-beeren-banane",
+          "scale": 1,
+          "sides": [],
+          "hint": "Die feste Basis des Tages. Kein Hunger? Kein Problem: Der Shake darf bis Mittag nebenbei getrunken werden."
+        },
+        {
+          "slot": "zwischen",
+          "label": "Mini-Snack",
+          "time": "ca. 12–13 Uhr",
+          "sort": 2,
+          "optional": true,
+          "recipe": "topfen-dip-reiswaffel",
+          "scale": 1,
+          "sides": [],
+          "hint": "Optional – nur wenn du magst. Lange haltbar: Was liegen bleibt, kommt einfach morgen oder nächste Woche dran."
+        },
+        {
+          "slot": "abend",
+          "label": "Hauptmahlzeit",
+          "time": "17:00",
+          "sort": 3,
+          "optional": false,
+          "recipe": "hackbraten-karotten",
           "scale": 1.0,
           "sides": [
             "reis-beilage"
@@ -477,7 +383,7 @@
           "sort": 4,
           "optional": true,
           "part2": true,
-          "recipe": "hendl-tomaten-gulasch",
+          "recipe": "hackbraten-karotten",
           "scale": 1.0,
           "sides": [
             "obst-beilage"
@@ -486,12 +392,152 @@
         }
       ],
       "totals": {
-        "kcal": 1215,
+        "kcal": 1255,
         "protein": 121,
-        "core_kcal": 850,
+        "core_kcal": 1030,
         "core_protein": 104,
-        "kami_kcal": 983,
-        "kami_protein": 57
+        "kami_kcal": 986,
+        "kami_protein": 54
+      }
+    },
+    {
+      "date": "2026-12-12",
+      "dow": 5,
+      "meals": [
+        {
+          "slot": "fruehstueck",
+          "label": "Shake plus",
+          "time": "ab 9:00 (bis Mittag)",
+          "sort": 1,
+          "optional": false,
+          "recipe": "shake-plus-heidelbeer-topfen",
+          "scale": 1,
+          "sides": [],
+          "hint": "Die feste Basis des Tages. Kein Hunger? Kein Problem: Der Shake darf bis Mittag nebenbei getrunken werden."
+        },
+        {
+          "slot": "zwischen",
+          "label": "Mini-Snack",
+          "time": "ca. 12–13 Uhr",
+          "sort": 2,
+          "optional": true,
+          "recipe": "puten-skyr-roellchen",
+          "scale": 1,
+          "sides": [
+            "obst-beilage"
+          ],
+          "hint": "Optional – nur wenn du magst. Lange haltbar: Was liegen bleibt, kommt einfach morgen oder nächste Woche dran."
+        },
+        {
+          "slot": "abend",
+          "label": "Hauptmahlzeit",
+          "time": "17:00",
+          "sort": 3,
+          "optional": false,
+          "recipe": "putenschnitzel-kohlrabi",
+          "scale": 1.0,
+          "sides": [
+            "kartoffeln-beilage",
+            "brot-beilage"
+          ],
+          "hint": "Gemeinsam mit Kami (er isst die größere Variante). Zuerst das Eiweiß, dann Gemüse, die Beilage zuletzt. Langsam essen und aufhören, wenn du satt bist.",
+          "split": {
+            "total": 1.5,
+            "now": 1.0,
+            "later": 0.5
+          }
+        },
+        {
+          "slot": "spaet",
+          "label": "Teil 2 der Hauptmahlzeit",
+          "time": "ca. 20:00",
+          "sort": 4,
+          "optional": true,
+          "part2": true,
+          "recipe": "putenschnitzel-kohlrabi",
+          "scale": 0.5,
+          "sides": [
+            "obst-beilage"
+          ],
+          "hint": "Der Rest vom Abendessen, gleich um 17:00 in eine Dose gepackt – statt eines Abend-Snacks. Hilft gegen den Heißhunger am Abend. Kein Hunger mehr? Dann morgen Mittag als Mini-Snack, nichts wird weggeworfen. Lust auf etwas Süßes? Dann ein paar Löffel Skyr mit Zimt und Teil 2 morgen."
+        }
+      ],
+      "totals": {
+        "kcal": 1228,
+        "protein": 120,
+        "core_kcal": 918,
+        "core_protein": 101,
+        "kami_kcal": 961,
+        "kami_protein": 62
+      }
+    },
+    {
+      "date": "2026-12-13",
+      "dow": 6,
+      "meals": [
+        {
+          "slot": "fruehstueck",
+          "label": "Shake plus",
+          "time": "ab 9:00 (bis Mittag)",
+          "sort": 1,
+          "optional": false,
+          "recipe": "shake-plus-zitrone-topfen",
+          "scale": 1,
+          "sides": [],
+          "hint": "Die feste Basis des Tages. Kein Hunger? Kein Problem: Der Shake darf bis Mittag nebenbei getrunken werden."
+        },
+        {
+          "slot": "zwischen",
+          "label": "Mini-Snack",
+          "time": "ca. 12–13 Uhr",
+          "sort": 2,
+          "optional": true,
+          "recipe": "ei-snack",
+          "scale": 1,
+          "sides": [],
+          "hint": "Optional – nur wenn du magst. Lange haltbar: Was liegen bleibt, kommt einfach morgen oder nächste Woche dran."
+        },
+        {
+          "slot": "abend",
+          "label": "Hauptmahlzeit",
+          "time": "17:00",
+          "sort": 3,
+          "optional": false,
+          "recipe": "seelachs-kraut",
+          "scale": 1.0,
+          "sides": [
+            "kartoffeln-beilage",
+            "brot-beilage"
+          ],
+          "hint": "Gemeinsam mit Kami (er isst die größere Variante). Zuerst das Eiweiß, dann Gemüse, die Beilage zuletzt. Langsam essen und aufhören, wenn du satt bist.",
+          "split": {
+            "total": 2.0,
+            "now": 1.0,
+            "later": 1.0
+          }
+        },
+        {
+          "slot": "spaet",
+          "label": "Teil 2 der Hauptmahlzeit",
+          "time": "ca. 20:00",
+          "sort": 4,
+          "optional": true,
+          "part2": true,
+          "recipe": "seelachs-kraut",
+          "scale": 1.0,
+          "sides": [
+            "obst-beilage"
+          ],
+          "hint": "Der Rest vom Abendessen, gleich um 17:00 in eine Dose gepackt – statt eines Abend-Snacks. Hilft gegen den Heißhunger am Abend. Kein Hunger mehr? Dann morgen Mittag als Mini-Snack, nichts wird weggeworfen. Lust auf etwas Süßes? Dann ein paar Löffel Skyr mit Zimt und Teil 2 morgen."
+        }
+      ],
+      "totals": {
+        "kcal": 1225,
+        "protein": 122,
+        "core_kcal": 935,
+        "core_protein": 106,
+        "kami_kcal": 948,
+        "kami_protein": 59
       }
     }
   ]
