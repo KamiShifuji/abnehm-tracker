@@ -9,6 +9,7 @@
     kart300: { name: 'Kartoffeln', amt: '300 g (gekocht)', kcal: 240, protein: 6, shop: 'kartoffeln', g: 300 },
     kart200: { name: 'Kartoffeln', amt: '200 g (gekocht)', kcal: 160, protein: 4, shop: 'kartoffeln', g: 200 },
     brot70: { name: 'Brot', amt: '2 Scheiben (ca. 70 g)', kcal: 170, protein: 6, shop: 'brot', g: 70 },
+    nudeln100: { name: 'Vollkornnudeln, trocken', amt: '100 g (ca. 250 g gekocht)', kcal: 350, protein: 13, shop: 'nudeln', g: 100 },
     oil10: { name: 'Rapsöl oder Olivenöl', amt: '10 g (2 TL)', kcal: 90, protein: 0, shop: 'oil', g: 10 }
   };
 
@@ -70,7 +71,72 @@
       extras: [E.reis100, E.kart200, E.oil10],
       note: 'Dieselbe Gulasch-Portion, dazu Reis und 200 g Kartoffeln.'
     },
-        'rind-brokkoli': {
+    'puten-champignon-pfanne': {
+      scale: 1.25,
+      extras: [E.nudeln100, E.brot70, E.oil10],
+      note: 'Dasselbe Putengeschnetzelte in etwas größerer Menge, dazu ein großer Teller Vollkornnudeln und 2 Scheiben Brot.'
+    },
+    'puten-kuerbis-ofen': {
+      scale: 1.25,
+      extras: [E.kart400, E.brot70, E.oil10],
+      note: 'Dieselbe Blechpfanne in etwas größerer Menge, dazu 400 g Kartoffeln (mit aufs Blech) und Brot.'
+    },
+    'huehnerkeule-rote-rueben': {
+      scale: 1.5,
+      extras: [E.kart300, E.brot70, E.oil10],
+      note: 'Drei Keulen statt zwei, dazu 300 g Kartoffeln (mit aufs Blech) und 2 Scheiben Brot.'
+    },
+    'kraut-faschiertes-pfandl': {
+      scale: 1.25,
+      extras: [E.kart400, E.brot70, E.oil10],
+      note: 'Dasselbe Kraut-Pfandl in etwas größerer Menge, dazu 400 g Pellkartoffeln und Brot.'
+    },
+    'hack-karfiol-curry': {
+      scale: 1.25,
+      extras: [E.reis100, E.kart200, E.oil10],
+      note: 'Dasselbe Curry in etwas größerer Menge, dazu ein großer Teller Reis und 200 g Kartoffeln.'
+    },
+    'putenschnitzel-kohlrabi': {
+      scale: 1.25,
+      extras: [E.kart400, E.brot70, E.oil10],
+      note: 'Dasselbe Schnitzel in etwas größerer Menge, dazu 400 g Pellkartoffeln und Brot.'
+    },
+    'hackbraten-karotten': {
+      scale: 1.25,
+      extras: [E.kart400, E.brot70, E.oil10],
+      note: 'Etwas größere Hackbraten, dazu 400 g Pellkartoffeln und Brot.'
+    },
+    'seelachs-kraut': {
+      scale: 1.5,
+      extras: [E.kart400, E.brot70, E.oil10],
+      note: 'Mehr Seelachs aus dem TK-Beutel, dazu 400 g Pellkartoffeln und Brot.'
+    },
+    'erdaepfel-frittata': {
+      scale: 1.5,
+      extras: [E.kart200, E.brot70, E.oil10],
+      note: 'Frittata mit 4–5 Eiern, dazu 200 g Pellkartoffeln und 2 Scheiben Brot.'
+    },
+    'hendl-kohlrabi-pfanne': {
+      scale: 1.25,
+      extras: [E.reis100, E.kart200, E.oil10],
+      note: 'Dieselbe Pfanne in etwas größerer Menge, dazu ein großer Teller Reis und 200 g Kartoffeln.'
+    },
+    'hack-wok-pfanne': {
+      scale: 1.25,
+      extras: [E.reis100, E.kart200, E.oil10],
+      note: 'Dieselbe Pfanne in etwas größerer Menge, dazu ein großer Teller Reis und 200 g Kartoffeln.'
+    },
+    'paprikahendl-erdaepfel': {
+      scale: 1.5,
+      extras: [E.reis80, E.kart200, E.oil10],
+      note: 'Größere Portion Paprikahendl, dazu Reis und 200 g Kartoffeln.'
+    },
+    'puten-gemuese-spiesse': {
+      scale: 1.25,
+      extras: [E.kart400, E.brot70, E.oil10],
+      note: 'Dieselben Spieße in etwas größerer Menge, dazu 400 g Pellkartoffeln und Brot.'
+    },
+    'rind-brokkoli': {
       scale: 1.5,
       extras: [E.reis100, E.brot70, E.oil10],
       note: 'Dieselbe Pfanne in etwas größerer Menge, dazu Reis und Brot.'
@@ -144,8 +210,16 @@
     [/apfel|birne/i, piece(150)],
     [/banane/i, piece(110)],
     [/kiwi/i, (g, n) => `${frac(Math.max(1, Math.round(g / 70)))} ${n}`],
-    [/kartoffel/i, (g, n) => { const k = g / 100; return `${k >= 1.4 ? Math.round(k) : frac(k)} ${k >= 1.4 ? 'mittelgroße' : 'mittelgroße'} ${n}`; }],
+    [/kartoffel|erdäpfel/i, (g, n) => { const k = g / 100; return `${k >= 1.4 ? Math.round(k) : frac(k)} ${k >= 1.4 ? 'mittelgroße' : 'mittelgroße'} ${n}`; }],
     [/hähnchenbrust|hendlbrust/i, (g, n) => `${frac(g / 150)} ${n.replace(/Hähnchenbrust/, 'Hendlbrust')} (1 Filet ≈ 150 g)`],
+    [/champignon/i, unit(60, 'Handvoll', 'Handvoll')],
+    [/kürbis|kuerbis/i, unit(130, 'Tasse', 'Tassen')],
+    [/karfiol|blumenkohl/i, piece(600, { thirds: true })],
+    [/kohlrabi/i, piece(300)],
+    [/rote rüben|rote rueben/i, unit(80, 'Knolle', 'Knollen')],
+    [/weißkraut|weisskraut|kraut/i, unit(70, 'Tasse', 'Tassen')],
+    [/pfannengemüse|wok|tk-gemüse/i, unit(60, 'Handvoll', 'Handvoll')],
+    [/putenschnitzel|putenfilet/i, (g, n) => `${frac(g / 140)} ${n} (1 Schnitzel ≈ 140 g)`],
     [/putenbrust-aufschnitt|aufschnitt/i, (g, n) => `${rnd(g / 15)} Scheiben ${n}`],
     [/putenschinken/i, (g, n) => `${rnd(g / 15)} Scheiben ${n}`],
     [/putenbrust/i, (g, n) => `${frac(g / 130)} ${n} (1 Schnitzel ≈ 130 g)`],
