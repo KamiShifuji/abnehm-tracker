@@ -1049,6 +1049,550 @@
         }
       ],
       "locked": true
+    },
+    {
+      "week": "2026-W51",
+      "start": "2026-12-14",
+      "end": "2026-12-20",
+      "structure": 2,
+      "changes": {
+        "up_repeated": [],
+        "down_replaced": [],
+        "mid_deferred": [],
+        "rotated": [
+          {
+            "from": "hack-zucchini",
+            "to": "rind-brokkoli",
+            "slot": "abend",
+            "date": "2026-12-14",
+            "why": "Rotation (neue Abwechslung)"
+          },
+          {
+            "from": "paprikahendl-erdaepfel",
+            "to": "huehnerkeule-rote-rueben",
+            "slot": "abend",
+            "date": "2026-12-15",
+            "why": "Rotation (neue Abwechslung)"
+          },
+          {
+            "from": "erdaepfel-frittata",
+            "to": "puten-kuerbis-ofen",
+            "slot": "abend",
+            "date": "2026-12-16",
+            "why": "Rotation (neue Abwechslung)"
+          },
+          {
+            "from": "haendl-zoodles",
+            "to": "haehnchen-brokkoli",
+            "slot": "abend",
+            "date": "2026-12-17",
+            "why": "Rotation (neue Abwechslung)"
+          },
+          {
+            "from": "hackbraten-karotten",
+            "to": "kraut-faschiertes-pfandl",
+            "slot": "abend",
+            "date": "2026-12-18",
+            "why": "Rotation (neue Abwechslung)"
+          },
+          {
+            "from": "putenschnitzel-kohlrabi",
+            "to": "hendl-kohlrabi-pfanne",
+            "slot": "abend",
+            "date": "2026-12-19",
+            "why": "Rotation (neue Abwechslung)"
+          },
+          {
+            "from": "seelachs-kraut",
+            "to": "puten-gemuese-spiesse",
+            "slot": "abend",
+            "date": "2026-12-20",
+            "why": "Rotation (neue Abwechslung)"
+          }
+        ]
+      },
+      "days": [
+        {
+          "date": "2026-12-14",
+          "dow": 0,
+          "meals": [
+            {
+              "slot": "fruehstueck",
+              "label": "Shake plus",
+              "time": "ab 9:00 (bis Mittag)",
+              "sort": 1,
+              "optional": false,
+              "recipe": "shake-plus-gruen",
+              "scale": 1,
+              "sides": [],
+              "hint": "Die feste Basis des Tages. Kein Hunger? Kein Problem: Der Shake darf bis Mittag nebenbei getrunken werden."
+            },
+            {
+              "slot": "zwischen",
+              "label": "Mini-Snack",
+              "time": "ca. 12–13 Uhr",
+              "sort": 2,
+              "optional": true,
+              "recipe": "mini-skyr-apfel",
+              "scale": 1,
+              "sides": [],
+              "hint": "Optional – nur wenn du magst. Lange haltbar: Was liegen bleibt, kommt einfach morgen oder nächste Woche dran."
+            },
+            {
+              "slot": "abend",
+              "label": "Hauptmahlzeit",
+              "time": "17:00",
+              "sort": 3,
+              "optional": false,
+              "recipe": "rind-brokkoli",
+              "scale": 1.0,
+              "sides": [
+                "kartoffeln-beilage",
+                "brot-beilage"
+              ],
+              "hint": "Gemeinsam mit Kami (er isst die größere Variante). Zuerst das Eiweiß, dann Gemüse, die Beilage zuletzt. Langsam essen und aufhören, wenn du satt bist.",
+              "split": {
+                "total": 2.0,
+                "now": 1.0,
+                "later": 1.0
+              }
+            },
+            {
+              "slot": "spaet",
+              "label": "Teil 2 der Hauptmahlzeit",
+              "time": "ca. 20:00",
+              "sort": 4,
+              "optional": true,
+              "part2": true,
+              "recipe": "rind-brokkoli",
+              "scale": 1.0,
+              "sides": [
+                "obst-beilage"
+              ],
+              "hint": "Der Rest vom Abendessen, gleich um 17:00 in eine Dose gepackt – statt eines Abend-Snacks. Hilft gegen den Heißhunger am Abend. Kein Hunger mehr? Dann morgen Mittag als Mini-Snack, nichts wird weggeworfen. Lust auf etwas Süßes? Dann ein paar Löffel Skyr mit Zimt und Teil 2 morgen."
+            }
+          ],
+          "totals": {
+            "kcal": 1245,
+            "protein": 127,
+            "core_kcal": 995,
+            "core_protein": 109,
+            "kami_kcal": 1000,
+            "kami_protein": 62
+          }
+        },
+        {
+          "date": "2026-12-15",
+          "dow": 1,
+          "meals": [
+            {
+              "slot": "fruehstueck",
+              "label": "Shake plus",
+              "time": "ab 9:00 (bis Mittag)",
+              "sort": 1,
+              "optional": false,
+              "recipe": "sattmacher-skyr",
+              "scale": 1,
+              "sides": [],
+              "hint": "Die feste Basis des Tages. Kein Hunger? Kein Problem: Der Shake darf bis Mittag nebenbei getrunken werden."
+            },
+            {
+              "slot": "zwischen",
+              "label": "Mini-Snack",
+              "time": "ca. 12–13 Uhr",
+              "sort": 2,
+              "optional": true,
+              "recipe": "mini-skyr-apfel",
+              "scale": 1,
+              "sides": [],
+              "hint": "Optional – nur wenn du magst. Lange haltbar: Was liegen bleibt, kommt einfach morgen oder nächste Woche dran."
+            },
+            {
+              "slot": "abend",
+              "label": "Hauptmahlzeit",
+              "time": "17:00",
+              "sort": 3,
+              "optional": false,
+              "recipe": "huehnerkeule-rote-rueben",
+              "scale": 1.0,
+              "sides": [
+                "kartoffeln-beilage",
+                "brot-beilage"
+              ],
+              "hint": "Gemeinsam mit Kami (er isst die größere Variante). Zuerst das Eiweiß, dann Gemüse, die Beilage zuletzt. Langsam essen und aufhören, wenn du satt bist.",
+              "split": {
+                "total": 1.75,
+                "now": 1.0,
+                "later": 0.75
+              }
+            },
+            {
+              "slot": "spaet",
+              "label": "Teil 2 der Hauptmahlzeit",
+              "time": "ca. 20:00",
+              "sort": 4,
+              "optional": true,
+              "part2": true,
+              "recipe": "huehnerkeule-rote-rueben",
+              "scale": 0.75,
+              "sides": [
+                "obst-beilage"
+              ],
+              "hint": "Der Rest vom Abendessen, gleich um 17:00 in eine Dose gepackt – statt eines Abend-Snacks. Hilft gegen den Heißhunger am Abend. Kein Hunger mehr? Dann morgen Mittag als Mini-Snack, nichts wird weggeworfen. Lust auf etwas Süßes? Dann ein paar Löffel Skyr mit Zimt und Teil 2 morgen."
+            }
+          ],
+          "totals": {
+            "kcal": 1232,
+            "protein": 126,
+            "core_kcal": 982,
+            "core_protein": 108,
+            "kami_kcal": 965,
+            "kami_protein": 63
+          }
+        },
+        {
+          "date": "2026-12-16",
+          "dow": 2,
+          "meals": [
+            {
+              "slot": "fruehstueck",
+              "label": "Shake plus",
+              "time": "ab 9:00 (bis Mittag)",
+              "sort": 1,
+              "optional": false,
+              "recipe": "shake-plus-banane",
+              "scale": 1,
+              "sides": [],
+              "hint": "Die feste Basis des Tages. Kein Hunger? Kein Problem: Der Shake darf bis Mittag nebenbei getrunken werden."
+            },
+            {
+              "slot": "zwischen",
+              "label": "Mini-Snack",
+              "time": "ca. 12–13 Uhr",
+              "sort": 2,
+              "optional": true,
+              "recipe": "mini-skyr-apfel",
+              "scale": 1,
+              "sides": [],
+              "hint": "Optional – nur wenn du magst. Lange haltbar: Was liegen bleibt, kommt einfach morgen oder nächste Woche dran."
+            },
+            {
+              "slot": "abend",
+              "label": "Hauptmahlzeit",
+              "time": "17:00",
+              "sort": 3,
+              "optional": false,
+              "recipe": "puten-kuerbis-ofen",
+              "scale": 1.0,
+              "sides": [
+                "kartoffeln-beilage",
+                "brot-beilage"
+              ],
+              "hint": "Gemeinsam mit Kami (er isst die größere Variante). Zuerst das Eiweiß, dann Gemüse, die Beilage zuletzt. Langsam essen und aufhören, wenn du satt bist.",
+              "split": {
+                "total": 2.0,
+                "now": 1.0,
+                "later": 1.0
+              }
+            },
+            {
+              "slot": "spaet",
+              "label": "Teil 2 der Hauptmahlzeit",
+              "time": "ca. 20:00",
+              "sort": 4,
+              "optional": true,
+              "part2": true,
+              "recipe": "puten-kuerbis-ofen",
+              "scale": 1.0,
+              "sides": [],
+              "hint": "Der Rest vom Abendessen, gleich um 17:00 in eine Dose gepackt – statt eines Abend-Snacks. Hilft gegen den Heißhunger am Abend. Kein Hunger mehr? Dann morgen Mittag als Mini-Snack, nichts wird weggeworfen. Lust auf etwas Süßes? Dann ein paar Löffel Skyr mit Zimt und Teil 2 morgen."
+            }
+          ],
+          "totals": {
+            "kcal": 1230,
+            "protein": 127,
+            "core_kcal": 1055,
+            "core_protein": 110,
+            "kami_kcal": 943,
+            "kami_protein": 55
+          }
+        },
+        {
+          "date": "2026-12-17",
+          "dow": 3,
+          "meals": [
+            {
+              "slot": "fruehstueck",
+              "label": "Shake plus",
+              "time": "ab 9:00 (bis Mittag)",
+              "sort": 1,
+              "optional": false,
+              "recipe": "shake-plus-apfel",
+              "scale": 1,
+              "sides": [],
+              "hint": "Die feste Basis des Tages. Kein Hunger? Kein Problem: Der Shake darf bis Mittag nebenbei getrunken werden."
+            },
+            {
+              "slot": "zwischen",
+              "label": "Mini-Snack",
+              "time": "ca. 12–13 Uhr",
+              "sort": 2,
+              "optional": true,
+              "recipe": "mini-skyr-apfel",
+              "scale": 1,
+              "sides": [],
+              "hint": "Optional – nur wenn du magst. Lange haltbar: Was liegen bleibt, kommt einfach morgen oder nächste Woche dran."
+            },
+            {
+              "slot": "abend",
+              "label": "Hauptmahlzeit",
+              "time": "17:00",
+              "sort": 3,
+              "optional": false,
+              "recipe": "haehnchen-brokkoli",
+              "scale": 1.0,
+              "sides": [
+                "kartoffeln-beilage",
+                "brot-beilage"
+              ],
+              "hint": "Gemeinsam mit Kami (er isst die größere Variante). Zuerst das Eiweiß, dann Gemüse, die Beilage zuletzt. Langsam essen und aufhören, wenn du satt bist.",
+              "split": {
+                "total": 2.0,
+                "now": 1.0,
+                "later": 1.0
+              }
+            },
+            {
+              "slot": "spaet",
+              "label": "Teil 2 der Hauptmahlzeit",
+              "time": "ca. 20:00",
+              "sort": 4,
+              "optional": true,
+              "part2": true,
+              "recipe": "haehnchen-brokkoli",
+              "scale": 1.0,
+              "sides": [
+                "obst-beilage"
+              ],
+              "hint": "Der Rest vom Abendessen, gleich um 17:00 in eine Dose gepackt – statt eines Abend-Snacks. Hilft gegen den Heißhunger am Abend. Kein Hunger mehr? Dann morgen Mittag als Mini-Snack, nichts wird weggeworfen. Lust auf etwas Süßes? Dann ein paar Löffel Skyr mit Zimt und Teil 2 morgen."
+            }
+          ],
+          "totals": {
+            "kcal": 1220,
+            "protein": 124,
+            "core_kcal": 970,
+            "core_protein": 106,
+            "kami_kcal": 985,
+            "kami_protein": 61
+          }
+        },
+        {
+          "date": "2026-12-18",
+          "dow": 4,
+          "meals": [
+            {
+              "slot": "fruehstueck",
+              "label": "Shake plus",
+              "time": "ab 9:00 (bis Mittag)",
+              "sort": 1,
+              "optional": false,
+              "recipe": "shake-plus-kiwi",
+              "scale": 1,
+              "sides": [],
+              "hint": "Die feste Basis des Tages. Kein Hunger? Kein Problem: Der Shake darf bis Mittag nebenbei getrunken werden."
+            },
+            {
+              "slot": "zwischen",
+              "label": "Mini-Snack",
+              "time": "ca. 12–13 Uhr",
+              "sort": 2,
+              "optional": true,
+              "recipe": "mini-skyr-apfel",
+              "scale": 1,
+              "sides": [],
+              "hint": "Optional – nur wenn du magst. Lange haltbar: Was liegen bleibt, kommt einfach morgen oder nächste Woche dran."
+            },
+            {
+              "slot": "abend",
+              "label": "Hauptmahlzeit",
+              "time": "17:00",
+              "sort": 3,
+              "optional": false,
+              "recipe": "kraut-faschiertes-pfandl",
+              "scale": 1.0,
+              "sides": [
+                "kartoffeln-beilage",
+                "brot-beilage"
+              ],
+              "hint": "Gemeinsam mit Kami (er isst die größere Variante). Zuerst das Eiweiß, dann Gemüse, die Beilage zuletzt. Langsam essen und aufhören, wenn du satt bist.",
+              "split": {
+                "total": 2.0,
+                "now": 1.0,
+                "later": 1.0
+              }
+            },
+            {
+              "slot": "spaet",
+              "label": "Teil 2 der Hauptmahlzeit",
+              "time": "ca. 20:00",
+              "sort": 4,
+              "optional": true,
+              "part2": true,
+              "recipe": "kraut-faschiertes-pfandl",
+              "scale": 1.0,
+              "sides": [],
+              "hint": "Der Rest vom Abendessen, gleich um 17:00 in eine Dose gepackt – statt eines Abend-Snacks. Hilft gegen den Heißhunger am Abend. Kein Hunger mehr? Dann morgen Mittag als Mini-Snack, nichts wird weggeworfen. Lust auf etwas Süßes? Dann ein paar Löffel Skyr mit Zimt und Teil 2 morgen."
+            }
+          ],
+          "totals": {
+            "kcal": 1260,
+            "protein": 120,
+            "core_kcal": 1085,
+            "core_protein": 103,
+            "kami_kcal": 961,
+            "kami_protein": 50
+          }
+        },
+        {
+          "date": "2026-12-19",
+          "dow": 5,
+          "meals": [
+            {
+              "slot": "fruehstueck",
+              "label": "Shake plus",
+              "time": "ab 9:00 (bis Mittag)",
+              "sort": 1,
+              "optional": false,
+              "recipe": "shake-plus-gruen",
+              "scale": 1,
+              "sides": [],
+              "hint": "Die feste Basis des Tages. Kein Hunger? Kein Problem: Der Shake darf bis Mittag nebenbei getrunken werden."
+            },
+            {
+              "slot": "zwischen",
+              "label": "Mini-Snack",
+              "time": "ca. 12–13 Uhr",
+              "sort": 2,
+              "optional": true,
+              "recipe": "mini-skyr-apfel",
+              "scale": 1,
+              "sides": [],
+              "hint": "Optional – nur wenn du magst. Lange haltbar: Was liegen bleibt, kommt einfach morgen oder nächste Woche dran."
+            },
+            {
+              "slot": "abend",
+              "label": "Hauptmahlzeit",
+              "time": "17:00",
+              "sort": 3,
+              "optional": false,
+              "recipe": "hendl-kohlrabi-pfanne",
+              "scale": 1.0,
+              "sides": [
+                "kartoffeln-beilage",
+                "brot-beilage"
+              ],
+              "hint": "Gemeinsam mit Kami (er isst die größere Variante). Zuerst das Eiweiß, dann Gemüse, die Beilage zuletzt. Langsam essen und aufhören, wenn du satt bist.",
+              "split": {
+                "total": 2.0,
+                "now": 1.0,
+                "later": 1.0
+              }
+            },
+            {
+              "slot": "spaet",
+              "label": "Teil 2 der Hauptmahlzeit",
+              "time": "ca. 20:00",
+              "sort": 4,
+              "optional": true,
+              "part2": true,
+              "recipe": "hendl-kohlrabi-pfanne",
+              "scale": 1.0,
+              "sides": [
+                "obst-beilage"
+              ],
+              "hint": "Der Rest vom Abendessen, gleich um 17:00 in eine Dose gepackt – statt eines Abend-Snacks. Hilft gegen den Heißhunger am Abend. Kein Hunger mehr? Dann morgen Mittag als Mini-Snack, nichts wird weggeworfen. Lust auf etwas Süßes? Dann ein paar Löffel Skyr mit Zimt und Teil 2 morgen."
+            }
+          ],
+          "totals": {
+            "kcal": 1255,
+            "protein": 133,
+            "core_kcal": 1005,
+            "core_protein": 115,
+            "kami_kcal": 931,
+            "kami_protein": 56
+          }
+        },
+        {
+          "date": "2026-12-20",
+          "dow": 6,
+          "meals": [
+            {
+              "slot": "fruehstueck",
+              "label": "Shake plus",
+              "time": "ab 9:00 (bis Mittag)",
+              "sort": 1,
+              "optional": false,
+              "recipe": "shake-plus-gruen",
+              "scale": 1,
+              "sides": [],
+              "hint": "Die feste Basis des Tages. Kein Hunger? Kein Problem: Der Shake darf bis Mittag nebenbei getrunken werden."
+            },
+            {
+              "slot": "zwischen",
+              "label": "Mini-Snack",
+              "time": "ca. 12–13 Uhr",
+              "sort": 2,
+              "optional": true,
+              "recipe": "mini-skyr-apfel",
+              "scale": 1,
+              "sides": [],
+              "hint": "Optional – nur wenn du magst. Lange haltbar: Was liegen bleibt, kommt einfach morgen oder nächste Woche dran."
+            },
+            {
+              "slot": "abend",
+              "label": "Hauptmahlzeit",
+              "time": "17:00",
+              "sort": 3,
+              "optional": false,
+              "recipe": "puten-gemuese-spiesse",
+              "scale": 1.0,
+              "sides": [
+                "kartoffeln-beilage",
+                "brot-beilage"
+              ],
+              "hint": "Gemeinsam mit Kami (er isst die größere Variante). Zuerst das Eiweiß, dann Gemüse, die Beilage zuletzt. Langsam essen und aufhören, wenn du satt bist.",
+              "split": {
+                "total": 1.75,
+                "now": 1.0,
+                "later": 0.75
+              }
+            },
+            {
+              "slot": "spaet",
+              "label": "Teil 2 der Hauptmahlzeit",
+              "time": "ca. 20:00",
+              "sort": 4,
+              "optional": true,
+              "part2": true,
+              "recipe": "puten-gemuese-spiesse",
+              "scale": 0.75,
+              "sides": [
+                "obst-beilage"
+              ],
+              "hint": "Der Rest vom Abendessen, gleich um 17:00 in eine Dose gepackt – statt eines Abend-Snacks. Hilft gegen den Heißhunger am Abend. Kein Hunger mehr? Dann morgen Mittag als Mini-Snack, nichts wird weggeworfen. Lust auf etwas Süßes? Dann ein paar Löffel Skyr mit Zimt und Teil 2 morgen."
+            }
+          ],
+          "totals": {
+            "kcal": 1250,
+            "protein": 130,
+            "core_kcal": 1000,
+            "core_protein": 112,
+            "kami_kcal": 955,
+            "kami_protein": 62
+          }
+        }
+      ],
+      "locked": true
     }
   ]
 }
