@@ -11,7 +11,7 @@
   const MAX_BYTES = 1.9 * 1024 * 1024;
   const LAEDEN = [['', 'Automatisch'], ['billa', 'Billa'], ['hofer', 'Hofer'], ['spar', 'Spar'], ['anderer', 'Anderer']];
   const LNAME = { billa: 'Billa', hofer: 'Hofer', spar: 'Spar', anderer: 'Anderer Laden', '': 'Laden?' };
-  let files = [], laden = '', busy = false;
+  let files = [], laden = '', busy = false, art = '';   // art: '' = Einkauf, 'unternehmung' = Spielepark, Museum … (extra verrechnet)
 
   class GhError extends Error { constructor(m, s, step) { super(m); this.status = s; this.step = step; } }
   async function gh(path, opts = {}, step = '') {
@@ -69,8 +69,14 @@
   function render(state) {
     const st = state || {};
     box.hidden = false;
+    const unt = art === 'unternehmung';
     box.innerHTML = `<div class="fin-row"><h2>🧾 Bon hochladen</h2>${A.profile() ? `<span class="badge grey">als ${esc(A.profile().name)}</span>` : ''}</div>
-      <p class="small">Foto vom Kassenbon oder PDF aus der Kassen-App. Fastingway bekommt automatisch Bescheid, verbucht den Bon und hakt die Einkaufsliste ab.</p>
+      <label>Was ist das?</label>
+      <div class="bon-laden bon-art" role="group" aria-label="Art des Bons">
+        <button type="button" class="chip ${unt ? '' : 'on'}" data-art="">🛒 Einkauf</button>
+        <button type="button" class="chip ${unt ? 'on' : ''}" data-art="unternehmung">🎟️ Unternehmung</button>
+      </div>
+      <p class="small">${unt ? 'Ticket oder Beleg von Spielepark, Museum, Ausflug usw. Wird extra verrechnet (100 € im Monat, 50 € von jedem) und zählt <b>nicht</b> zu Lebensmitteln oder Süßes &amp; Alkohol. Der Rest wandert am Monatswechsel automatisch ins Sparen.' : 'Foto vom Kassenbon oder PDF aus der Kassen-App. Fastingway bekommt automatisch Bescheid, verbucht den Bon und hakt die Einkaufsliste ab.'}</p>
       <div class="bon-pick">
         <label class="btn bon-btn" for="bon-cam">📷 Foto aufnehmen</label>
         <input type="file" id="bon-cam" accept="image/*" capture="environment" class="vh">
@@ -78,21 +84,23 @@
         <input type="file" id="bon-file" accept="application/pdf,image/*" multiple class="vh">
       </div>
       ${files.length ? `<ul class="bon-files">${files.map((f, i) => `<li>${/^image\//.test(f.type) ? `<img src="${f._url}" alt="">` : '<span class="bon-pdf">PDF</span>'}<span class="bon-fn"><b>${esc(f.name)}</b><small>${kb(f.size)}${/^image\//.test(f.type) && f.size > MAX_BYTES ? ' · wird verkleinert' : ''}</small></span><button type="button" class="bon-x" data-rm="${i}" aria-label="Entfernen">✕</button></li>`).join('')}</ul>` : ''}
-      <label>Laden (optional)</label>
-      <div class="bon-laden">${LAEDEN.map(([k, l]) => `<button type="button" class="chip ${laden === k ? 'on' : ''}" data-laden="${k}">${l}</button>`).join('')}</div>
+      ${unt ? `<label for="bon-ort">Wo? (optional)</label>
+      <input type="text" id="bon-ort" maxlength="80" placeholder="z. B. Zoo Schönbrunn, Technisches Museum" value="${esc(st.ort || '')}">` : `<label>Laden (optional)</label>
+      <div class="bon-laden">${LAEDEN.map(([k, l]) => `<button type="button" class="chip ${laden === k ? 'on' : ''}" data-laden="${k}">${l}</button>`).join('')}</div>`}
       <label for="bon-notiz">Notiz (optional)</label>
-      <input type="text" id="bon-notiz" maxlength="200" placeholder="z. B. Wocheneinkauf, Teil 2" value="${esc(st.notiz || '')}">
+      <input type="text" id="bon-notiz" maxlength="200" placeholder="${unt ? 'z. B. Eintritt Familie, Kinderkarte' : 'z. B. Wocheneinkauf, Teil 2'}" value="${esc(st.notiz || '')}">
       <button type="button" id="bon-go" ${files.length && !busy ? '' : 'disabled'}>${busy ? 'Lade hoch …' : files.length ? `${files.length} Bon${files.length > 1 ? 's' : ''} hochladen` : 'Erst Foto oder Datei wählen'}</button>
       <div id="bon-msg" class="msg ${st.cls ? 'show ' + st.cls : ''}" role="status">${st.html || ''}</div>
       <div id="bon-wait"></div>`;
     box.querySelector('#bon-cam').addEventListener('change', pick);
     box.querySelector('#bon-file').addEventListener('change', pick);
     box.querySelectorAll('[data-rm]').forEach(b => b.addEventListener('click', () => { const f = files.splice(+b.dataset.rm, 1)[0]; if (f && f._url) URL.revokeObjectURL(f._url); render(keep()); }));
+    box.querySelectorAll('[data-art]').forEach(b => b.addEventListener('click', () => { art = b.dataset.art; render(keep()); }));
     box.querySelectorAll('[data-laden]').forEach(b => b.addEventListener('click', () => { laden = b.dataset.laden; render(keep()); }));
     box.querySelector('#bon-go').addEventListener('click', upload);
     loadWaiting();
   }
-  const keep = () => ({ notiz: (box.querySelector('#bon-notiz') || {}).value || '' });
+  const keep = () => ({ notiz: (box.querySelector('#bon-notiz') || {}).value || '', ort: (box.querySelector('#bon-ort') || {}).value || '' });
   function pick(e) {
     Array.from(e.target.files || []).forEach(f => { f._url = /^image\//.test(f.type) ? URL.createObjectURL(f) : ''; files.push(f); });
     e.target.value = '';
@@ -103,11 +111,11 @@
 
   async function upload() {
     if (busy || !files.length) return;
-    const notiz = keep().notiz.trim();
+    const notiz = keep().notiz.trim(), ort = art === 'unternehmung' ? keep().ort.trim() : '', istUnt = art === 'unternehmung';
     const me = A.profile(), profil = me ? me.id : 'unbekannt';
     const now = new Date(), s = stamp(now);
     const branch = `bon/${s.ts.replace('_', '-')}-${profil}`;
-    busy = true; render({ notiz }); setMsg('Bereite vor …', 'info');
+    busy = true; render({ notiz, ort }); setMsg('Bereite vor …', 'info');
     let step = 'vorbereiten';
     try {
       const prepared = [];
@@ -120,29 +128,29 @@
       const names = [];
       for (let i = 0; i < prepared.length; i++) {
         const p = prepared[i];
-        const base = `${s.ts}_${profil}_${laden || 'auto'}${prepared.length > 1 ? '_' + (i + 1) : ''}`;
+        const base = `${s.ts}_${profil}_${istUnt ? 'unternehmung' : (laden || 'auto')}${prepared.length > 1 ? '_' + (i + 1) : ''}`;
         setMsg(`Lade Bon ${i + 1} von ${prepared.length} hoch (${kb(p.size)}) …`, 'info');
         const content = b64(await p.blob.arrayBuffer());
-        await gh(`/contents/rechnungen/eingang/${base}.${p.ext}`, { method: 'PUT', body: JSON.stringify({ message: `Bon hochgeladen (${LNAME[laden]})`, content, branch }) }, step);
-        const side = { version: 1, datei: `${base}.${p.ext}`, profil, laden: laden || null, notiz: notiz || null, hochgeladen: now.toISOString(), original_name: p.orig, typ: p.type, groesse: p.size, ...(p.from ? { original_groesse: p.from } : {}), branch };
+        await gh(`/contents/rechnungen/eingang/${base}.${p.ext}`, { method: 'PUT', body: JSON.stringify({ message: `Bon hochgeladen (${istUnt ? 'Unternehmung' : LNAME[laden]})`, content, branch }) }, step);
+        const side = { version: 1, datei: `${base}.${p.ext}`, profil, laden: istUnt ? null : (laden || null), ...(istUnt ? { art: 'unternehmung', ort: ort || null } : {}), notiz: notiz || null, hochgeladen: now.toISOString(), original_name: p.orig, typ: p.type, groesse: p.size, ...(p.from ? { original_groesse: p.from } : {}), branch };
         await gh(`/contents/rechnungen/eingang/${base}.json`, { method: 'PUT', body: JSON.stringify({ message: 'Bon-Info', content: b64txt(JSON.stringify(side, null, 2) + '\n'), branch }) }, step);
         names.push(base + '.' + p.ext);
       }
       step = 'pr';
       setMsg('Benachrichtige Fastingway …', 'info');
-      const title = `Bon: ${LNAME[laden]} ${A.dmy(s.date)}`;
-      const body = [`Hochgeladen von **${me ? me.name : 'unbekannt'}** am ${A.dmy(s.date)} um ${s.ts.slice(11, 13)}:${s.ts.slice(13, 15)}.`, '', ...names.map(n => `- \`rechnungen/eingang/${n}\``), notiz ? `\nNotiz: ${notiz}` : '', '', '_Wird automatisch verbucht und danach geschlossen._'].join('\n');
+      const title = `Bon: ${istUnt ? 'Unternehmung' + (ort ? ' ' + ort : '') : LNAME[laden]} ${A.dmy(s.date)}`;
+      const body = [`Hochgeladen von **${me ? me.name : 'unbekannt'}** am ${A.dmy(s.date)} um ${s.ts.slice(11, 13)}:${s.ts.slice(13, 15)}.`, '', ...names.map(n => `- \`rechnungen/eingang/${n}\``), istUnt ? `\nArt: **Unternehmung** (extra verrechnet, kein Einkauf)${ort ? ', Ort: ' + ort : ''}` : '', notiz ? `\nNotiz: ${notiz}` : '', '', '_Wird automatisch verbucht und danach geschlossen._'].join('\n');
       const pr = await gh('/pulls', { method: 'POST', body: JSON.stringify({ title, head: branch, base: 'main', body }) }, step);
       files.forEach(f => f._url && URL.revokeObjectURL(f._url));
-      files = []; laden = ''; busy = false;
-      render({ cls: 'ok', html: `✓ <b>${names.length} Bon${names.length > 1 ? 's' : ''} hochgeladen.</b> Fastingway wurde benachrichtigt (Nr. ${pr.number}) und verbucht den Einkauf. Das Ergebnis siehst du danach hier auf der Finanzseite.` });
+      files = []; laden = ''; art = ''; busy = false;
+      render({ cls: 'ok', html: `✓ <b>${names.length} Bon${names.length > 1 ? 's' : ''} hochgeladen.</b> Fastingway wurde benachrichtigt (Nr. ${pr.number}) und verbucht ${istUnt ? 'die Unternehmung (extra verrechnet)' : 'den Einkauf'}. Das Ergebnis siehst du danach hier auf der Finanzseite.` });
     } catch (e) {
       busy = false;
       let html = `<b>Das hat nicht geklappt.</b> ${esc(e.message || String(e))}`;
       if (e.step === 'pr' && (e.status === 403 || e.status === 404)) html = `<b>Bon ist gespeichert, aber Fastingway konnte nicht benachrichtigt werden.</b> Dem Zugangs-Schlüssel fehlt die Berechtigung „Pull requests: Read and write“. Bitte auf GitHub beim Token ergänzen (Anleitung unter <a href="einstellungen.html">Profil</a>) und dann Fastingway kurz Bescheid sagen – der Bon geht nicht verloren (Branch ${esc(branch)}).`;
       else if (e.status === 401) html = '<b>Der Zugangs-Schlüssel ist ungültig oder abgelaufen.</b> Bitte unter <a href="einstellungen.html">Profil</a> neu eintragen.';
       else if (e.status === 403 || e.status === 404) html = '<b>Keine Berechtigung zum Speichern.</b> Der Zugangs-Schlüssel braucht „Contents: Read and write“ und „Pull requests: Read and write“ für das Daten-Repo.';
-      render({ notiz, cls: 'err', html });
+      render({ notiz, ort, cls: 'err', html });
     }
   }
 
@@ -180,5 +188,6 @@
 
   if (!A.getToken()) return;
   render();
-  if (location.hash === '#bon') setTimeout(() => box.scrollIntoView({ behavior: 'smooth', block: 'start' }), 300);
+  if (location.hash === '#bon-unternehmung') { art = 'unternehmung'; render(); }
+  if (location.hash === '#bon' || location.hash === '#bon-unternehmung') setTimeout(() => box.scrollIntoView({ behavior: 'smooth', block: 'start' }), 300);
 })();

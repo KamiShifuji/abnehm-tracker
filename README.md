@@ -24,7 +24,7 @@ Alle Nährwertangaben sind Schätzungen. Kein Ersatz für ärztliche Beratung.
 
 ## Finanzen
 
-`finanzen.html` zeigt die Lebensmittel-Ausgaben pro Budgetmonat (500 € Lebensmittel + 100 € Süßes & Alkohol, eigene Tabelle für Unsicheres) aus `finanzen.json` im **privaten** Daten-Repo. Ein Budgetmonat beginnt am 27. des Vormonats; fällt der 27. auf ein Wochenende, am folgenden Montag (z. B. Dezember 2026 = 27.11.–27.12.). In diesem Repo liegen keine Rechnungsdaten. Welche Listen-Artikel schon gekauft sind, kommt aus `einkauf_status.json` (ebenfalls privat).
+`finanzen.html` zeigt die Lebensmittel-Ausgaben pro Budgetmonat (500 € Lebensmittel + 100 € Süßes & Alkohol, eigene Tabelle für Unsicheres) aus `finanzen.json` im **privaten** Daten-Repo. Ein Budgetmonat beginnt am 27. des Vormonats; fällt der 27. auf ein Wochenende, am folgenden Montag (z. B. Dezember 2026 = 27.11.–27.12.). Ganz unten stehen zwei Ringe: **Sparen** (je Budgetmonat 100 €, 50 € von jedem, plus der Rest der Unternehmungen) und **Unternehmungen** (100 € im Monat für Spielepark, Museum & Co., extra verrechnet, zählt nicht zu Lebensmittel / Süßes & Alkohol). Der Rest eines abgeschlossenen Budgetmonats wandert beim Wechsel (27. bzw. Montag) automatisch ins Sparen: max(0, 100 − Ausgaben). Konfiguration in `finanzen.json` → `sparen_unternehmungen` (Startmonat, Beträge, Startbestand); Rechnung in `App.sparenUebersicht` (app.js). Bons als **Unternehmung** markierst du beim Hochladen auf der Einkaufsliste (Link „Unternehmung hochladen“ auf der Finanzseite). In diesem Repo liegen keine Rechnungsdaten. Welche Listen-Artikel schon gekauft sind, kommt aus `einkauf_status.json` (ebenfalls privat).
 
 ## Kalender
 

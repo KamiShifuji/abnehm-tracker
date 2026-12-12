@@ -68,6 +68,40 @@
     const MONL = ['Jänner', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
     return `${MONL[+ym.slice(5, 7) - 1]} ${ym.slice(0, 4)} (${periodeSpanne(ym, regel)})`;
   }
+  /* Sparen & Unternehmungen (gleiche Logik wie add_receipt.sparen_uebersicht im Box-Skript):
+     jede Periode ab 'erste' legt sparen_monatlich (100 €, je 50 €) auf die Seite; der Rest des Unternehmungen-Budgets (100 €)
+     einer ABGESCHLOSSENEN Periode, max(0, Budget - Ausgaben), wandert beim Periodenwechsel (27. bzw. Montag) ins Sparen.
+     Die laufende Periode ist nur 'vorgemerkt'. Ausgaben über dem Budget = Übertrag 0 €. */
+  const SPAR_STD = { sparen_monatlich: 100, unternehmungen_monatlich: 100, anteil_pro_person: { kami: 50, conny: 50 }, startbestand: 0 };
+  const r2 = n => Math.round(n * 100) / 100;
+  function sparRegel(data) {
+    const pr = periodeRegel(data);
+    return Object.assign({}, SPAR_STD, { erste: pr.erste || PERIODE_ERSTE }, (data && data.sparen_unternehmungen) || {});
+  }
+  function unternehmungenAusgaben(data, m) {
+    const regel = periodeRegel(data);
+    let t = 0;
+    ((data && data.rechnungen) || []).forEach(r => {
+      if (periodeVonRechnung(r, regel) !== m) return;
+      (r.positionen || []).forEach(x => { if (x.kategorie === 'unternehmungen') t += +x.betrag || 0; });
+    });
+    return r2(t);
+  }
+  function sparenUebersicht(data, monat, cur) {
+    const c = sparRegel(data), bm = (data && data.budgets_monat) || {};
+    cur = cur || monat;
+    const monate = [];
+    for (let m = c.erste; m <= monat; m = addMon(m, 1)) {
+      const ov = bm[m] || {};
+      const budget = +(ov.unternehmungen != null ? ov.unternehmungen : c.unternehmungen_monatlich);
+      const sparen = +(ov.sparen != null ? ov.sparen : c.sparen_monatlich);
+      const ausgegeben = unternehmungenAusgaben(data, m), rest = r2(Math.max(0, budget - ausgegeben)), zu = m < cur;
+      monate.push({ monat: m, sparen: r2(sparen), budget: r2(budget), ausgegeben, rest, abgeschlossen: zu, uebertrag: zu ? rest : 0, vorgemerkt: zu ? 0 : rest });
+    }
+    const startbestand = r2(+c.startbestand || 0), gespart = r2(monate.reduce((s, z) => s + z.sparen, 0)), uebertrag = r2(monate.reduce((s, z) => s + z.uebertrag, 0));
+    const aktuell = monate.length ? monate[monate.length - 1] : null;
+    return { monat, startbestand, gespart, uebertrag, stand: r2(startbestand + gespart + uebertrag), vorgemerkt: aktuell ? aktuell.vorgemerkt : 0, aktuell, monate, anteil: c.anteil_pro_person };
+  }
   const fmt1 = n => (Math.round(n * 10) / 10).toFixed(1).replace('.', ',');
 
   const sgn = n => (n > 0 ? '+' : n < 0 ? '−' : '±') + fmt1(Math.abs(n));
@@ -883,5 +917,5 @@
     });
   }
 
-  window.App = { Kiko, profile, fuelltCheckin, hatKiko, sichtbareApps, wipeKamiKiko, avatarHtml, ICONS, icon, APPS, setTabBadge, CFG, SLOTS, getToken, setToken, clearToken, viennaNow, addDays, addMon, dow, weekStart, diffDays, dm, dmy, wdShort, isoWeek, PERIODE_ERSTE, periodeRegel, periodeStart, periodeEnde, periodeVonDatum, periodeVonRechnung, periodeSpanne, periodeLabel, fmt1, sgn, esc, defaultSlot, isDue, load, update, loadFile, updateFile, cachedFile, saveEntry, find, parseWeight, dailyAverages, regression, summary, nav, ensureData, weekSlots, ApiError, emptyPlan, eatenKey, loadPlan, savePlan, readPlanCache, JOURNAL_PATH, JOURNAL_PENDING, JOURNAL_MISS_LABELS, STRESS_KEYS, STRESS_VALS, emptyJournal, raidRequired, requiredStress, parseTime, sleepHours, fmtHours, journalMissing, journalComplete, journalRequired, journalProgress, journalMissLabels, hasJournalContent, mergeJournalEntry, finalizeJournalEntry, cacheJournalEntry, loadJournal, saveJournal, saveJournalEntry, readJournalCache, readJournalPending, mountCheckinBanner, checkinProgressHtml, JOURNAL_START, WATER_GLASS, WATER_GOAL, waterLiters, fmtL, waterEntered, hasV2Fields, needsV2, v1Complete, STRESS_FACES, STRESS_TITLES, ENERGY_TITLES, wellbeingExpected, wellbeingFace, wellbeingTableHtml };
+  window.App = { Kiko, profile, fuelltCheckin, hatKiko, sichtbareApps, wipeKamiKiko, avatarHtml, ICONS, icon, APPS, setTabBadge, CFG, SLOTS, getToken, setToken, clearToken, viennaNow, addDays, addMon, dow, weekStart, diffDays, dm, dmy, wdShort, isoWeek, PERIODE_ERSTE, periodeRegel, periodeStart, periodeEnde, periodeVonDatum, periodeVonRechnung, periodeSpanne, periodeLabel, sparenUebersicht, unternehmungenAusgaben, fmt1, sgn, esc, defaultSlot, isDue, load, update, loadFile, updateFile, cachedFile, saveEntry, find, parseWeight, dailyAverages, regression, summary, nav, ensureData, weekSlots, ApiError, emptyPlan, eatenKey, loadPlan, savePlan, readPlanCache, JOURNAL_PATH, JOURNAL_PENDING, JOURNAL_MISS_LABELS, STRESS_KEYS, STRESS_VALS, emptyJournal, raidRequired, requiredStress, parseTime, sleepHours, fmtHours, journalMissing, journalComplete, journalRequired, journalProgress, journalMissLabels, hasJournalContent, mergeJournalEntry, finalizeJournalEntry, cacheJournalEntry, loadJournal, saveJournal, saveJournalEntry, readJournalCache, readJournalPending, mountCheckinBanner, checkinProgressHtml, JOURNAL_START, WATER_GLASS, WATER_GOAL, waterLiters, fmtL, waterEntered, hasV2Fields, needsV2, v1Complete, STRESS_FACES, STRESS_TITLES, ENERGY_TITLES, wellbeingExpected, wellbeingFace, wellbeingTableHtml };
 })();
