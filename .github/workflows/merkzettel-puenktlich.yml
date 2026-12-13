@@ -1,0 +1,75 @@
+# DATENSCHUTZ: Dieses Repo ist öffentlich – Logs sind öffentlich. Alle Skript-Ausgaben gehen nur in eine
+# Datei auf dem Runner (wird nie hochgeladen); im Log stehen nur Exit-Code und Zeilenanzahl. Keine Artefakte, kein Cache.
+name: Merkzettel pünktlich
+run-name: merkzettel-puenktlich merkzettel/${{ inputs.notiz_id }}
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Trockenlauf: nichts senden, nichts speichern'
+        type: boolean
+        default: true
+      notiz_id:
+        description: 'Merkzettel-Notiz-id'
+        required: true
+permissions:
+  contents: read
+  actions: write
+concurrency:
+  group: merkzettel/${{ inputs.notiz_id }}
+  cancel-in-progress: false
+jobs:
+  warten:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      GH_REPO: ${{ github.repository }}
+      DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run && 'true' || 'false' }}
+      WARTE_MAX_MIN: '40'
+      KETTE_AUS: '1'
+    steps:
+      # Daten bleiben im PRIVATEN Repo: Checkout zur Laufzeit per Deploy-Key (nur dieses Repo, Schreibrecht für Zustand/Sendeschutz)
+      - uses: actions/checkout@v4
+        with:
+          repository: KamiShifuji/abnehm-tracker-daten
+          ssh-key: ${{ secrets.DATEN_DEPLOY_KEY }}
+          ref: main
+          fetch-depth: 1
+          persist-credentials: true
+          sparse-checkout: |
+            .github
+            merkzettel.json
+            merkzettel_erinnerungen.json
+            push_abos.json
+          sparse-checkout-cone-mode: false
+      - name: Push-Bibliothek (nur wenn es Abos gibt)
+        run: |
+          if python3 -c "import json,sys; d=json.load(open('push_abos.json')); sys.exit(0 if any(d.get('abos',{}).values()) else 1)" 2>/dev/null; then
+            python3 -m pip install --quiet --user --break-system-packages --disable-pip-version-check 'pywebpush>=2,<3' >/dev/null 2>&1 || true
+          fi
+          echo "bereit"
+      - name: Kurz warten und senden
+        env:
+          NOTIZ_ID: ${{ inputs.notiz_id }}
+          SENDESCHUTZ: '1'
+          MERKZETTEL_GIT_REFRESH: '1'
+          VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
+          DISCORD_REMINDER_WEBHOOK: ${{ secrets.DISCORD_REMINDER_WEBHOOK }}
+          DISCORD_DAILY_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK }}
+          DISCORD_ID_KAMI: ${{ vars.DISCORD_ID_KAMI }}
+          DISCORD_ID_CONNY: ${{ vars.DISCORD_ID_CONNY }}
+          DISCORD_IDS_ALLE: ${{ vars.DISCORD_IDS_ALLE }}
+        run: |
+          rc=0; python3 .github/scripts/merkzettel_puenktlich.py >"${RUNNER_TEMP}/warten.log" 2>&1 || rc=$?
+          echo "warten: Exit $rc (Ausgabe unterdrückt, $(wc -l < "${RUNNER_TEMP}/warten.log") Zeilen)"
+          exit $rc
+      - name: Zustand speichern
+        if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.dry_run) }}
+        run: |
+          if [ -z "$(git status --porcelain -- merkzettel_erinnerungen.json push_abos.json)" ]; then echo "nichts Neues"; exit 0; fi
+          git config user.name "merkzettel-puenktlich[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for f in merkzettel_erinnerungen.json push_abos.json; do [ -f "$f" ] && git add "$f"; done
+          git commit -qm "Merkzettel: Erinnerung pünktlich gesendet [skip ci]"
+          for i in 1 2 3; do git pull --rebase --quiet origin main >/dev/null 2>&1 && git push --quiet origin HEAD:main >/dev/null 2>&1 && { echo gespeichert; exit 0; }; sleep 5; done
+          echo "Speichern fehlgeschlagen"; exit 1

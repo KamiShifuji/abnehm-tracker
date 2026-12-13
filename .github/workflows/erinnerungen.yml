@@ -1,0 +1,137 @@
+# DATENSCHUTZ: Dieses Repo ist öffentlich – Logs sind öffentlich. Alle Skript-Ausgaben gehen nur in eine
+# Datei auf dem Runner (wird nie hochgeladen); im Log stehen nur Exit-Code und Zeilenanzahl. Keine Artefakte, kein Cache.
+# Alle 10 min (kurzer Lauf, im öffentlichen Repo kostenlos): Merkzettel-Aufträge, Fahrzeiten, Test-Push,
+# fällige Termine/Tages-Pings/Merkzettel; startet kurze Warte-Läufe (max. 40 min) für pünktliche Erinnerungen.
+# GitHub-Cron kann sich verspäten -> Nachhol-Fenster in den Skripten; Sendeschutz verhindert Doppel-Sendungen.
+name: Erinnerungen
+on:
+  schedule:
+    - cron: '*/10 3-21 * * *'
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Trockenlauf: nichts senden, nichts speichern'
+        type: boolean
+        default: true
+      jetzt:
+        description: 'Zeitpunkt simulieren (Europe/Vienna), z. B. 2026-12-02T07:30 – leer = jetzt'
+        required: false
+        default: ''
+permissions:
+  contents: read
+  actions: write
+concurrency:
+  group: erinnerungen
+  cancel-in-progress: false
+jobs:
+  erinnern:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      GH_REPO: ${{ github.repository }}
+      GH_TOKEN: ${{ github.token }}
+      DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run && 'true' || 'false' }}
+      JETZT: ${{ inputs.jetzt }}
+    steps:
+      # Daten bleiben im PRIVATEN Repo: Checkout zur Laufzeit per Deploy-Key (nur dieses Repo, Schreibrecht für Zustand/Sendeschutz)
+      - uses: actions/checkout@v4
+        with:
+          repository: KamiShifuji/abnehm-tracker-daten
+          ssh-key: ${{ secrets.DATEN_DEPLOY_KEY }}
+          ref: main
+          fetch-depth: 1
+          persist-credentials: true
+          sparse-checkout: |
+            .github
+            kalender.json
+            kalender_erinnerungen.json
+            merkzettel.json
+            merkzettel_erinnerungen.json
+            push_abos.json
+            push_test.json
+            weights.json
+            tagebuch.json
+            einstellungen.json
+          sparse-checkout-cone-mode: false
+      - name: Push-Bibliothek (nur wenn es Abos gibt)
+        run: |
+          if python3 -c "import json,sys; d=json.load(open('push_abos.json')); sys.exit(0 if any(d.get('abos',{}).values()) else 1)" 2>/dev/null; then
+            python3 -m pip install --quiet --user --break-system-packages --disable-pip-version-check 'pywebpush>=2,<3' >/dev/null 2>&1 || true
+          fi
+          echo "bereit"
+      - name: Merkzettel-Aufträge in den Kalender eintragen
+        continue-on-error: true
+        run: |
+          rc=0; bash .github/scripts/merkzettel_auftrag_commit.sh >"${RUNNER_TEMP}/auftrag.log" 2>&1 || rc=$?
+          echo "auftrag: Exit $rc (Ausgabe unterdrückt, $(wc -l < "${RUNNER_TEMP}/auftrag.log") Zeilen)"
+          exit $rc
+      - name: Fahrzeiten auffrischen
+        continue-on-error: true
+        env:
+          HEIMADRESSE: ${{ secrets.HEIMADRESSE }}
+        run: |
+          rc=0; bash .github/scripts/fahrzeiten_commit.sh >"${RUNNER_TEMP}/fahrzeiten.log" 2>&1 || rc=$?
+          echo "fahrzeiten: Exit $rc (Ausgabe unterdrückt, $(wc -l < "${RUNNER_TEMP}/fahrzeiten.log") Zeilen)"
+          exit $rc
+      - name: Test-Push (Knopf in der App)
+        continue-on-error: true
+        env:
+          SENDESCHUTZ: '1'
+          VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
+        run: |
+          rc=0; python3 .github/scripts/webpush_send.py --test >"${RUNNER_TEMP}/testpush.log" 2>&1 || rc=$?
+          echo "testpush: Exit $rc (Ausgabe unterdrückt, $(wc -l < "${RUNNER_TEMP}/testpush.log") Zeilen)"
+          exit $rc
+      - name: Kurze Warte-Läufe starten (Merkzettel, Tages-Ping, Trinken)
+        if: github.event_name == 'schedule'
+        continue-on-error: true
+        env:
+          WARTE_MAX_MIN: '40'
+        run: |
+          set -uo pipefail
+          mapfile -t ids < <(python3 .github/scripts/merkzettel_puenktlich.py --planen 2>/dev/null)
+          aktiv=$(gh run list --workflow merkzettel-puenktlich.yml --limit 40 --json status,displayTitle --jq '.[] | select(.status=="in_progress" or .status=="queued" or .status=="waiting" or .status=="pending") | .displayTitle')
+          n=0
+          for id in "${ids[@]}"; do
+            [ -z "$id" ] && continue
+            printf '%s\n' "$aktiv" | grep -Fq "merkzettel/${id}" && continue
+            gh workflow run merkzettel-puenktlich.yml -f "notiz_id=${id}" -f dry_run=false >/dev/null && n=$((n+1))
+          done
+          echo "Merkzettel: $n Warte-Lauf/Läufe gestartet"
+          (
+            if [ "$(python3 .github/scripts/tages_ping_warten.py --planen 2>/dev/null)" != "ja" ]; then echo "Tages-Ping: nichts in den nächsten 40 min"; exit 0; fi
+            aktiv=$(gh run list --workflow tages-ping-warten.yml --limit 20 --json status --jq '[.[] | select(.status=="in_progress" or .status=="queued" or .status=="waiting" or .status=="pending")] | length')
+            if [ "$aktiv" != "0" ]; then echo "Tages-Ping: Warte-Lauf läuft schon"; exit 0; fi
+            gh workflow run tages-ping-warten.yml -f dry_run=false >/dev/null && echo "Tages-Ping: Warte-Lauf gestartet"
+          )
+          (
+            if [ "$(python3 .github/scripts/trink_erinnerung.py --planen 2>/dev/null)" != "ja" ]; then echo "Trinken: nichts in den nächsten 40 min"; exit 0; fi
+            aktiv=$(gh run list --workflow trink-erinnerung.yml --limit 20 --json status --jq '[.[] | select(.status=="in_progress" or .status=="queued" or .status=="waiting" or .status=="pending")] | length')
+            if [ "$aktiv" != "0" ]; then echo "Trinken: Warte-Lauf läuft schon"; exit 0; fi
+            gh workflow run trink-erinnerung.yml -f dry_run=false >/dev/null && echo "Trinken: Warte-Lauf gestartet"
+          )
+      - name: Fällige Erinnerungen senden
+        env:
+          HEIMADRESSE: ${{ secrets.HEIMADRESSE }}
+          SENDESCHUTZ: '1'
+          MERKZETTEL_GIT_REFRESH: '1'
+          VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
+          DISCORD_REMINDER_WEBHOOK: ${{ secrets.DISCORD_REMINDER_WEBHOOK }}
+          DISCORD_DAILY_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK }}
+          DISCORD_ID_KAMI: ${{ vars.DISCORD_ID_KAMI }}
+          DISCORD_ID_CONNY: ${{ vars.DISCORD_ID_CONNY }}
+          DISCORD_IDS_ALLE: ${{ vars.DISCORD_IDS_ALLE }}
+        run: |
+          rc=0; python3 .github/scripts/kalender_erinnerung.py >"${RUNNER_TEMP}/erinnerungen.log" 2>&1 || rc=$?
+          echo "erinnerungen: Exit $rc (Ausgabe unterdrückt, $(wc -l < "${RUNNER_TEMP}/erinnerungen.log") Zeilen)"
+          exit $rc
+      - name: Zustand speichern
+        if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.dry_run) }}
+        run: |
+          if [ -z "$(git status --porcelain -- kalender_erinnerungen.json push_abos.json merkzettel_erinnerungen.json merkzettel.json)" ]; then echo "nichts Neues"; exit 0; fi
+          git config user.name "erinnerungen[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for f in kalender_erinnerungen.json push_abos.json merkzettel_erinnerungen.json merkzettel.json; do [ -f "$f" ] && git add "$f"; done
+          git commit -qm "Kalender: Erinnerung gesendet [skip ci]"
+          for i in 1 2 3; do git pull --rebase --quiet origin main >/dev/null 2>&1 && git push --quiet origin HEAD:main >/dev/null 2>&1 && { echo gespeichert; exit 0; }; sleep 5; done
+          echo "Speichern fehlgeschlagen"; exit 1
