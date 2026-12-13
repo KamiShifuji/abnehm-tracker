@@ -193,19 +193,147 @@
     </div>`;
   }
 
+  /* Bewegungsdauer als Rädchen (wie beim iPhone-Wecker): Stunden 0–8, Minuten 0–55 in 5er-Schritten.
+     Gespeichert wird weiterhin draft.moveMin = Gesamtminuten (movement.minutes). */
+  const MW_ITEM = 44;          // Höhe einer Zeile in px (muss zu CSS passen)
+  const MW_MAX_H = 8;
+  const MW_STEP = 5;
+
+  function mwHoursList(total) {
+    const maxH = Math.max(MW_MAX_H, Math.floor((total || 0) / 60));
+    const out = [];
+    for (let h = 0; h <= maxH; h++) out.push(h);
+    return out;
+  }
+  function mwMinsList(total) {
+    const out = [];
+    for (let m = 0; m < 60; m += MW_STEP) out.push(m);
+    const rest = (total || 0) % 60;
+    if (!out.includes(rest)) { out.push(rest); out.sort((a, b) => a - b); } // alter Wert außerhalb des Rasters bleibt wählbar
+    return out;
+  }
+  function mwTxt(total) {
+    total = total || 0;
+    const h = Math.floor(total / 60), m = total % 60;
+    if (h === 0) return m + ' min';
+    return h + ' h ' + String(m).padStart(2, '0') + ' min';
+  }
+  function mwCol(kind, values, selVal, unit, label) {
+    const items = values.map(v =>
+      '<div class="mwheel-item' + (v === selVal ? ' on' : '') + '" role="option" data-v="' + v + '" aria-selected="' + (v === selVal ? 'true' : 'false') + '">' + v + '</div>'
+    ).join('');
+    const idx = Math.max(0, values.indexOf(selVal));
+    return '<div class="mwheel-col">' +
+      '<div class="mwheel-scroll" id="mw-' + kind + '" data-kind="' + kind + '" role="listbox" tabindex="0" aria-label="' + label + '" aria-activedescendant="mw-' + kind + '-' + idx + '">' +
+        '<div class="mwheel-pad" aria-hidden="true"></div>' + items + '<div class="mwheel-pad" aria-hidden="true"></div>' +
+      '</div>' +
+      '<span class="mwheel-unit" aria-hidden="true">' + unit + '</span>' +
+    '</div>';
+  }
+
   function movementExtra() {
     if (draft.movement !== true) return '';
     const chips = MOVE_TYPES.map(t =>
-      `<button type="button" class="chip${draft.moveType === t.v ? ' on' : ''}" data-mtype="${t.v}">${t.label}</button>`
+      '<button type="button" class="chip' + (draft.moveType === t.v ? ' on' : '') + '" data-mtype="' + t.v + '">' + t.label + '</button>'
     ).join('');
-    return `<div class="move-extra">
-      <div class="water-ctrl mins-ctrl">
-        <button type="button" class="step" id="m-minus" aria-label="5 Minuten weniger">−</button>
-        <div class="water-val"><b>${draft.moveMin || 0} Min.</b><small>Dauer</small></div>
-        <button type="button" class="step" id="m-plus" aria-label="5 Minuten mehr">+</button>
-      </div>
-      <div class="chips">${chips}</div>
-    </div>`;
+    const total = Math.max(0, Math.round(draft.moveMin || 0));
+    const h = Math.floor(total / 60), m = total % 60;
+    return '<div class="move-extra">' +
+      '<div class="mwheel" id="mwheel">' +
+        '<div class="mwheel-read"><b id="mwheel-val" aria-live="polite">' + mwTxt(total) + '</b><small>Dauer · zum Einstellen drehen</small></div>' +
+        '<div class="mwheel-box">' +
+          '<div class="mwheel-band" aria-hidden="true"></div>' +
+          mwCol('h', mwHoursList(total), h, 'Std.', 'Stunden Bewegung') +
+          '<span class="mwheel-sep" aria-hidden="true">:</span>' +
+          mwCol('m', mwMinsList(total), m, 'Min.', 'Minuten Bewegung') +
+        '</div>' +
+      '</div>' +
+      '<div class="chips">' + chips + '</div>' +
+    '</div>';
+  }
+
+  function mwItems(col) { return Array.from(col.querySelectorAll('.mwheel-item')); }
+  function mwIndex(col) {
+    const n = mwItems(col).length;
+    return Math.max(0, Math.min(n - 1, Math.round(col.scrollTop / MW_ITEM)));
+  }
+  function mwMark(col, idx) {
+    mwItems(col).forEach((it, i) => {
+      it.classList.toggle('on', i === idx);
+      it.setAttribute('aria-selected', i === idx ? 'true' : 'false');
+      it.id = col.id + '-' + i;
+    });
+    col.setAttribute('aria-activedescendant', col.id + '-' + idx);
+  }
+  function mwValue(col) { const it = mwItems(col)[mwIndex(col)]; return it ? +it.getAttribute('data-v') : 0; }
+
+  function bindMoveWheels() {
+    const hCol = document.getElementById('mw-h'), mCol = document.getElementById('mw-m');
+    if (!hCol || !mCol) return;
+    const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    function sync(commit) {
+      const total = mwValue(hCol) * 60 + mwValue(mCol);
+      mwMark(hCol, mwIndex(hCol));
+      mwMark(mCol, mwIndex(mCol));
+      const out = document.getElementById('mwheel-val');
+      if (out) out.textContent = mwTxt(total);
+      if (commit && total !== (draft.moveMin || 0)) {
+        draft.moveMin = total;
+        scheduleAutosave();
+      }
+    }
+
+    function goTo(col, idx, smooth) {
+      const n = mwItems(col).length;
+      idx = Math.max(0, Math.min(n - 1, idx));
+      col.scrollTo({ top: idx * MW_ITEM, behavior: smooth && !reduce ? 'smooth' : 'auto' });
+    }
+
+    [hCol, mCol].forEach(col => {
+      const st = { user: false, timer: 0 };
+      // Beim Neuaufbau (z. B. nach Klick auf eine Art der Bewegung) den gespeicherten Wert vorauswählen
+      const selIdx = Math.max(0, mwItems(col).findIndex(it => it.classList.contains('on')));
+      col.scrollTop = selIdx * MW_ITEM;
+      mwMark(col, selIdx);
+      // Falls das Layout beim ersten Zeichnen noch nicht stand: nach dem Rendern noch einmal setzen
+      requestAnimationFrame(() => {
+        if (col.isConnected && !st.user && Math.abs(col.scrollTop - selIdx * MW_ITEM) > 1) col.scrollTop = selIdx * MW_ITEM;
+      });
+
+      // Nach dem Vorauswählen zählt jede Änderung der Position als Eingabe – auch natives Scrollen
+      // per Tastatur (z. B. Ende/Pos1), Scrollleiste oder Einrasten nach dem Wischen.
+      let ready = false;
+      setTimeout(() => { ready = true; }, 400);
+      col.addEventListener('scroll', () => {
+        sync(ready || st.user);
+      }, { passive: true });
+      ['pointerdown', 'touchstart', 'wheel'].forEach(ev =>
+        col.addEventListener(ev, () => { st.user = true; }, { passive: true }));
+      col.addEventListener('click', ev => {
+        const it = ev.target.closest('.mwheel-item');
+        if (!it) return;
+        st.user = true;
+        goTo(col, mwItems(col).indexOf(it), true);
+        col.focus({ preventScroll: true });
+      });
+      col.addEventListener('keydown', ev => {
+        const cur = mwIndex(col);
+        let next = null;
+        if (ev.key === 'ArrowDown' || ev.key === 'ArrowRight') next = cur + 1;
+        else if (ev.key === 'ArrowUp' || ev.key === 'ArrowLeft') next = cur - 1;
+        else if (ev.key === 'PageDown') next = cur + 3;
+        else if (ev.key === 'PageUp') next = cur - 3;
+        else if (ev.key === 'Home') next = 0;
+        else if (ev.key === 'End') next = mwItems(col).length - 1;
+        if (next == null) return;
+        ev.preventDefault();
+        st.user = true;
+        goTo(col, next, true);
+        // Falls kein Scroll-Ereignis kommt (schon am Rand), trotzdem übernehmen
+        setTimeout(() => sync(true), 60);
+      });
+    });
   }
 
   function dumpingExtra() {
@@ -459,9 +587,7 @@
       renderFormOnly();
       scheduleAutosave();
     });
-    const mPlus = document.getElementById('m-plus'), mMinus = document.getElementById('m-minus');
-    if (mPlus) mPlus.addEventListener('click', () => { draft.moveMin = Math.min(300, (draft.moveMin || 0) + 5); renderFormOnly(); scheduleAutosave(); });
-    if (mMinus) mMinus.addEventListener('click', () => { draft.moveMin = Math.max(0, (draft.moveMin || 0) - 5); renderFormOnly(); scheduleAutosave(); });
+    bindMoveWheels();
     const bed = document.getElementById('bed'), wake = document.getElementById('wake'), note = document.getElementById('note'), dump = document.getElementById('dumpNote');
     if (bed) bed.addEventListener('input', () => { syncText(); renderFormOnly(true); scheduleAutosave(); });
     if (wake) wake.addEventListener('input', () => { syncText(); renderFormOnly(true); scheduleAutosave(); });

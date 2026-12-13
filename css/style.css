@@ -378,6 +378,25 @@ textarea{resize:vertical;min-height:80px}
 .yn-btn:hover{background:var(--inset);border-color:var(--pri);color:var(--ink)}
 .yn-btn.on{background:var(--pri-bg);border-color:var(--pri);color:var(--pri-d);box-shadow:0 0 0 2px rgba(106,165,122,.28)}
 .move-extra{margin-top:10px}
+
+/* Bewegungsdauer: Rädchen (Stunden / Minuten) im Tages-Check-in */
+.mwheel{margin:6px 0 10px;padding:12px 10px 10px;background:var(--inset);border:1px solid var(--line);border-radius:18px}
+.mwheel-read{text-align:center;margin-bottom:6px}
+.mwheel-read b{display:block;font-size:1.7rem;line-height:1.2;color:var(--pri-d);font-variant-numeric:tabular-nums}
+.mwheel-read small{color:var(--muted);font-size:.85rem}
+.mwheel-box{position:relative;display:flex;justify-content:center;align-items:center;gap:4px;max-width:320px;margin:0 auto}
+.mwheel-band{position:absolute;left:0;right:0;top:50%;height:44px;margin-top:-22px;border-radius:12px;background:var(--pri-bg);border:2px solid var(--pri);pointer-events:none;opacity:.9}
+.mwheel-col{position:relative;display:flex;align-items:center;flex:1 1 0;min-width:0;max-width:130px}
+.mwheel-scroll{flex:1;min-width:0;height:220px;overflow-y:auto;overflow-x:hidden;scroll-snap-type:y mandatory;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;scrollbar-width:none;-ms-overflow-style:none;outline:none;cursor:pointer;-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 30%,#000 70%,transparent 100%);mask-image:linear-gradient(to bottom,transparent 0,#000 30%,#000 70%,transparent 100%)}
+.mwheel-scroll::-webkit-scrollbar{display:none}
+.mwheel-scroll:focus-visible{box-shadow:0 0 0 3px rgba(106,165,122,.45);border-radius:12px}
+.mwheel-pad{height:88px}
+.mwheel-item{height:44px;display:flex;align-items:center;justify-content:center;scroll-snap-align:center;font-size:1.35rem;font-weight:600;color:var(--muted);font-variant-numeric:tabular-nums;user-select:none;-webkit-user-select:none;transition:color .15s,font-size .15s}
+.mwheel-item.on{color:var(--ink);font-size:1.65rem;font-weight:800}
+.mwheel-unit{flex:0 0 auto;padding:0 6px 0 2px;color:var(--muted);font-size:.9rem;font-weight:700}
+.mwheel-sep{position:relative;color:var(--muted);font-size:1.4rem;font-weight:700;padding:0 2px}
+@media (max-width:400px){.mwheel-box{max-width:100%}.mwheel-item{font-size:1.25rem}.mwheel-item.on{font-size:1.5rem}}
+@media (prefers-reduced-motion:reduce){.mwheel-item{transition:none}}
 .mins-ctrl .step{width:48px;min-width:48px;max-width:48px;height:48px;flex-basis:48px;font-size:1.5rem}
 @media (max-width: 400px) {
   .water-ctrl .step{width:48px;min-width:48px;max-width:48px;height:48px;flex-basis:48px;font-size:1.5rem}
