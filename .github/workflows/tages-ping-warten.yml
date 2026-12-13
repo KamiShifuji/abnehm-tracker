@@ -61,9 +61,9 @@ jobs:
           VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
           DISCORD_REMINDER_WEBHOOK: ${{ secrets.DISCORD_REMINDER_WEBHOOK }}
           DISCORD_DAILY_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK }}
-          DISCORD_ID_KAMI: ${{ vars.DISCORD_ID_KAMI }}
-          DISCORD_ID_CONNY: ${{ vars.DISCORD_ID_CONNY }}
-          DISCORD_IDS_ALLE: ${{ vars.DISCORD_IDS_ALLE }}
+          DISCORD_ID_KAMI: ${{ secrets.DISCORD_ID_KAMI }}
+          DISCORD_ID_CONNY: ${{ secrets.DISCORD_ID_CONNY }}
+          DISCORD_IDS_ALLE: ${{ secrets.DISCORD_IDS_ALLE }}
         run: |
           rc=0; python3 .github/scripts/tages_ping_warten.py >"${RUNNER_TEMP}/warten.log" 2>&1 || rc=$?
           echo "warten: Exit $rc (Ausgabe unterdrückt, $(wc -l < "${RUNNER_TEMP}/warten.log") Zeilen)"
