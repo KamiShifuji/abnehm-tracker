@@ -149,6 +149,42 @@
   }
   sub.textContent = `Einkauf: ${data.einkauf}`;
 
+  /* Billa-/Spar-Preise (Bon oder geschätzt), Hinweis auf günstigeren Laden und Prospekt-Aktionen je Artikel */
+  const LN = { billa: 'Billa', spar: 'Spar' };
+  const kurz = iso => { const [, m, d] = iso.split('-'); return +d + '.' + +m + '.'; };
+  function ladenHtml(it) {
+    if (!it.preise) return '';
+    const teile = ['billa', 'spar'].filter(k => it.preise[k]).map(k => {
+      const p = it.preise[k], est = p.basis !== 'bon';
+      const tip = est ? 'geschätzt (kein Bonpreis)' : 'Bonpreis' + (p.stand ? ' ' + p.stand : '') + (p.annahme ? ', ' + p.annahme : '') + (p.hinweis ? ', ' + p.hinweis : '');
+      return '<span class="lp ' + (est ? 'est' : 'bon') + '" title="' + esc(tip) + '">' + LN[k] + ' ' + (est ? '≈ ' : '') + eur(p.eur) + (p.annahme ? '*' : '') + '</span>';
+    }).join(' · ');
+    const noten = ['billa', 'spar'].filter(k => it.preise[k] && it.preise[k].basis === 'bon' && (it.preise[k].annahme || it.preise[k].hinweis))
+      .map(k => (it.preise[k].annahme ? '* ' : '') + LN[k] + ': ' + (it.preise[k].annahme || it.preise[k].hinweis)).join(' · ');
+    let out = '<small class="laeden">' + teile + '</small>' + (noten ? '<small class="lp-note">' + esc(noten) + '</small>' : '');
+    if (it.guenstiger) out += '<small class="cheap">💡 ' + esc(it.guenstiger.text) + '</small>';
+    (it.aktionen || []).slice(0, 3).forEach(a => {
+      out += '<small class="promo">🏷️ Aktion bei ' + esc(a.laden) + ': ' + esc(a.titel) + ' ' + eur(a.preis) + (a.nur_mit_karte ? ' (nur mit Karte)' : '') + ' · ' + kurz(a.von) + '–' + kurz(a.bis) +
+        ' · <a href="' + esc(a.url) + '" target="_blank" rel="noopener">' + esc(a.quelle) + '</a></small>';
+    });
+    return out;
+  }
+  function summenHtml() {
+    const ls = data.laeden_summen;
+    if (!ls || !ls.hofer) return '';
+    const base = ls.hofer.summe, n = ls.artikel;
+    const zeile = (k, nm) => {
+      const x = ls[k], d = x.summe - base;
+      return '<div class="ls-row"><span><b>' + nm + '</b><small>' + x.bon + ' von ' + n + ' Artikeln mit Bonpreis, ' + x.schaetzung + ' geschätzt</small></span><span class="ls-sum">ca. ' + eur(x.summe) + '<small>' + (d >= 0 ? '+' : '−') + eur(Math.abs(d)) + ' zu Hofer</small></span></div>';
+    };
+    const akt = (data.aktionen_info && data.aktionen_info.artikel_mit_aktion) || [];
+    return '<section class="card laeden-card"><h2>Was kostet dieser Einkauf wo?</h2>' +
+      '<div class="ls-row base"><span><b>Hofer</b><small>Basis für Liste und Budget</small></span><span class="ls-sum">' + eur(base) + '</span></div>' +
+      zeile('billa', 'Billa') + zeile('spar', 'Spar') +
+      '<p class="small">Hofer bleibt der Plan. Billa/Spar: echter Bonpreis, wo schon einer verbucht ist, sonst grau mit „≈“ geschätzt (Hofer-Preis mal typischer Aufschlag). * = Packungsgröße oder Gewicht angenommen.' +
+      (akt.length ? ' Aktionen aus den Prospekten stehen direkt beim Artikel.' : '') + '</p></section>';
+  }
+
   function render() {
     const checked = {}; const ticks = {};
     data.stores.forEach(st => st.items.forEach(it => { const t = ticks[it.id] = tickOf(it); if (t.on) checked[it.id] = true; }));
@@ -176,7 +212,7 @@
       else if (tk.src === 'manuell' && tk.b) src = '<small class="tick-src">Laut 🧾 Bon gekauft, Häkchen manuell entfernt</small>';
       else if (part) src = `<small class="tick-src bon">🧾 Bon: ${tk.b.gekauft_anzahl} von ${it.anzahl} gekauft – noch ${part} offen${tk.b.notiz ? ' · ' + esc(tk.b.notiz) : ''}</small>`;
       return `<li class="${on ? 'done' : ''}"><label class="row"><input type="checkbox" data-id="${esc(it.id)}" ${on ? 'checked' : ''}>
-              <span class="what"><b>${esc(it.name)}</b>${part ? '<span class="tag-part">Rest</span>' : ''}<small>${qty}</small>${src}${it.hinweis ? `<small class="hint">${esc(it.hinweis)}</small>` : ''}</span>
+              <span class="what"><b>${esc(it.name)}</b>${part ? '<span class="tag-part">Rest</span>' : ''}<small>${qty}</small>${src}${it.hinweis ? `<small class="hint">${esc(it.hinweis)}</small>` : ''}${ladenHtml(it)}</span>
               <span class="price">${it.ca ? '<i>ca.</i> ' : ''}${eur(lineSum(it))}</span></label></li>`;
     }
     const hofer = data.stores.find(st => st.id === 'hofer') || data.stores[0];
@@ -234,7 +270,7 @@
       extras.map(x => `<li><span class="small">${esc(x.artikel)}${x.notiz ? ' · ' + esc(x.notiz) : ''}</span></li>`).join('') + '</ul></details>' : '';
     const statusNote = statusInfo === 'err' ? '<p class="small hint0">Hinweis: Der Stand „schon gekauft“ konnte nicht geladen werden, darum steht hier die ganze Liste.</p>' : '';
     root.innerHTML = `${statusNote}${syncHtml()}<div class="card ok sumbox"><div><small>Gesamt${anyCa ? ' (ca.)' : ''}</small><b>${eur(grand)}</b></div><div><small>Wochenbudget</small><b>${bw ? eur(bw) : '–'}</b></div><div><small>Noch offen</small><b>${eur(left)}</b></div><div><small>Im Wagen</small><b>${allDone}/${allItems}</b></div></div>
-      ${budget}<p class="small hint0">${esc(data.hinweis || '')}${data.einkauf_hinweis ? ' ' + esc(data.einkauf_hinweis) : ''}</p>${storeHtml}${weg}${boughtHtml}${opt}${need}
+      ${budget}${summenHtml()}<p class="small hint0">${esc(data.hinweis || '')}${data.einkauf_hinweis ? ' ' + esc(data.einkauf_hinweis) : ''}</p>${storeHtml}${weg}${boughtHtml}${opt}${need}
       <button class="sec" id="reset" type="button">Alle Häkchen zurücksetzen</button>${src}`;
     root.querySelectorAll('input[type=checkbox]').forEach(cb => cb.addEventListener('change', () => {
       local.haken[cb.dataset.id] = { an: cb.checked, t: new Date().toISOString(), von: me ? me.id : null };

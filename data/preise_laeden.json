@@ -1,0 +1,191 @@
+{
+  "version": 1,
+  "stand": "2026-12-14",
+  "hinweis": "Preise je Artikel aus den verbuchten Billa-/Spar-Bons (neuester Bonpreis, kann ein Aktionspreis oder Immer-Clever-Preis sein). Keine Bon-Rohdaten. Fehlt ein Laden bei einem Artikel, schätzt build_week.py mit den Faktoren unten (und zeigt es als Schätzung).",
+  "faktoren": {
+    "billa": {
+      "faktor": 1.1,
+      "begruendung": "Billa liegt bei Alltagsartikeln (Immer-Clever) nahe an Hofer, bei Frisch/Marken etwas darüber"
+    },
+    "spar": {
+      "faktor": 1.25,
+      "begruendung": "Spar liegt typischerweise etwas über Billa"
+    }
+  },
+  "beobachtung": {
+    "billa": {
+      "beobachtet": 0,
+      "median": null
+    },
+    "spar": {
+      "beobachtet": 0,
+      "median": null
+    }
+  },
+  "artikel": {
+    "banane": {
+      "billa": {
+        "pro": "kg",
+        "eur": 1.59,
+        "stand": "2026-12",
+        "basis": "bon"
+      }
+    },
+    "brokkoli": {
+      "billa": {
+        "pro": "pack",
+        "eur": 2.19,
+        "stand": "2026-12",
+        "basis": "bon",
+        "annahme": "Bio-Brokkoli je Stück, einer Packung (500 g) gleichgesetzt"
+      }
+    },
+    "cherrytomaten": {
+      "billa": {
+        "pro": "pack",
+        "eur": 2.29,
+        "stand": "2026-11",
+        "basis": "bon"
+      }
+    },
+    "gurke": {
+      "billa": {
+        "pro": "pack",
+        "eur": 1.19,
+        "stand": "2026-12",
+        "basis": "bon"
+      }
+    },
+    "kartoffeln": {
+      "billa": {
+        "pro": "kg",
+        "eur": 0.998,
+        "stand": "2026-12",
+        "basis": "bon",
+        "hinweis": "Preis je kg aus dem 5-kg-Sack"
+      }
+    },
+    "kiwi": {
+      "billa": {
+        "pro": "kg",
+        "eur": 2.99,
+        "stand": "2026-12",
+        "basis": "bon"
+      }
+    },
+    "knoblauch": {
+      "billa": {
+        "pro": "pack",
+        "eur": 1.51,
+        "stand": "2026-12",
+        "basis": "bon",
+        "annahme": "Netz/Knolle gleichgesetzt"
+      }
+    },
+    "kohlrabi": {
+      "billa": {
+        "pro": "pack",
+        "eur": 0.79,
+        "stand": "2026-12",
+        "basis": "bon"
+      }
+    },
+    "magertopfen": {
+      "billa": {
+        "pro": "pack",
+        "eur": 0.99,
+        "stand": "2026-12",
+        "basis": "bon",
+        "annahme": "Becher als 250 g angenommen"
+      }
+    },
+    "paprika": {
+      "billa": {
+        "pro": "pack",
+        "eur": 2.69,
+        "stand": "2026-12",
+        "basis": "bon"
+      }
+    },
+    "passata": {
+      "billa": {
+        "pro": "pack",
+        "eur": 0.69,
+        "stand": "2026-12",
+        "basis": "bon",
+        "annahme": "Packung als 500 g angenommen"
+      }
+    },
+    "proteinpudding": {
+      "billa": {
+        "pro": "pack",
+        "eur": 1.49,
+        "stand": "2026-12",
+        "basis": "bon",
+        "annahme": "Becher als 200 g angenommen"
+      }
+    },
+    "reiswaffeln": {
+      "billa": {
+        "pro": "pack",
+        "eur": 0.99,
+        "stand": "2026-11",
+        "basis": "bon",
+        "annahme": "Packung der Listenpackung gleichgesetzt"
+      }
+    },
+    "rinderfaschiert": {
+      "billa": {
+        "pro": "pack",
+        "eur": 6.49,
+        "stand": "2026-11",
+        "basis": "bon",
+        "annahme": "Packung als 500 g angenommen"
+      }
+    },
+    "tomaten-dose": {
+      "billa": {
+        "pro": "pack",
+        "eur": 0.69,
+        "stand": "2026-11",
+        "basis": "bon",
+        "annahme": "Dose als 400 g angenommen"
+      }
+    },
+    "tomatenmark": {
+      "billa": {
+        "pro": "pack",
+        "eur": 0.99,
+        "stand": "2026-11",
+        "basis": "bon",
+        "annahme": "Tube als 200 g angenommen"
+      }
+    },
+    "zucchini": {
+      "billa": {
+        "pro": "kg",
+        "eur": 1.99,
+        "stand": "2026-12",
+        "basis": "bon"
+      }
+    },
+    "zwiebeln": {
+      "billa": {
+        "pro": "pack",
+        "eur": 1.32,
+        "stand": "2026-12",
+        "basis": "bon",
+        "annahme": "Netz als 1 kg angenommen"
+      }
+    },
+    "hendlbrust": {
+      "spar": {
+        "pro": "kg",
+        "eur": 12.986,
+        "stand": "2026-11",
+        "basis": "bon",
+        "hinweis": "Regulärer Preis laut Bon (bezahlter Preis plus vermerkte Aktionsersparnis)"
+      }
+    }
+  }
+}
