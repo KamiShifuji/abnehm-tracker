@@ -237,6 +237,29 @@
   }
 
   let planDrawQuiet = false;
+  let VIEW_APPENDED = 0;
+  /* Einkaufs-Zeitraum Sa–Fr: Sobald die Tage der nächsten Woche in der Planhistorie stehen (Freitagslauf),
+     werden sie unter den Tagen der veröffentlichten Woche angehängt, bis einschließlich Freitag.
+     Nach der Umschaltung am Sonntag 19:00 ist die neue Woche selbst die veröffentlichte – nichts doppelt. */
+  function planDaysForView(now) {
+    const base = (WEEK_PLAN || []).filter(d => d && d.date);
+    const byDate = {};
+    base.forEach(d => { byDate[d.date] = d; });
+    let appended = 0;
+    if (base.length) {
+      const last = base.map(d => d.date).sort().pop();
+      const end = A.addDays(last, 6);   // Sonntag der Folgewoche
+      const extra = [];
+      (WEEK_HISTORY || []).forEach(d => {
+        if (d && d.date && d.date > last && d.date <= end && A.dow(d.date) <= 4 && !byDate[d.date]) { byDate[d.date] = d; extra.push(d); }
+      });
+      // nur anhängen, wenn die Folgewoche wirklich schon geplant ist
+      if (extra.length) { extra.sort((a, b) => a.date < b.date ? -1 : 1); base.push(...extra); appended = extra.length; }
+    }
+    return { days: base.sort((a, b) => a.date < b.date ? -1 : 1), appended };
+  }
+  let showPast = false;
+
   function drawPlan() {
     const now = A.viennaNow();
     const ws = (WEEK_META && WEEK_META.start) || A.weekStart(now.date);
@@ -245,9 +268,12 @@
       ? String(parseInt(WEEK_META.week.split('W')[1], 10))
       : String(A.isoWeek(ws).week);
     const openDates = new Set([...document.querySelectorAll('details.day[open]')].map(el => el.dataset.date).filter(Boolean));
-    $('plan-meta').innerHTML = `<b>KW ${weekLabel}</b> · Mo ${A.dm(ws)}–So ${A.dmy(we)}. Heute ist ${WD_LONG[A.dow(now.date)]}, ${A.dmy(now.date)}. Der Plan gilt für diese Woche und wird montags aktualisiert. Gemeinsames Abendessen um 17:00: Conny ihre Portion, Kami die größere Variante (nur diese Mahlzeit). Reste vom Vortag: Haken setzen, dann wird an dem Tag nicht neu gekocht.`;
-    $('plan').innerHTML = WEEK_PLAN.map((day, i) => {
+    const view = planDaysForView(now);
+    VIEW_APPENDED = view.appended;
+    $('plan-meta').innerHTML = `<b>KW ${weekLabel}</b> · Mo ${A.dm(ws)}–So ${A.dmy(we)}. Heute ist ${WD_LONG[A.dow(now.date)]}, ${A.dmy(now.date)}. ${VIEW_APPENDED ? `Darunter schon die nächsten Tage bis Freitag ${A.dm(A.addDays(we, 5))} – so siehst du alles, was du bis zum nächsten Einkauf brauchst.` : 'Der Plan gilt für diese Woche.'} Gemeinsames Abendessen um 17:00: Conny ihre Portion, Kami die größere Variante (nur diese Mahlzeit). Reste vom Vortag: Haken setzen, dann wird an dem Tag nicht neu gekocht.`;
+    $('plan').innerHTML = view.days.map((day, i) => {
       const date = day.date || A.addDays(ws, i);
+      if (date < now.date && !showPast) return '';
       const isToday = date === now.date;
       const meals = day.meals.slice().sort((a, b) => (a.sort || 0) - (b.sort || 0));
       const displayMeal = m => {
@@ -327,7 +353,7 @@
       }).join('');
       const opened = isToday || openDates.has(date);
       return `<details class="day ${isToday ? 'today' : ''}" data-date="${date}" ${opened ? 'open' : ''}>
-        <summary><span><b>${WD_LONG[i]}</b> · ${A.dm(date)}${isToday ? ' · heute' : ''}</span>
+        <summary><span><b>${WD_LONG[A.dow(date)]}</b> · ${A.dm(date)}${isToday ? ' · heute' : ''}</span>
           <span class="day-sum">
             <span class="day-who-sum"><span class="pill who-pill">Conny Basis</span> <span class="pill k">ca. ${ctot.kcal} kcal</span> <span class="pill p">ca. ${ctot.protein} g</span></span>
             <span class="day-who-sum"><span class="pill who-pill">mit allem</span> <span class="pill k">ca. ${tot.kcal} kcal</span> <span class="pill p">ca. ${tot.protein} g</span></span>
@@ -338,6 +364,10 @@
         <div class="day-meals">${cards}</div>
       </details>`;
     }).join('');
+    const pastN = view.days.filter(d => d.date < now.date).length;
+    if (pastN) {
+      $('plan').insertAdjacentHTML('afterbegin', `<p class="small past-toggle"><button type="button" class="chip" id="past-toggle" aria-expanded="${showPast}">${showPast ? '▴ Vergangene Tage ausblenden' : `▾ ${pastN} vergangene${pastN === 1 ? 'n' : ''} Tag${pastN === 1 ? '' : 'e'} anzeigen`}</button></p>`);
+    }
     const todayEl = document.querySelector('details.day.today');
     if (todayEl && !planDrawQuiet) setTimeout(() => todayEl.scrollIntoView({ block: 'start', behavior: 'smooth' }), 80);
   }
@@ -420,6 +450,7 @@
   document.body.addEventListener('click', e => {
     const wb = e.target.closest('button[data-who]');
     if (wb) { e.preventDefault(); setWho(wb.dataset.who); return; }
+    if (e.target.closest('#past-toggle')) { showPast = !showPast; planDrawQuiet = true; drawPlan(); planDrawQuiet = false; return; }
     const rb = e.target.closest('button[data-rate]');
     if (rb) { e.preventDefault(); setRating(rb.dataset.rate, rb.dataset.v); }
   });
