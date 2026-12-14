@@ -238,25 +238,40 @@
 
   let planDrawQuiet = false;
   let VIEW_APPENDED = 0;
-  /* Einkaufs-Zeitraum Sa–Fr: Sobald die Tage der nächsten Woche in der Planhistorie stehen (Freitagslauf),
-     werden sie unter den Tagen der veröffentlichten Woche angehängt, bis einschließlich Freitag.
-     Nach der Umschaltung am Sonntag 19:00 ist die neue Woche selbst die veröffentlichte – nichts doppelt. */
+  /* Einkaufs-Zeitraum: Rezepte und Einkaufsliste decken beide Einkaufs-Samstag bis Freitag ab.
+     Einkäufe: 12.12. für 12.–20.12.; 19.12. nur für Mo 21.–Fr 25.12. (Sa/So 19./20. schon gekauft);
+     ab 26.12. jeder Samstag für Samstag bis folgenden Freitag.
+     Angezeigt werden alle geplanten Tage bis zum Ende des Zeitraums, dessen Liste schon da ist
+     (ab dem Freitagslauf also bis zum Freitag nach dem nächsten Einkauf). Vergangene Tage sind ausgeblendet. */
+  function shopPeriods() {
+    const out = [{ shop: '2026-12-12', a: '2026-12-12', b: '2026-12-20' }, { shop: '2026-12-19', a: '2026-12-21', b: '2026-12-25' }];
+    let s = '2026-12-26';
+    for (let i = 0; i < 120; i++) { out.push({ shop: s, a: s, b: A.addDays(s, 6) }); s = A.addDays(s, 7); }
+    return out;
+  }
   function planDaysForView(now) {
-    const base = (WEEK_PLAN || []).filter(d => d && d.date);
     const byDate = {};
-    base.forEach(d => { byDate[d.date] = d; });
-    let appended = 0;
-    if (base.length) {
-      const last = base.map(d => d.date).sort().pop();
-      const end = A.addDays(last, 6);   // Sonntag der Folgewoche
-      const extra = [];
-      (WEEK_HISTORY || []).forEach(d => {
-        if (d && d.date && d.date > last && d.date <= end && A.dow(d.date) <= 4 && !byDate[d.date]) { byDate[d.date] = d; extra.push(d); }
-      });
-      // nur anhängen, wenn die Folgewoche wirklich schon geplant ist
-      if (extra.length) { extra.sort((a, b) => a.date < b.date ? -1 : 1); base.push(...extra); appended = extra.length; }
-    }
-    return { days: base.sort((a, b) => a.date < b.date ? -1 : 1), appended };
+    (WEEK_HISTORY || []).forEach(d => { if (d && d.date) byDate[d.date] = d; });
+    (WEEK_PLAN || []).forEach(d => { if (d && d.date) byDate[d.date] = d; });
+    const all = Object.keys(byDate).sort();
+    const plannedUntil = all.length ? all[all.length - 1] : null;
+    const today = now.date;
+    const periods = shopPeriods();
+    // Zeitraum, in dem heute liegt (vor dem 12.12.: der erste)
+    let cur = periods[0];
+    periods.forEach(p => { if (today >= p.a) cur = p; });
+    let end = cur.b;
+    const idx = periods.indexOf(cur);
+    const next = periods[idx + 1];
+    // Ab Freitag vor dem nächsten Einkauf: wenn dessen Tage schon geplant sind, bis zu seinem Ende zeigen
+    if (next && today >= A.addDays(next.shop, -1) && plannedUntil && plannedUntil >= next.b) end = next.b;
+    // Sonderfall 19./20.12.: nächster Zeitraum beginnt erst Mo 21.12.
+    if (next && today >= next.shop && today < next.a && plannedUntil && plannedUntil >= next.b) end = next.b;
+    const start = (WEEK_META && WEEK_META.start) || (WEEK_PLAN[0] && WEEK_PLAN[0].date) || today;
+    const from = start < today ? start : (today < start ? today : start);
+    const days = all.filter(d => d >= from && d <= end).map(d => byDate[d]);
+    const appended = days.filter(d => WEEK_META && WEEK_META.end && d.date > WEEK_META.end).length;
+    return { days, appended, end };
   }
   let showPast = false;
 
