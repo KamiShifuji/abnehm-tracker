@@ -1,4 +1,4 @@
-/* Familienkalender: Monats- und Listenansicht, Termine anlegen/ändern/löschen, wöchentliche Wiederholung, .ics-Export.
+/* Familienkalender: Monats- und Listenansicht, Termine anlegen/ändern/löschen, wöchentliche Wiederholung, „In Erinnerungen speichern“.
    Daten: kalender.json im privaten Daten-Repo (über den Token, wie alle anderen privaten Daten). */
 (async function () {
   const A = App; A.nav('kalender');
@@ -311,7 +311,7 @@
         <p class="small cal-remind" id="f-remind">${remindTxt(t)}</p>
         <div id="f-msg" class="msg"></div>
         ${ro ? '' : `<button type="submit" id="f-save">Speichern</button>`}
-        ${t ? `<button type="button" class="sec" id="f-ics">📲 In Handy-Kalender übernehmen (.ics)</button>` : ''}
+        ${t ? `<button type="button" class="sec" id="f-erinnerung">🔔 In Erinnerungen speichern</button>` : ''}
         ${t && !ro ? (t.wiederholung ? `<button type="button" class="danger" id="f-del-one">Nur am ${A.dm(occDate)} löschen</button><button type="button" class="danger sec-danger" id="f-del-all">Ganze Serie löschen</button>` : `<button type="button" class="danger" id="f-del">Termin löschen</button>`) : ''}
         <button type="button" class="sec" data-close>Abbrechen</button>
       </form>`;
@@ -342,7 +342,7 @@
       if ($('f-rep').value === 'woechentlich' && !WD.some((_, i) => $('wd-' + i).checked)) $('wd-' + A.dow($('f-datum').value)).checked = true;
     });
     sheet.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', closeForm));
-    if ($('f-ics')) $('f-ics').addEventListener('click', () => Fam.downloadIcs(t));
+    if ($('f-erinnerung')) $('f-erinnerung').addEventListener('click', () => { location.href = Fam.erinnerungUrl(t, occDate || t.datum); });
     if ($('f-del')) $('f-del').addEventListener('click', () => { if (confirm(`„${t.titel}“ wirklich löschen?`)) persist(d => { d.termine = d.termine.filter(x => x.id !== t.id); }, 'Termin gelöscht'); });
     if ($('f-del-one')) $('f-del-one').addEventListener('click', () => persist(d => { const x = d.termine.find(y => y.id === t.id); if (x) { x.ausnahmen = Array.from(new Set((x.ausnahmen || []).concat([occDate]))).sort(); x.geaendert = new Date().toISOString(); } }, `Am ${A.dm(occDate)} entfernt`));
     if ($('f-del-all')) $('f-del-all').addEventListener('click', () => { if (confirm(`Ganze Serie „${t.titel}“ löschen?`)) persist(d => { d.termine = d.termine.filter(x => x.id !== t.id); }, 'Serie gelöscht'); });

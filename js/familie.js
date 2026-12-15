@@ -1,4 +1,4 @@
-/* Familien-App: Kalender-Daten (kalender.json im privaten Daten-Repo), Wiederholungen, .ics-Export und Hinweise.
+/* Familien-App: Kalender-Daten (kalender.json im privaten Daten-Repo), Wiederholungen, „In Erinnerungen speichern“ und Hinweise.
    Keine Termine in diesem Code – alles wird mit dem Token aus dem privaten Repo geladen. */
 (function () {
   'use strict';
@@ -64,42 +64,25 @@
   };
   const repeatTxt = w => w && w.typ === 'woechentlich' ? 'jede Woche ' + w.tage.slice().sort().map(i => A.CFG && ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'][i]).join(', ') + (w.bis ? ' bis ' + A.dmy(w.bis) : '') : '';
 
-  /* ---------- .ics ---------- */
-  const VTZ = ['BEGIN:VTIMEZONE', 'TZID:Europe/Vienna', 'BEGIN:DAYLIGHT', 'TZOFFSETFROM:+0100', 'TZOFFSETTO:+0200', 'TZNAME:CEST', 'DTSTART:19700329T020000', 'RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=-1SU', 'END:DAYLIGHT',
-    'BEGIN:STANDARD', 'TZOFFSETFROM:+0200', 'TZOFFSETTO:+0100', 'TZNAME:CET', 'DTSTART:19701025T030000', 'RRULE:FREQ=YEARLY;BYMONTH=10;BYDAY=-1SU', 'END:STANDARD', 'END:VTIMEZONE'];
-  const icsEsc = s => String(s || '').replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n');
-  const fold = l => { const o = []; while (l.length > 74) { o.push(l.slice(0, 74)); l = ' ' + l.slice(74); } o.push(l); return o.join('\r\n'); };
-  function ics(t) {
-    const d = t.datum.replace(/-/g, '');
-    const BYDAY = ['MO', 'TU', 'WE', 'TH', 'FR', 'SA', 'SU'];
-    const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '');
-    const L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Familie//Kalender//DE', 'CALSCALE:GREGORIAN', ...VTZ, 'BEGIN:VEVENT',
-      `UID:${t.id}@familie-kalender`, `DTSTAMP:${stamp}`];
-    if (t.ganztags) { L.push(`DTSTART;VALUE=DATE:${d}`, `DTEND;VALUE=DATE:${A.addDays(t.datum, 1).replace(/-/g, '')}`); }
-    else {
-      L.push(`DTSTART;TZID=Europe/Vienna:${d}T${(t.start || '00:00').replace(':', '')}00`);
-      const endDay = t.ende && t.ende <= (t.start || '') ? A.addDays(t.datum, 1) : t.datum;
-      L.push(`DTEND;TZID=Europe/Vienna:${endDay.replace(/-/g, '')}T${(t.ende || t.start || '00:00').replace(':', '')}00`);
-    }
-    L.push('SUMMARY:' + icsEsc(t.titel + ' (' + (PEOPLE[t.wer] || PEOPLE.familie).name + ')'));
-    if (t.ort) L.push('LOCATION:' + icsEsc(t.ort));
-    if (t.notiz) L.push('DESCRIPTION:' + icsEsc(t.notiz));
-    const w = t.wiederholung;
-    if (w && w.typ === 'woechentlich' && w.tage.length) {
-      L.push('RRULE:FREQ=WEEKLY;BYDAY=' + w.tage.slice().sort().map(i => BYDAY[i]).join(',') + (w.bis ? ';UNTIL=' + w.bis.replace(/-/g, '') + 'T225959Z' : ''));
-      (t.ausnahmen || []).forEach(x => L.push(t.ganztags ? `EXDATE;VALUE=DATE:${x.replace(/-/g, '')}` : `EXDATE;TZID=Europe/Vienna:${x.replace(/-/g, '')}T${(t.start || '00:00').replace(':', '')}00`));
-    }
-    L.push('BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:' + icsEsc(t.titel), 'TRIGGER:-PT' + (t.ganztags ? '720' : '60') + 'M', 'END:VALARM');
-    L.push('END:VEVENT', 'END:VCALENDAR');
-    return L.map(fold).join('\r\n') + '\r\n';
+  /* ---------- In Erinnerungen speichern (iPhone-Kurzbefehl) ----------
+     Eine Webseite darf nicht direkt in die iPhone-App „Erinnerungen“ schreiben. Der Button öffnet deshalb den
+     Kurzbefehl „Familien-Erinnerung“ und übergibt ihm die Termindaten als JSON-Text.
+     Ohne Uhrzeit (ganztägig) gilt die Hausregel: Samstag/Sonntag 12:00, Montag bis Freitag 16:00. */
+  const SHORTCUT_NAME = 'Familien-Erinnerung';
+  function standardZeit(datum) {
+    const [y, m, d] = datum.split('-').map(Number);
+    const wd = new Date(Date.UTC(y, m - 1, d)).getUTCDay();   // 0 = Sonntag, 6 = Samstag
+    return (wd === 0 || wd === 6) ? '12:00' : '16:00';
   }
-  function downloadIcs(t) {
-    const blob = new Blob([ics(t)], { type: 'text/calendar;charset=utf-8' });
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = (t.titel || 'termin').replace(/[^\wäöüÄÖÜß -]+/g, '').trim().replace(/\s+/g, '-') + '.ics';
-    document.body.appendChild(a); a.click();
-    setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+  function erinnerungDaten(t, datum) {
+    const tag = datum || t.datum;
+    const uhr = (!t.ganztags && /^\d{1,2}:\d{2}$/.test(t.start || '')) ? t.start.padStart(5, '0') : '';
+    const faelligZeit = uhr || standardZeit(tag);
+    const notiz = [t.notiz || '', t.ort ? 'Ort: ' + t.ort : ''].filter(Boolean).join('\n');
+    return { titel: t.titel || 'Erinnerung', datum: tag, uhrzeit: uhr, notiz, faellig: tag + ' ' + faelligZeit };
+  }
+  function erinnerungUrl(t, datum) {
+    return 'shortcuts://run-shortcut?name=' + encodeURIComponent(SHORTCUT_NAME) + '&input=text&text=' + encodeURIComponent(JSON.stringify(erinnerungDaten(t, datum)));
   }
 
   /* ---------- Hinweise (Benachrichtigungen-Seite und Badges) ---------- */
@@ -190,5 +173,5 @@
     return { alerts, termine, fin: f, count: alerts.length + todayCount, todayCount };
   }
 
-  window.Fam = { PEOPLE, whoBg, WD_LONG, MON, CAL_PATH, emptyCal, loadCal, saveCal, newId, expand, timeTxt, dayLabel, repeatTxt, ics, downloadIcs, finStatus, notes, eur, occEnde, occVorbei, setMitteilungenBadge, watchNotes };
+  window.Fam = { PEOPLE, whoBg, WD_LONG, MON, CAL_PATH, emptyCal, loadCal, saveCal, newId, expand, timeTxt, dayLabel, repeatTxt, SHORTCUT_NAME, standardZeit, erinnerungDaten, erinnerungUrl, finStatus, notes, eur, occEnde, occVorbei, setMitteilungenBadge, watchNotes };
 })();
