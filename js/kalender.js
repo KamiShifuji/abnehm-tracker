@@ -292,6 +292,7 @@
     const v = t || { titel: '', datum: date, ganztags: false, start: '', ende: '', wer: (A.profile() && P[A.profile().id]) ? A.profile().id : 'familie', ort: '', notiz: '', wiederholung: null };
     const w = v.wiederholung || { typ: 'nie', tage: [A.dow(v.datum)], bis: '' };
     const ro = !canEdit();
+    const zeigeKamiErinnerung = !ro && !!(A.profile() && A.profile().id === 'conny');
     sheet.innerHTML = `<div class="sheet-head"><button type="button" class="sheet-x" data-close aria-label="Schließen">✕</button><h2 id="sheet-title">${t ? (ro ? 'Termin' : 'Termin bearbeiten') : 'Neuer Termin'}</h2><span></span></div>
       <form id="tf" novalidate>
         <label for="f-titel">Titel</label><input type="text" id="f-titel" value="${esc(v.titel)}" placeholder="z. B. Kinderarzt" maxlength="80" ${ro ? 'disabled' : ''} required>
@@ -309,6 +310,10 @@
         <label for="f-notiz">Notiz (optional)</label><textarea id="f-notiz" rows="2" maxlength="500" ${ro ? 'disabled' : ''}>${esc(v.notiz || '')}</textarea>
         <label for="f-erinn">Erinnerung in Discord</label><select id="f-erinn" ${ro ? 'disabled' : ''}>${VORLAUF.map(([m, l]) => `<option value="${m}" ${vorlaufOf(t) === m ? 'selected' : ''}>${l}</option>`).join('')}</select>
         <p class="small cal-remind" id="f-remind">${remindTxt(t)}</p>
+        ${zeigeKamiErinnerung ? (t && t.kami_erinnerung_id
+          ? `<p class="small" id="f-kami-info">🔔 Erinnerung für Kami ist angelegt.</p>`
+          : `<label class="switch"><input type="checkbox" id="f-kami-erinn"><span>🔔 Erinnerung für Kami anlegen</span></label>
+             <p class="small">Legt beim Speichern eine Erinnerung in Kamis Merkzettel an – mit Titel, Datum, Uhrzeit und Notiz des Termins.</p>`) : ''}
         <div id="f-msg" class="msg"></div>
         ${ro ? '' : `<button type="submit" id="f-save">Speichern</button>`}
         ${t ? `<button type="button" class="sec" id="f-erinnerung">🔔 In Erinnerungen speichern</button>` : ''}
@@ -342,7 +347,7 @@
       if ($('f-rep').value === 'woechentlich' && !WD.some((_, i) => $('wd-' + i).checked)) $('wd-' + A.dow($('f-datum').value)).checked = true;
     });
     sheet.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', closeForm));
-    if ($('f-erinnerung')) $('f-erinnerung').addEventListener('click', () => { location.href = Fam.erinnerungUrl(t, occDate || t.datum); });
+    if ($('f-erinnerung')) $('f-erinnerung').addEventListener('click', () => { location.href = Fam.erinnerungLink(t, occDate || t.datum); });
     if ($('f-del')) $('f-del').addEventListener('click', () => { if (confirm(`„${t.titel}“ wirklich löschen?`)) persist(d => { d.termine = d.termine.filter(x => x.id !== t.id); }, 'Termin gelöscht'); });
     if ($('f-del-one')) $('f-del-one').addEventListener('click', () => persist(d => { const x = d.termine.find(y => y.id === t.id); if (x) { x.ausnahmen = Array.from(new Set((x.ausnahmen || []).concat([occDate]))).sort(); x.geaendert = new Date().toISOString(); } }, `Am ${A.dm(occDate)} entfernt`));
     if ($('f-del-all')) $('f-del-all').addEventListener('click', () => { if (confirm(`Ganze Serie „${t.titel}“ löschen?`)) persist(d => { d.termine = d.termine.filter(x => x.id !== t.id); }, 'Serie gelöscht'); });
@@ -366,11 +371,25 @@
       const obj = { titel, datum, ganztags: ganz, start: ganz ? null : start, ende: ganz ? null : (ende || null), wer: f.querySelector('[name=wer]:checked').value,
         ort: $('f-ort').value.trim() || null, notiz: $('f-notiz').value.trim() || null, wiederholung: wied, erinnerung_min: (+$('f-erinn').value) || null };
       const stamp = new Date().toISOString();
+      const kamiErinn = !!($('f-kami-erinn') && $('f-kami-erinn').checked);
+      const terminId = editing ? editing.id : Fam.newId();
+      const schonDa = !!(editing && editing.kami_erinnerung_id);
+      nachSpeichern = null;
+      if (kamiErinn && !schonDa) {
+        const tDaten = Object.assign({}, obj);
+        nachSpeichern = async () => {
+          const r = await Fam.legeKamiErinnerungAn(tDaten, occDate && editing && editing.wiederholung ? occDate : tDaten.datum, terminId);
+          try {
+            data = await Fam.saveCal(d => { const x = d.termine.find(y => y.id === terminId); if (x) x.kami_erinnerung_id = r.id; }, 'Kalender: Erinnerung für Kami verknüpft');
+          } catch (e) { /* Verknüpfung fehlt dann; die Notiz selbst trägt kalender_id, Dubletten werden darüber verhindert */ }
+          return r.gemeldet ? ' · Erinnerung für Kami angelegt 🔔' : ' · Erinnerung für Kami angelegt 🔔';
+        };
+      }
       if (editing) {
         const id = editing.id;
         persist(d => { const x = d.termine.find(y => y.id === id); if (x) { delete x.erinnerung; } if (x) Object.assign(x, obj, { geaendert: stamp, geaendert_von: A.profile() ? A.profile().id : null }); else d.termine.push(Object.assign({ id, erstellt: stamp }, obj)); }, 'Gespeichert ✓', obj.datum);
       } else {
-        const id = Fam.newId();
+        const id = terminId;
         const me = A.profile() ? A.profile().id : null;
         /* von = wer den Termin angelegt hat (PIN-Profil). Gepingt wird die Person aus „wer“ (Kami/Conny), bei Luca/Familie beide. */
         persist(d => { d.termine.push(Object.assign({ id, erstellt: stamp, erstellt_von: me, von: me }, obj, { ausnahmen: [] })); }, 'Termin eingetragen ✓', obj.datum);
@@ -385,6 +404,7 @@
   sheetBg.addEventListener('click', closeForm);
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && !sheet.hidden) closeForm(); });
 
+  let nachSpeichern = null;
   async function persist(mutator, okText, goDate) {
     const btns = sheet.querySelectorAll('button'); btns.forEach(b => b.disabled = true);
     const m = $('f-msg'); if (m) { m.className = 'msg show info'; m.textContent = 'Speichere …'; }
@@ -392,8 +412,15 @@
       data = await Fam.saveCal(mutator, 'Kalender: ' + okText.replace(' ✓', ''));
       loadErr = null;
       if (goDate) { sel = goDate; month = goDate.slice(0, 7); }
-      closeForm(); render(); toast(okText);
+      let extra = '';
+      if (nachSpeichern) {
+        try { extra = await nachSpeichern() || ''; }
+        catch (e) { extra = ' – Erinnerung für Kami konnte nicht angelegt werden'; }
+        nachSpeichern = null;
+      }
+      closeForm(); render(); toast(okText + extra);
     } catch (e) {
+      nachSpeichern = null;
       btns.forEach(b => b.disabled = false);
       if (m) { m.className = 'msg show err'; m.textContent = e.message; }
     }

@@ -64,11 +64,10 @@
   };
   const repeatTxt = w => w && w.typ === 'woechentlich' ? 'jede Woche ' + w.tage.slice().sort().map(i => A.CFG && ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'][i]).join(', ') + (w.bis ? ' bis ' + A.dmy(w.bis) : '') : '';
 
-  /* ---------- In Erinnerungen speichern (iPhone-Kurzbefehl) ----------
-     Eine Webseite darf nicht direkt in die iPhone-App „Erinnerungen“ schreiben. Der Button öffnet deshalb den
-     Kurzbefehl „Familien-Erinnerung“ und übergibt ihm die Termindaten als JSON-Text.
+  /* ---------- In Erinnerungen speichern (Merkzettel der Familien-App) ----------
+     Der Button öffnet den Merkzettel mit schon ausgefüllter neuer Notiz (Titel, Datum, Uhrzeit, Notiz/Ort).
+     Gespeichert wird dort ganz normal über das Merkzettel-Formular.
      Ohne Uhrzeit (ganztägig) gilt die Hausregel: Samstag/Sonntag 12:00, Montag bis Freitag 16:00. */
-  const SHORTCUT_NAME = 'Familien-Erinnerung';
   function standardZeit(datum) {
     const [y, m, d] = datum.split('-').map(Number);
     const wd = new Date(Date.UTC(y, m - 1, d)).getUTCDay();   // 0 = Sonntag, 6 = Samstag
@@ -77,12 +76,65 @@
   function erinnerungDaten(t, datum) {
     const tag = datum || t.datum;
     const uhr = (!t.ganztags && /^\d{1,2}:\d{2}$/.test(t.start || '')) ? t.start.padStart(5, '0') : '';
-    const faelligZeit = uhr || standardZeit(tag);
     const notiz = [t.notiz || '', t.ort ? 'Ort: ' + t.ort : ''].filter(Boolean).join('\n');
-    return { titel: t.titel || 'Erinnerung', datum: tag, uhrzeit: uhr, notiz, faellig: tag + ' ' + faelligZeit };
+    return { titel: t.titel || 'Erinnerung', datum: tag, uhrzeit: uhr || standardZeit(tag), notiz };
   }
-  function erinnerungUrl(t, datum) {
-    return 'shortcuts://run-shortcut?name=' + encodeURIComponent(SHORTCUT_NAME) + '&input=text&text=' + encodeURIComponent(JSON.stringify(erinnerungDaten(t, datum)));
+  function erinnerungLink(t, datum) {
+    const d = erinnerungDaten(t, datum);
+    const q = new URLSearchParams({ neu: 'termin', titel: d.titel, datum: d.datum, zeit: d.uhrzeit });
+    if (d.notiz) q.set('notiz', d.notiz);
+    return 'merkzettel.html?' + q.toString();
+  }
+
+  /* Erinnerung für Kami im Merkzettel anlegen – genau wie eine selbst angelegte Notiz:
+     gleiche Felder in merkzettel.json, danach dieselbe Meldung (Melde-PR), die eine neue Notiz auslöst.
+     kalenderId verknüpft die Notiz mit dem Termin, damit beim erneuten Bearbeiten keine zweite entsteht. */
+  const MZ_PATH = 'merkzettel.json';
+  const mzEmpty = () => ({ version: 1, timezone: 'Europe/Vienna', notizen: [] });
+  const mzNewId = () => 'm' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  async function ghReq(path, opts = {}) {
+    const r = await fetch('https://api.github.com/repos/' + A.CFG.owner + '/' + A.CFG.repo + path, Object.assign({}, opts, {
+      headers: { Authorization: 'Bearer ' + A.getToken(), Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28', ...(opts.body ? { 'Content-Type': 'application/json' } : {}) },
+      cache: 'no-store'
+    }));
+    if (!r.ok) { const e = new Error('HTTP ' + r.status); e.status = r.status; throw e; }
+    return r.status === 204 ? null : r.json();
+  }
+  function b64txt(t) {
+    const u = new TextEncoder().encode(t); let s = '';
+    for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000));
+    return btoa(s);
+  }
+  async function meldeNeueNotiz(notizId) {
+    const branch = 'merkzettel/' + notizId;
+    const ref = await ghReq('/git/ref/heads/main');
+    await ghReq('/git/refs', { method: 'POST', body: JSON.stringify({ ref: 'refs/heads/' + branch, sha: ref.object.sha }) });
+    const info = { version: 1, notiz_id: notizId, gemeldet: new Date().toISOString() };
+    await ghReq('/contents/merkzettel-meldungen/' + notizId + '.json', { method: 'PUT', body: JSON.stringify({
+      message: 'Merkzettel: Meldung für Fastingway', content: b64txt(JSON.stringify(info, null, 2) + '\n'), branch }) });
+    await ghReq('/pulls', { method: 'POST', body: JSON.stringify({
+      title: 'Merkzettel: neue Notiz', head: branch, base: 'main',
+      body: 'Neue Merkzettel-Notiz `' + notizId + '`.\n\n_Nur eine Meldung. Nicht mergen, danach schließen._' }) });
+  }
+  /* Liefert die ID der (neuen oder schon vorhandenen) Erinnerung für Kami. */
+  async function legeKamiErinnerungAn(t, datum, kalenderId) {
+    const d = erinnerungDaten(t, datum);
+    const text = (d.titel + (d.notiz ? '\n' + d.notiz : '')).slice(0, 600);
+    let vorhanden = null, neueId = null;
+    await A.updateFile(MZ_PATH, x => {
+      if (!x.notizen) x.notizen = [];
+      const alt = kalenderId && x.notizen.find(n => n.kalender_id === kalenderId && (n.wer || 'kami') === 'kami');
+      if (alt) { vorhanden = alt.id; return; }
+      neueId = mzNewId();
+      const n = { id: neueId, wer: 'kami', text, tags: [], erstellt: new Date().toISOString(), erledigt: false, quelle: 'text',
+        erinnerung: { zeit: d.datum + 'T' + d.uhrzeit, nachfass: true, discord_text: true } };
+      if (kalenderId) n.kalender_id = kalenderId;
+      x.notizen.push(n);
+    }, 'Merkzettel: neue Notiz', mzEmpty);
+    if (vorhanden) return { id: vorhanden, neu: false, gemeldet: true };
+    let gemeldet = true;
+    try { await meldeNeueNotiz(neueId); } catch (e) { gemeldet = false; }
+    return { id: neueId, neu: true, gemeldet };
   }
 
   /* ---------- Hinweise (Benachrichtigungen-Seite und Badges) ---------- */
@@ -173,5 +225,5 @@
     return { alerts, termine, fin: f, count: alerts.length + todayCount, todayCount };
   }
 
-  window.Fam = { PEOPLE, whoBg, WD_LONG, MON, CAL_PATH, emptyCal, loadCal, saveCal, newId, expand, timeTxt, dayLabel, repeatTxt, SHORTCUT_NAME, standardZeit, erinnerungDaten, erinnerungUrl, finStatus, notes, eur, occEnde, occVorbei, setMitteilungenBadge, watchNotes };
+  window.Fam = { PEOPLE, whoBg, WD_LONG, MON, CAL_PATH, emptyCal, loadCal, saveCal, newId, expand, timeTxt, dayLabel, repeatTxt, standardZeit, erinnerungDaten, erinnerungLink, legeKamiErinnerungAn, finStatus, notes, eur, occEnde, occVorbei, setMitteilungenBadge, watchNotes };
 })();

@@ -52,7 +52,7 @@
     ['morgen7', 'Morgen 7:00'], ['morgen18', 'Morgen 18:00'], ['custom', 'Eigene Zeit (heute)']
   ];
   const resolvePick = (mode, st) => ({
-    none: null, h1: plus(60), h3: plus(180), heute18: at(0, 18), morgen7: at(1, 7), morgen18: at(1, 18),
+    none: null, vorwahl: st.vorwahl || null, h1: plus(60), h3: plus(180), heute18: at(0, 18), morgen7: at(1, 7), morgen18: at(1, 18),
     custom: st.custom ? nowV().date + 'T' + st.custom : null, erkannt: st.detected ? st.detected.zeit : null, bisher: st.bisher || null
   })[mode] || null;
   const nightHint = z => { const m = +z.slice(11, 13) * 60 + +z.slice(14, 16); return (m > 22 * 60 + 20 || m < 5 * 60 + 50) ? ' Nachts läuft keine Prüfung – die Erinnerung kommt beim ersten Lauf am Morgen (ca. 6:00).' : ''; };
@@ -63,7 +63,7 @@
   const standalone = navigator.standalone === true || (window.matchMedia && matchMedia('(display-mode: standalone)').matches);
   const MIC = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3M8.5 21h7"/></svg>';
   const STOP = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="3"/></svg>';
-  const st = { mode: 'none', custom: '', bisher: null, detected: null, manual: false, nachfass: true, discordText: true, tags: new Set(), editing: null, voice: false };
+  const st = { vorwahl: null, mode: 'none', custom: '', bisher: null, detected: null, manual: false, nachfass: true, discordText: true, tags: new Set(), editing: null, voice: false };
   let listening = null;   // 'sr' | 'rec'
 
   function shell() {
@@ -105,6 +105,7 @@
     const n = nowV();
     const chips = [];
     if (st.bisher) chips.push(['bisher', `⏰ Bisher: ${lbl(st.bisher)}`]);
+    if (st.vorwahl) chips.push(['vorwahl', `📅 ${lbl(st.vorwahl)}`]);
     if (st.detected) chips.push(['erkannt', `✨ ${st.detected.label}`]);
     PICKS.forEach(([k, l]) => chips.push([k, l]));
     $('mz-picks').innerHTML = chips.map(([k, l]) => {
@@ -235,7 +236,7 @@
 
   /* ---------- Composer ---------- */
   function resetComposer() {
-    Object.assign(st, { mode: 'none', custom: '', bisher: null, detected: null, manual: false, nachfass: true, discordText: true, editing: null, voice: false });
+    Object.assign(st, { vorwahl: null, mode: 'none', custom: '', bisher: null, detected: null, manual: false, nachfass: true, discordText: true, editing: null, voice: false });
     st.tags.clear();
     $('mz-text').value = ''; $('mz-nach').checked = true; $('mz-dc').checked = false;
     $('mz-cancel').hidden = true; $('mz-edit-hint').textContent = ''; $('mz-save').textContent = 'Notiz speichern';
@@ -459,6 +460,24 @@
 
   const aufraeumen = async () => { await alteErledigteLoeschen(); await erledigteTermineAufraeumen(); };
   shell();
+  /* Aus dem Familienkalender („In Erinnerungen speichern“): neue Notiz mit Titel, Datum, Uhrzeit und Notiz/Ort vorbelegen.
+     Gespeichert wird danach ganz normal mit „Notiz speichern“. Die Adresse wird bereinigt, damit ein Neuladen nichts doppelt vorbelegt. */
+  (function vorbelegenAusKalender() {
+    const q = new URLSearchParams(location.search);
+    if (q.get('neu') !== 'termin') return;
+    const titel = (q.get('titel') || '').trim(), datum = q.get('datum') || '', zeit = q.get('zeit') || '', notiz = (q.get('notiz') || '').trim();
+    history.replaceState(null, '', location.pathname);
+    if (!titel) return;
+    resetComposer();
+    $('mz-text').value = (titel + (notiz ? '\n' + notiz : '')).slice(0, 600);
+    if (/^\d{4}-\d{2}-\d{2}$/.test(datum) && /^\d{2}:\d{2}$/.test(zeit)) {
+      st.vorwahl = datum + 'T' + zeit; st.mode = 'vorwahl'; st.manual = true;
+    }
+    drawPicks();
+    setStatus('Aus dem Kalender übernommen – prüfen, bei Bedarf ändern und speichern.');
+    $('mz-text').focus({ preventScroll: true });
+  })();
+
   if (vorab) {
     const s0 = speicherungen, vorher = JSON.stringify(data);
     frisch.then(d => {
