@@ -63,6 +63,7 @@
   const standalone = navigator.standalone === true || (window.matchMedia && matchMedia('(display-mode: standalone)').matches);
   const MIC = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3M8.5 21h7"/></svg>';
   const STOP = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="3"/></svg>';
+  let ausKalender = null;   // Termin-ID, wenn die neue Notiz aus dem Kalender übernommen wurde
   const st = { vorwahl: null, mode: 'none', custom: '', bisher: null, detected: null, manual: false, nachfass: true, discordText: true, tags: new Set(), editing: null, voice: false };
   let listening = null;   // 'sr' | 'rec'
 
@@ -236,6 +237,7 @@
 
   /* ---------- Composer ---------- */
   function resetComposer() {
+    ausKalender = null;
     Object.assign(st, { vorwahl: null, mode: 'none', custom: '', bisher: null, detected: null, manual: false, nachfass: true, discordText: true, editing: null, voice: false });
     st.tags.clear();
     $('mz-text').value = ''; $('mz-nach').checked = true; $('mz-dc').checked = false;
@@ -322,7 +324,10 @@
           n.text = text; n.tags = tags; n.erinnerung = erinnerung;
         } else {
           neueId = newId();
-          d.notizen.push({ id: neueId, wer: owner, text, tags, erstellt: new Date().toISOString(), erledigt: false, quelle: voice ? 'sprache' : 'text', erinnerung });
+          const neu = { id: neueId, wer: owner, text, tags, erstellt: new Date().toISOString(), erledigt: false, quelle: voice ? 'sprache' : 'text', erinnerung };
+          // aus dem Kalender übernommen: markieren, damit daraus kein zweiter Kalendereintrag entsteht
+          if (ausKalender) { neu.aus_kalender = true; if (ausKalender !== 'kalender') neu.kalender_id = ausKalender; }
+          d.notizen.push(neu);
         }
       }, editing ? 'Merkzettel: Notiz geändert' : 'Merkzettel: neue Notiz');
       let gemeldet = false;
@@ -466,9 +471,11 @@
     const q = new URLSearchParams(location.search);
     if (q.get('neu') !== 'termin') return;
     const titel = (q.get('titel') || '').trim(), datum = q.get('datum') || '', zeit = q.get('zeit') || '', notiz = (q.get('notiz') || '').trim();
+    const tid = (q.get('tid') || '').trim();
     history.replaceState(null, '', location.pathname);
     if (!titel) return;
     resetComposer();
+    ausKalender = tid || 'kalender';   // erst nach resetComposer setzen
     $('mz-text').value = (titel + (notiz ? '\n' + notiz : '')).slice(0, 600);
     if (/^\d{4}-\d{2}-\d{2}$/.test(datum) && /^\d{2}:\d{2}$/.test(zeit)) {
       st.vorwahl = datum + 'T' + zeit; st.mode = 'vorwahl'; st.manual = true;

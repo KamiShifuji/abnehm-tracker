@@ -82,6 +82,7 @@
   function erinnerungLink(t, datum) {
     const d = erinnerungDaten(t, datum);
     const q = new URLSearchParams({ neu: 'termin', titel: d.titel, datum: d.datum, zeit: d.uhrzeit });
+    if (t.id) q.set('tid', t.id);
     if (d.notiz) q.set('notiz', d.notiz);
     return 'merkzettel.html?' + q.toString();
   }
