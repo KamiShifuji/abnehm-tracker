@@ -10,6 +10,10 @@ on:
         description: 'Wessen Zuhause-Erinnerungen (kami oder conny)'
         required: false
         default: 'kami'
+      ort:
+        description: 'Ort der Ankunft: zuhause oder firma'
+        required: false
+        default: 'zuhause'
       dry_run:
         description: 'Trockenlauf: nichts senden, nichts speichern'
         type: boolean
@@ -26,6 +30,7 @@ jobs:
     env:
       PERSON: ${{ inputs.person || 'kami' }}
       DRY_RUN: ${{ inputs.dry_run && 'true' || 'false' }}
+      ORT: ${{ inputs.ort || 'zuhause' }}
     steps:
       - uses: actions/checkout@v4
         with:

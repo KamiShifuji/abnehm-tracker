@@ -49,7 +49,7 @@
   const nextHour = () => { const h = Math.floor(nowV().minutes / 60) + 1; return h < 24 ? String(h).padStart(2, '0') + ':00' : ''; };
   const PICKS = [
     ['none', 'Keine'], ['h1', 'In 1 Std'], ['h3', 'In 3 Std'], ['heute18', 'Heute 18:00'],
-    ['morgen7', 'Morgen 7:00'], ['morgen18', 'Morgen 18:00'], ['custom', 'Eigene Zeit (heute)'], ['zuhause', '📍 Wenn ich heimkomme']
+    ['morgen7', 'Morgen 7:00'], ['morgen18', 'Morgen 18:00'], ['custom', 'Eigene Zeit (heute)'], ['zuhause', '📍 Wenn ich heimkomme'], ['firma', '🏢 Wenn ich in der Firma ankomme']
   ];
   const resolvePick = (mode, st) => ({
     none: null, vorwahl: st.vorwahl || null, h1: plus(60), h3: plus(180), heute18: at(0, 18), morgen7: at(1, 7), morgen18: at(1, 18),
@@ -115,10 +115,12 @@
     }).join('');
     $('mz-custom').hidden = st.mode !== 'custom';
     if (st.mode === 'custom') $('mz-custom').value = st.custom || '';
-    if (st.mode === 'zuhause') {
+    if (st.mode === 'zuhause' || st.mode === 'firma') {
       $('mz-custom').hidden = true;
       $('mz-opts').hidden = true;
-      $('mz-when').innerHTML = '📍 Erinnerung: <b>wenn du zuhause ankommst</b> – kommt als Push aufs Handy, sobald die Ankunft-Automation auslöst.';
+      $('mz-when').innerHTML = st.mode === 'firma'
+        ? '🏢 Erinnerung: <b>wenn du in der Firma ankommst</b> – kommt als Push aufs Handy, sobald die Ankunft-Automation auslöst.'
+        : '📍 Erinnerung: <b>wenn du zuhause ankommst</b> – kommt als Push aufs Handy, sobald die Ankunft-Automation auslöst.';
       return;
     }
     const z = resolvePick(st.mode, st);
@@ -315,11 +317,11 @@
     if (listening) stopListening();
     const text = $('mz-text').value.trim();
     if (!text) { msg('Bitte zuerst etwas sprechen oder tippen.'); return; }
-    const heim = st.mode === 'zuhause';
+    const heim = st.mode === 'zuhause' || st.mode === 'firma';
     const z = heim ? null : resolvePick(st.mode, st);
     if (st.mode === 'custom' && !z) { msg('Bitte eine Uhrzeit für heute wählen – oder „Keine“.'); return; }
     if (z && st.mode !== 'bisher' && isPast(z)) { msg('Diese Uhrzeit ist heute schon vorbei – bitte eine spätere wählen.'); return; }
-    const erinnerung = heim ? { ausloeser: 'zuhause', discord_text: true } : (z ? { zeit: z, nachfass: $('mz-nach').checked, discord_text: !$('mz-dc').checked } : null);
+    const erinnerung = heim ? { ausloeser: st.mode, discord_text: true } : (z ? { zeit: z, nachfass: $('mz-nach').checked, discord_text: !$('mz-dc').checked } : null);
     const tags = TAGS.filter(t => st.tags.has(t));
     const editing = st.editing, voice = st.voice;
     const btn = $('mz-save'); btn.disabled = true; msg('');
@@ -353,7 +355,7 @@
     st.editing = n.id; $('mz-text').value = n.text || '';
     n.tags && n.tags.forEach(t => st.tags.add(t));
     document.querySelectorAll('#mz-tags .chip').forEach(c => { const on = st.tags.has(c.dataset.tag); c.classList.toggle('on', on); c.setAttribute('aria-pressed', String(on)); });
-    if (n.erinnerung && n.erinnerung.ausloeser === 'zuhause') { st.mode = 'zuhause'; st.manual = true; }
+    if (n.erinnerung && (n.erinnerung.ausloeser === 'zuhause' || n.erinnerung.ausloeser === 'firma')) { st.mode = n.erinnerung.ausloeser; st.manual = true; }
     else if (n.erinnerung && n.erinnerung.zeit) { st.mode = 'bisher'; st.bisher = n.erinnerung.zeit; st.manual = true; $('mz-nach').checked = n.erinnerung.nachfass !== false; $('mz-dc').checked = n.erinnerung.discord_text === false; }
     else st.manual = true;
     $('mz-cancel').hidden = false; $('mz-save').textContent = 'Änderung speichern'; $('mz-edit-hint').textContent = '(wird bearbeitet)';
@@ -376,7 +378,7 @@
       const past = z && wallAbs(z.slice(0, 10), +z.slice(11, 13) * 60 + +z.slice(14, 16)) <= nowAbs;
       return `<article class="mz-note${n.erledigt ? ' done' : ''}" data-id="${esc(n.id)}">
         <div class="mz-body"><p class="mz-text">${esc(n.text)}</p>
-          <div class="mz-meta">${n.erinnerung && n.erinnerung.ausloeser === 'zuhause' && !n.erledigt ? '<span class="mz-rem">📍 Wenn ich heimkomme</span>' : ''}${z && !n.erledigt ? `<span class="mz-rem${past ? ' past' : ''}">⏰ ${esc(lbl(z))}${past ? ' · erinnert' : ''}</span>` : ''}${(n.tags || []).map(t => `<span class="mz-tag">${esc(t)}</span>`).join('')}${n.quelle === 'sprache' ? '<span class="mz-tag">🎙️</span>' : ''}</div>
+          <div class="mz-meta">${n.erinnerung && n.erinnerung.ausloeser === 'zuhause' && !n.erledigt ? '<span class="mz-rem">📍 Wenn ich heimkomme</span>' : ''}${n.erinnerung && n.erinnerung.ausloeser === 'firma' && !n.erledigt ? '<span class="mz-rem">🏢 Wenn ich in der Firma ankomme</span>' : ''}${z && !n.erledigt ? `<span class="mz-rem${past ? ' past' : ''}">⏰ ${esc(lbl(z))}${past ? ' · erinnert' : ''}</span>` : ''}${(n.tags || []).map(t => `<span class="mz-tag">${esc(t)}</span>`).join('')}${n.quelle === 'sprache' ? '<span class="mz-tag">🎙️</span>' : ''}</div>
           <div class="mz-btns">
             <button type="button" class="mz-done" data-act="done">${n.erledigt ? 'Wieder öffnen' : 'Erledigt'}</button>
             <button type="button" class="mz-ib" data-act="edit" aria-label="Bearbeiten">✎</button>
