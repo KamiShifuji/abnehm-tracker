@@ -1,8 +1,8 @@
 {
   "version": 1,
-  "geprueft": "2026-12-14T16:02+01:00",
+  "geprueft": "2026-12-18T18:14+01:00",
   "zeitraum": {
-    "von": "2026-12-14",
+    "von": "2026-12-19",
     "bis": "2026-12-20"
   },
   "quelle": "rabattkompass.at (Prospekt-Angebote von Hofer, Billa, Spar)",
@@ -11,61 +11,80 @@
     "hendlbrust": [
       {
         "laden": "Spar",
-        "titel": "AIA Hendl-Innenfilet",
-        "preis": 3.79,
-        "von": "2026-11-26",
-        "bis": "2026-12-16",
+        "titel": "Hendl-Innenfilet",
+        "preis": 3.89,
+        "von": "2026-12-17",
+        "bis": "2026-12-31",
         "quelle": "rabattkompass.at",
-        "url": "https://rabattkompass.at/spar-angebote/flugblatt-188880-0#page_3"
+        "url": "https://rabattkompass.at/spar-angebote/flugblatt-189390-0#page_5"
+      },
+      {
+        "laden": "Billa",
+        "titel": "»Fair zum Tier!« Hendl-Innenfilet",
+        "preis": 6.49,
+        "von": "2026-12-17",
+        "bis": "2026-12-24",
+        "quelle": "rabattkompass.at",
+        "url": "https://rabattkompass.at/billa-angebote/flugblatt-189339-0#page_8"
+      },
+      {
+        "laden": "Billa",
+        "titel": "clever Hendl-Filet",
+        "preis": 6.99,
+        "von": "2026-12-17",
+        "bis": "2026-12-24",
+        "quelle": "rabattkompass.at",
+        "url": "https://rabattkompass.at/billa-plus-angebote/flugblatt-189363-0#page_3",
+        "nur_mit_karte": true
       },
       {
         "laden": "Hofer",
         "titel": "XXL HENDLBRUSTFILET",
-        "preis": 7.49,
-        "von": "2026-12-11",
-        "bis": "2026-12-17",
+        "preis": 7.69,
+        "von": "2026-12-18",
+        "bis": "2026-12-21",
         "quelle": "rabattkompass.at",
-        "url": "https://rabattkompass.at/hofer-angebote/flugblatt-189186-0#page_6"
+        "url": "https://rabattkompass.at/hofer-angebote/flugblatt-189330-0#page_29"
       }
     ],
     "hendlkeulen": [
       {
-        "laden": "Billa",
-        "titel": "»Fair zum Tier!« Hendl-Unterkeulen",
-        "preis": 4.99,
-        "von": "2026-12-10",
-        "bis": "2026-12-16",
+        "laden": "Hofer",
+        "titel": "XXL HÜHNER-UNTERKEULEN",
+        "preis": 4.49,
+        "von": "2026-12-18",
+        "bis": "2026-12-21",
         "quelle": "rabattkompass.at",
-        "url": "https://rabattkompass.at/billa-angebote/flugblatt-189216-0#page_6"
-      },
-      {
-        "laden": "Billa",
-        "titel": "»Fair zum Tier!« Hendl-Oberkeulenschnitzel",
-        "preis": 5.99,
-        "von": "2026-12-10",
-        "bis": "2026-12-16",
-        "quelle": "rabattkompass.at",
-        "url": "https://rabattkompass.at/billa-angebote/flugblatt-189216-0#page_6"
+        "url": "https://rabattkompass.at/hofer-angebote/flugblatt-189330-0#page_10"
       }
     ],
     "lachs": [
       {
         "laden": "Hofer",
-        "titel": "GOLDEN SEAFOOD LACHSFILETS",
-        "preis": 3.99,
-        "von": "2026-12-11",
-        "bis": "2026-12-17",
+        "titel": "GOURMET FINEST CUISINE LACHSRÜCKENFILET",
+        "preis": 2.79,
+        "von": "2026-12-18",
+        "bis": "2026-12-21",
         "quelle": "rabattkompass.at",
-        "url": "https://rabattkompass.at/hofer-angebote/flugblatt-189186-0#page_19"
+        "url": "https://rabattkompass.at/hofer-angebote/flugblatt-189330-0#page_25"
+      },
+      {
+        "laden": "Spar",
+        "titel": "SPAR PREMIUM Lachs Mohn-Quinoa",
+        "preis": 4.49,
+        "von": "2026-12-18",
+        "bis": "2026-12-19",
+        "quelle": "rabattkompass.at",
+        "url": "https://rabattkompass.at/spar-angebote/flugblatt-189390-0#page_8"
       },
       {
         "laden": "Billa",
-        "titel": "BILLA Bio Lachsfilet",
-        "preis": 5.99,
-        "von": "2026-12-10",
-        "bis": "2026-12-16",
+        "titel": "clever Lachsfilet",
+        "preis": 4.99,
+        "von": "2026-12-17",
+        "bis": "2026-12-24",
         "quelle": "rabattkompass.at",
-        "url": "https://rabattkompass.at/billa-angebote/flugblatt-189216-0#page_3"
+        "url": "https://rabattkompass.at/billa-angebote/flugblatt-189339-0#page_7"
       },
       {
         "laden": "Spar",
@@ -77,25 +96,34 @@
         "url": "https://rabattkompass.at/spar-angebote/flugblatt-189207-0#page_3"
       },
       {
-        "laden": "Hofer",
-        "titel": "BIO-LACHSFILETS",
-        "preis": 6.99,
-        "von": "2026-12-11",
-        "bis": "2026-12-17",
+        "laden": "Spar",
+        "titel": "SPAR PREMIUM MSC Sockeye Wildlachs",
+        "preis": 6.74,
+        "von": "2026-12-18",
+        "bis": "2026-12-19",
         "quelle": "rabattkompass.at",
-        "url": "https://rabattkompass.at/hofer-angebote/flugblatt-189186-0#page_19"
-      }
-    ],
-    "putenaufschnitt": [
+        "url": "https://rabattkompass.at/spar-angebote/flugblatt-189390-0"
+      },
       {
         "laden": "Billa",
-        "titel": "Radatz Farmer-Putenbrust od. Kesselfrischer Beinschinken",
-        "preis": 1.79,
-        "von": "2026-12-10",
-        "bis": "2026-12-16",
+        "titel": "Costa Lachsfilets",
+        "preis": 9.99,
+        "von": "2026-12-17",
+        "bis": "2026-12-24",
         "quelle": "rabattkompass.at",
-        "url": "https://rabattkompass.at/billa-plus-angebote/flugblatt-189240-0#page_3",
+        "url": "https://rabattkompass.at/billa-plus-angebote/flugblatt-189363-0#page_15",
         "nur_mit_karte": true
+      }
+    ],
+    "thunfisch": [
+      {
+        "laden": "Billa",
+        "titel": "BILLA Genusswelt Thunfisch Bio Olivenöl & Zitrone",
+        "preis": 2.99,
+        "von": "2026-12-17",
+        "bis": "2026-12-24",
+        "quelle": "rabattkompass.at",
+        "url": "https://rabattkompass.at/billa-angebote/flugblatt-189339-0#page_7"
       }
     ],
     "rinderhuefte": [
@@ -103,33 +131,33 @@
         "laden": "Spar",
         "titel": "RINDSSCHNITZEL",
         "preis": 19.99,
-        "von": "2026-12-03",
-        "bis": "2026-12-16",
+        "von": "2026-12-17",
+        "bis": "2026-12-31",
         "quelle": "rabattkompass.at",
-        "url": "https://rabattkompass.at/eurospar-angebote/flugblatt-189027-0#page_2"
-      },
-      {
-        "laden": "Spar",
-        "titel": "TANN Rindsschnitzel",
-        "preis": 19.99,
-        "von": "2026-12-03",
-        "bis": "2026-12-16",
-        "quelle": "rabattkompass.at",
-        "url": "https://rabattkompass.at/spar-angebote/flugblatt-189018-0#page_9"
+        "url": "https://rabattkompass.at/spar-angebote/flugblatt-189390-0#page_4"
       }
     ],
-    "brot": [
+    "magertopfen": [
       {
         "laden": "Hofer",
-        "titel": "BACKBOX HAUSBROT",
-        "preis": 0.99,
-        "von": "2026-12-11",
-        "bis": "2026-12-17",
+        "titel": "MILSANI SPEISETOPFEN",
+        "preis": 0.79,
+        "von": "2026-12-18",
+        "bis": "2026-12-21",
         "quelle": "rabattkompass.at",
-        "url": "https://rabattkompass.at/hofer-angebote/flugblatt-189186-0#page_23"
+        "url": "https://rabattkompass.at/hofer-angebote/flugblatt-189330-0#page_5"
       }
     ],
     "paprika": [
+      {
+        "laden": "Billa",
+        "titel": "PAPRIKA ROT",
+        "preis": 0.99,
+        "von": "2026-12-17",
+        "bis": "2026-12-24",
+        "quelle": "rabattkompass.at",
+        "url": "https://rabattkompass.at/billa-angebote/flugblatt-189339-0#page_5"
+      },
       {
         "laden": "Spar",
         "titel": "knackiger SPAR Paprika Mix",
@@ -140,53 +168,55 @@
         "url": "https://rabattkompass.at/spar-angebote/flugblatt-189207-0#page_8"
       }
     ],
-    "brokkoli": [
+    "zucchini": [
       {
         "laden": "Spar",
-        "titel": "SPAR Natur*pur knackiger Bio-Broccoli",
-        "preis": 1.49,
-        "von": "2026-12-03",
-        "bis": "2026-12-16",
+        "titel": "knackige Zucchini",
+        "preis": 0.99,
+        "von": "2026-12-17",
+        "bis": "2026-12-19",
         "quelle": "rabattkompass.at",
-        "url": "https://rabattkompass.at/spar-angebote/flugblatt-189018-0#page_20"
-      },
+        "url": "https://rabattkompass.at/eurospar-angebote/flugblatt-189387-0#page_5"
+      }
+    ],
+    "cherrytomaten": [
       {
         "laden": "Spar",
-        "titel": "SPAR Natur*pur knackiger Bio-Brokkoli",
-        "preis": 1.49,
-        "von": "2026-12-03",
-        "bis": "2026-12-16",
+        "titel": "Perlinger Cherrytomaten",
+        "preis": 2.49,
+        "von": "2026-12-17",
+        "bis": "2026-12-31",
         "quelle": "rabattkompass.at",
-        "url": "https://rabattkompass.at/spar-angebote/flugblatt-189030-0#page_12"
+        "url": "https://rabattkompass.at/spar-angebote/flugblatt-189390-0#page_12"
       }
     ],
     "aepfel": [
       {
         "laden": "Hofer",
-        "titel": "Äpfel „Tessa“ aus Österreich",
-        "preis": 1.19,
-        "von": "2026-12-11",
-        "bis": "2026-12-17",
+        "titel": "ÄPFEL „BERGGOLDEN“ AUS ÖSTERREICH",
+        "preis": 1.29,
+        "von": "2026-12-18",
+        "bis": "2026-12-21",
         "quelle": "rabattkompass.at",
-        "url": "https://rabattkompass.at/hofer-angebote/flugblatt-189186-0#page_4"
+        "url": "https://rabattkompass.at/hofer-angebote/flugblatt-189330-0#page_26"
       },
       {
-        "laden": "Spar",
-        "titel": "SPAR Natur*pur süße Snack Bio-Äpfel",
+        "laden": "Hofer",
+        "titel": "ÄPFEL LOSE AUS ÖSTERREICH",
         "preis": 1.49,
-        "von": "2026-12-03",
-        "bis": "2026-12-16",
+        "von": "2026-12-18",
+        "bis": "2026-12-21",
         "quelle": "rabattkompass.at",
-        "url": "https://rabattkompass.at/spar-angebote/flugblatt-189018-0#page_20"
+        "url": "https://rabattkompass.at/hofer-angebote/flugblatt-189330-0#page_4"
       },
       {
         "laden": "Billa",
-        "titel": "Apfel 'Boskoop' gelegt",
-        "preis": 1.99,
-        "von": "2026-12-10",
-        "bis": "2026-12-16",
+        "titel": "Apfel „Kronprinz“",
+        "preis": 2.49,
+        "von": "2026-12-17",
+        "bis": "2026-12-24",
         "quelle": "rabattkompass.at",
-        "url": "https://rabattkompass.at/billa-angebote/flugblatt-189216-0#page_12"
+        "url": "https://rabattkompass.at/billa-angebote/flugblatt-189339-0#page_5"
       },
       {
         "laden": "Spar",
@@ -196,67 +226,80 @@
         "bis": "2026-12-19",
         "quelle": "rabattkompass.at",
         "url": "https://rabattkompass.at/spar-angebote/flugblatt-189306-0"
+      },
+      {
+        "laden": "Billa",
+        "titel": "Apfel Pink Lady",
+        "preis": 3.49,
+        "von": "2026-12-17",
+        "bis": "2026-12-24",
+        "quelle": "rabattkompass.at",
+        "url": "https://rabattkompass.at/billa-angebote/flugblatt-189339-0#page_4"
       }
     ],
-    "banane": [
+    "zitronen": [
       {
-        "laden": "Hofer",
-        "titel": "BANANEN",
-        "preis": 1.11,
-        "von": "2026-12-11",
-        "bis": "2026-12-17",
+        "laden": "Spar",
+        "titel": "SPAR PREMIUM Zitrone",
+        "preis": 0.74,
+        "von": "2026-12-17",
+        "bis": "2026-12-19",
         "quelle": "rabattkompass.at",
-        "url": "https://rabattkompass.at/hofer-angebote/flugblatt-189186-0#page_21"
+        "url": "https://rabattkompass.at/spar-angebote/flugblatt-189396-0"
       }
     ],
     "kartoffeln": [
       {
         "laden": "Billa",
-        "titel": "Bio Erdäpfel div. Sorten",
-        "preis": 1.49,
-        "von": "2026-12-10",
-        "bis": "2026-12-16",
-        "quelle": "rabattkompass.at",
-        "url": "https://rabattkompass.at/billa-angebote/flugblatt-189216-0#page_12"
-      }
-    ],
-    "champignons": [
-      {
-        "laden": "Hofer",
-        "titel": "CHAMPIGNONS",
+        "titel": "„Raclette“ Erdäpfel",
         "preis": 1.29,
-        "von": "2026-12-11",
-        "bis": "2026-12-17",
+        "von": "2026-12-17",
+        "bis": "2026-12-24",
         "quelle": "rabattkompass.at",
-        "url": "https://rabattkompass.at/hofer-angebote/flugblatt-189186-0#page_4"
-      }
-    ],
-    "kraut": [
+        "url": "https://rabattkompass.at/billa-angebote/flugblatt-189339-0#page_5"
+      },
+      {
+        "laden": "Billa",
+        "titel": "Bio Erdäpfel vorgegart",
+        "preis": 1.99,
+        "von": "2026-12-17",
+        "bis": "2026-12-24",
+        "quelle": "rabattkompass.at",
+        "url": "https://rabattkompass.at/billa-angebote/flugblatt-189339-0#page_5"
+      },
       {
         "laden": "Hofer",
-        "titel": "KRAUT AUS ÖSTERREICH",
-        "preis": 0.69,
-        "von": "2026-12-11",
-        "bis": "2026-12-17",
+        "titel": "BIO-KARTOFFELN AUS ÖSTERREICH",
+        "preis": 3.29,
+        "von": "2026-12-18",
+        "bis": "2026-12-21",
         "quelle": "rabattkompass.at",
-        "url": "https://rabattkompass.at/hofer-angebote/flugblatt-189186-0#page_20"
+        "url": "https://rabattkompass.at/hofer-angebote/flugblatt-189330-0#page_4"
       }
     ],
     "avocado": [
       {
-        "laden": "Billa",
-        "titel": "BILLA immer gut Avocado essreif",
-        "preis": 2.49,
-        "von": "2026-12-10",
-        "bis": "2026-12-16",
+        "laden": "Hofer",
+        "titel": "AVOCADOS GENUSSREIF",
+        "preis": 1.49,
+        "von": "2026-12-18",
+        "bis": "2026-12-21",
         "quelle": "rabattkompass.at",
-        "url": "https://rabattkompass.at/billa-plus-angebote/flugblatt-189240-0#page_12",
-        "nur_mit_karte": true
+        "url": "https://rabattkompass.at/hofer-angebote/flugblatt-189330-0#page_26"
+      },
+      {
+        "laden": "Spar",
+        "titel": "SPAR PREMIUM Avocado",
+        "preis": 1.87,
+        "von": "2026-12-18",
+        "bis": "2026-12-19",
+        "quelle": "rabattkompass.at",
+        "url": "https://rabattkompass.at/spar-angebote/flugblatt-189390-0#page_3"
       }
     ]
   },
-  "seiten_gelesen": 33,
-  "karten_gesehen": 734,
+  "seiten_gelesen": 30,
+  "karten_gesehen": 805,
   "fehler": [],
   "quelle_ok": true
 }

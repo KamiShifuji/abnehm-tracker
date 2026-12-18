@@ -1,14 +1,14 @@
 {
   "version": 1,
-  "stand": "2026-12-12",
-  "preise_stand": "2026-12-11",
+  "stand": "2026-12-19",
+  "preise_stand": "2026-12-18",
   "titel": "Einkaufsliste für den Zeitraum",
-  "einkauf": "Samstag, 12.12.2026 (für 12.12.–20.12.)",
-  "einkauf_iso": "2026-12-12",
-  "zeitraum_start": "2026-12-12",
-  "zeitraum_ende": "2026-12-20",
-  "einkauf_hinweis": "Einmalig ab heute: Samstag/Sonntag 12./13.12. plus die ganze nächste Woche (14.–20.12.). Ab dem 19.12. wird immer samstags für die folgende Woche Montag bis Sonntag eingekauft.",
-  "hinweis": "Mengen für 9 Tage (12.12.–20.12.2026): Connys Mahlzeiten plus Kamis Abendessen um 17:00 (nicht zwei gleiche Conny-Portionen). Shake und Snacks nur für Conny. Kamis Sättigung kommt vor allem von Reis, Kartoffeln und Brot. Die Snacks sind optional und bewusst lange haltbar (Skyr, Topfen, Protein-Pudding, Eier, Reiswaffeln, Äpfel, TK-Beeren): Was liegen bleibt, wird nicht weggeworfen, sondern beim nächsten Einkauf als Vorrat abgezogen. Kurz zu Hause in den Kühlschrank schauen. Preise in Euro. „ca.“ heißt: Preis geschätzt oder nicht ganz aktuell. Keine Leber, Innereien, Garnelen, Meeresfrüchte, Sterz, Rosenkohl oder Wirsing. Blattsalat für Salate in der Filiale dazu nehmen, nicht in der Summe.",
+  "einkauf": "Samstag, 19.12.2026 (für 21.12.–25.12.2026)",
+  "einkauf_iso": "2026-12-19",
+  "zeitraum_start": "2026-12-21",
+  "zeitraum_ende": "2026-12-25",
+  "einkauf_hinweis": "Übergang, nur fünf Tage (Montag bis Freitag): Samstag/Sonntag 19./20.12. sind noch vom Einkauf am 12.12. gedeckt. Ab dem 26.12. wird jeden Samstag für Samstag bis zum folgenden Freitag eingekauft.",
+  "hinweis": "Mengen für 5 Tage (21.12.–25.12.2026): Connys Mahlzeiten plus Kamis Abendessen um 17:00 (nicht zwei gleiche Conny-Portionen). Shake und Snacks nur für Conny. Kamis Sättigung kommt vor allem von Reis, Kartoffeln und Brot. Die Snacks sind optional und bewusst lange haltbar (Skyr, Topfen, Protein-Pudding, Eier, Reiswaffeln, Äpfel, TK-Beeren): Was liegen bleibt, wird nicht weggeworfen, sondern beim nächsten Einkauf als Vorrat abgezogen. Kurz zu Hause in den Kühlschrank schauen. Preise in Euro. „ca.“ heißt: Preis geschätzt oder nicht ganz aktuell. Keine Leber, Innereien, Garnelen, Meeresfrüchte, Sterz, Rosenkohl oder Wirsing. Blattsalat für Salate in der Filiale dazu nehmen, nicht in der Summe.",
   "quellen": [
     "hofer.at (Produkt- und Kategorieseiten, Stand 28.11.2026)",
     "Hofer-Flugblatt 27.11.–03.12.2026",
@@ -27,18 +27,18 @@
           "id": "hendlbrust",
           "gruppe": "Fleisch & Fisch",
           "name": "Hendlbrustfilet",
-          "menge": "ca. 0,85 kg (nach Gewicht)",
+          "menge": "ca. 0,90 kg (nach Gewicht)",
           "anzahl": 1,
-          "einzelpreis": 6.37,
+          "einzelpreis": 6.74,
           "ca": true,
-          "hinweis": "Aktion 7,49 €/kg (sonst ca. 7,99 €). Ca. 0,81 kg nötig, etwas Puffer eingeplant.",
+          "hinweis": "Aktion 7,49 €/kg (sonst ca. 7,99 €). Ca. 0,84 kg nötig, etwas Puffer eingeplant.",
           "preise": {
             "billa": {
-              "eur": 7.0,
+              "eur": 7.4,
               "basis": "schaetzung"
             },
             "spar": {
-              "eur": 11.04,
+              "eur": 11.69,
               "basis": "bon",
               "stand": "2026-11",
               "hinweis": "Regulärer Preis laut Bon (bezahlter Preis plus vermerkte Aktionsersparnis)"
@@ -47,21 +47,40 @@
           "aktionen": [
             {
               "laden": "Spar",
-              "titel": "AIA Hendl-Innenfilet",
-              "preis": 3.79,
-              "von": "2026-11-26",
-              "bis": "2026-12-16",
+              "titel": "Hendl-Innenfilet",
+              "preis": 3.89,
+              "von": "2026-12-17",
+              "bis": "2026-12-31",
               "quelle": "rabattkompass.at",
-              "url": "https://rabattkompass.at/spar-angebote/flugblatt-188880-0#page_3"
+              "url": "https://rabattkompass.at/spar-angebote/flugblatt-189390-0#page_5"
+            },
+            {
+              "laden": "Billa",
+              "titel": "»Fair zum Tier!« Hendl-Innenfilet",
+              "preis": 6.49,
+              "von": "2026-12-17",
+              "bis": "2026-12-24",
+              "quelle": "rabattkompass.at",
+              "url": "https://rabattkompass.at/billa-angebote/flugblatt-189339-0#page_8"
+            },
+            {
+              "laden": "Billa",
+              "titel": "clever Hendl-Filet",
+              "preis": 6.99,
+              "von": "2026-12-17",
+              "bis": "2026-12-24",
+              "quelle": "rabattkompass.at",
+              "url": "https://rabattkompass.at/billa-plus-angebote/flugblatt-189363-0#page_3",
+              "nur_mit_karte": true
             },
             {
               "laden": "Hofer",
               "titel": "XXL HENDLBRUSTFILET",
-              "preis": 7.49,
-              "von": "2026-12-11",
-              "bis": "2026-12-17",
+              "preis": 7.69,
+              "von": "2026-12-18",
+              "bis": "2026-12-21",
               "quelle": "rabattkompass.at",
-              "url": "https://rabattkompass.at/hofer-angebote/flugblatt-189186-0#page_6"
+              "url": "https://rabattkompass.at/hofer-angebote/flugblatt-189330-0#page_29"
             }
           ]
         },
@@ -70,39 +89,19 @@
           "gruppe": "Fleisch & Fisch",
           "name": "Rinderfaschiertes",
           "menge": "500 g Packung",
-          "anzahl": 1,
+          "anzahl": 2,
           "einzelpreis": 6.49,
           "ca": false,
-          "hinweis": "Ca. 390 g nötig.",
+          "hinweis": "Ca. 780 g nötig.",
           "preise": {
             "billa": {
-              "eur": 6.49,
+              "eur": 12.98,
               "basis": "bon",
               "stand": "2026-11",
               "annahme": "Packung als 500 g angenommen"
             },
             "spar": {
-              "eur": 8.75,
-              "basis": "schaetzung"
-            }
-          }
-        },
-        {
-          "id": "seelachs",
-          "gruppe": "Fleisch & Fisch",
-          "name": "Alaska-Seelachsfilet tiefgekühlt",
-          "menge": "ca. 950 g Beutel",
-          "anzahl": 1,
-          "einzelpreis": 6.99,
-          "ca": true,
-          "hinweis": "Ca. 560 g nötig.",
-          "preise": {
-            "billa": {
-              "eur": 7.7,
-              "basis": "schaetzung"
-            },
-            "spar": {
-              "eur": 9.45,
+              "eur": 17.5,
               "basis": "schaetzung"
             }
           }
@@ -125,36 +124,24 @@
               "eur": 4.05,
               "basis": "schaetzung"
             }
-          },
-          "aktionen": [
-            {
-              "laden": "Billa",
-              "titel": "Radatz Farmer-Putenbrust od. Kesselfrischer Beinschinken",
-              "preis": 1.79,
-              "von": "2026-12-10",
-              "bis": "2026-12-16",
-              "quelle": "rabattkompass.at",
-              "url": "https://rabattkompass.at/billa-plus-angebote/flugblatt-189240-0#page_3",
-              "nur_mit_karte": true
-            }
-          ]
+          }
         },
         {
           "id": "skyr",
           "gruppe": "Milch & Eier",
           "name": "Skyr natur (Milsani)",
           "menge": "500 g Becher",
-          "anzahl": 5,
+          "anzahl": 1,
           "einzelpreis": 1.69,
           "ca": false,
-          "hinweis": "Ca. 2292 g nötig. Rest vom letzten Einkauf ist schon abgezogen.",
+          "hinweis": "Ca. 512 g nötig. Rest vom letzten Einkauf ist schon abgezogen.",
           "preise": {
             "billa": {
-              "eur": 9.3,
+              "eur": 1.85,
               "basis": "schaetzung"
             },
             "spar": {
-              "eur": 10.55,
+              "eur": 2.1,
               "basis": "schaetzung"
             }
           }
@@ -167,7 +154,7 @@
           "anzahl": 2,
           "einzelpreis": 1.29,
           "ca": true,
-          "hinweis": "Ca. 2150 ml für Connys Shakes. Rest vom letzten Einkauf ist schon abgezogen.",
+          "hinweis": "Ca. 1250 ml für Connys Shakes. Rest vom letzten Einkauf ist schon abgezogen.",
           "preise": {
             "billa": {
               "eur": 2.85,
@@ -184,19 +171,52 @@
           "gruppe": "Milch & Eier",
           "name": "Magertopfen (Milfina)",
           "menge": "250 g Becher",
-          "anzahl": 1,
+          "anzahl": 2,
           "einzelpreis": 0.99,
           "ca": true,
-          "hinweis": "Ungeöffnet ca. 3–4 Wochen haltbar. Ca. 220 g nötig. Rest vom letzten Einkauf ist schon abgezogen.",
+          "hinweis": "Ungeöffnet ca. 3–4 Wochen haltbar. Ca. 530 g nötig. Rest vom letzten Einkauf ist schon abgezogen.",
           "preise": {
             "billa": {
-              "eur": 0.99,
+              "eur": 1.98,
               "basis": "bon",
               "stand": "2026-12",
               "annahme": "Becher als 250 g angenommen"
             },
             "spar": {
-              "eur": 1.25,
+              "eur": 2.5,
+              "basis": "schaetzung"
+            }
+          },
+          "aktionen": [
+            {
+              "laden": "Hofer",
+              "titel": "MILSANI SPEISETOPFEN",
+              "preis": 0.79,
+              "von": "2026-12-18",
+              "bis": "2026-12-21",
+              "quelle": "rabattkompass.at",
+              "url": "https://rabattkompass.at/hofer-angebote/flugblatt-189330-0#page_5"
+            }
+          ]
+        },
+        {
+          "id": "proteinpudding",
+          "gruppe": "Milch & Eier",
+          "name": "High-Protein-Pudding Vanille",
+          "menge": "200 g Becher",
+          "anzahl": 2,
+          "einzelpreis": 1.29,
+          "ca": true,
+          "hinweis": "Ungeöffnet mehrere Wochen haltbar. Vanille statt Schoko (Nickel im Kakao). Ca. 400 g nötig.",
+          "preise": {
+            "billa": {
+              "eur": 2.98,
+              "basis": "bon",
+              "stand": "2026-12",
+              "annahme": "Becher als 200 g angenommen"
+            },
+            "spar": {
+              "eur": 3.2,
               "basis": "schaetzung"
             }
           }
@@ -206,31 +226,20 @@
           "gruppe": "Vorrat & Tiefkühl",
           "name": "Krustenbrot oder Bauernbrot",
           "menge": "750 g Laib",
-          "anzahl": 2,
+          "anzahl": 1,
           "einzelpreis": 1.8,
           "ca": true,
-          "hinweis": "Preis ca. (Hofer Krustenbrot 750 g). Ca. 1010 g nötig.",
+          "hinweis": "Preis ca. (Hofer Krustenbrot 750 g). Ca. 340 g nötig.",
           "preise": {
             "billa": {
-              "eur": 3.95,
+              "eur": 2.0,
               "basis": "schaetzung"
             },
             "spar": {
-              "eur": 4.5,
+              "eur": 2.25,
               "basis": "schaetzung"
             }
-          },
-          "aktionen": [
-            {
-              "laden": "Hofer",
-              "titel": "BACKBOX HAUSBROT",
-              "preis": 0.99,
-              "von": "2026-12-11",
-              "bis": "2026-12-17",
-              "quelle": "rabattkompass.at",
-              "url": "https://rabattkompass.at/hofer-angebote/flugblatt-189186-0#page_23"
-            }
-          ]
+          }
         },
         {
           "id": "paprika",
@@ -240,7 +249,7 @@
           "anzahl": 2,
           "einzelpreis": 1.99,
           "ca": true,
-          "hinweis": "Ca. 800 g nötig.",
+          "hinweis": "Ca. 560 g nötig.",
           "preise": {
             "billa": {
               "eur": 5.38,
@@ -253,6 +262,15 @@
             }
           },
           "aktionen": [
+            {
+              "laden": "Billa",
+              "titel": "PAPRIKA ROT",
+              "preis": 0.99,
+              "von": "2026-12-17",
+              "bis": "2026-12-24",
+              "quelle": "rabattkompass.at",
+              "url": "https://rabattkompass.at/billa-angebote/flugblatt-189339-0#page_5"
+            },
             {
               "laden": "Spar",
               "titel": "knackiger SPAR Paprika Mix",
@@ -272,7 +290,7 @@
           "anzahl": 1,
           "einzelpreis": 0.79,
           "ca": true,
-          "hinweis": "Ca. 340 g nötig.",
+          "hinweis": "Ca. 180 g nötig.",
           "preise": {
             "billa": {
               "eur": 1.19,
@@ -289,81 +307,52 @@
           "id": "zucchini",
           "gruppe": "Obst & Gemüse",
           "name": "Zucchini",
-          "menge": "ca. 0,35 kg, lose",
+          "menge": "ca. 0,4 kg, lose",
           "anzahl": 1,
-          "einzelpreis": 0.82,
+          "einzelpreis": 0.93,
           "ca": true,
-          "hinweis": "Ca, 0,30 kg nötig, Preis aus 2,33 €/kg (wie zuvor 3,50 € / 1,5 kg).",
+          "hinweis": "Ca, 0,35 kg nötig, Preis aus 2,33 €/kg (wie zuvor 3,50 € / 1,5 kg).",
           "preise": {
             "billa": {
-              "eur": 0.7,
+              "eur": 0.8,
               "basis": "bon",
               "stand": "2026-12"
             },
             "spar": {
-              "eur": 1.0,
-              "basis": "schaetzung"
-            }
-          }
-        },
-        {
-          "id": "brokkoli",
-          "gruppe": "Obst & Gemüse",
-          "name": "Brokkoli",
-          "menge": "500 g Packung",
-          "anzahl": 3,
-          "einzelpreis": 1.99,
-          "ca": true,
-          "hinweis": "Ca. 1050 g nötig.",
-          "preise": {
-            "billa": {
-              "eur": 6.57,
-              "basis": "bon",
-              "stand": "2026-12",
-              "annahme": "Bio-Brokkoli je Stück, einer Packung (500 g) gleichgesetzt"
-            },
-            "spar": {
-              "eur": 7.45,
+              "eur": 1.15,
               "basis": "schaetzung"
             }
           },
           "aktionen": [
             {
               "laden": "Spar",
-              "titel": "SPAR Natur*pur knackiger Bio-Broccoli",
-              "preis": 1.49,
-              "von": "2026-12-03",
-              "bis": "2026-12-16",
+              "titel": "knackige Zucchini",
+              "preis": 0.99,
+              "von": "2026-12-17",
+              "bis": "2026-12-19",
               "quelle": "rabattkompass.at",
-              "url": "https://rabattkompass.at/spar-angebote/flugblatt-189018-0#page_20"
-            },
-            {
-              "laden": "Spar",
-              "titel": "SPAR Natur*pur knackiger Bio-Brokkoli",
-              "preis": 1.49,
-              "von": "2026-12-03",
-              "bis": "2026-12-16",
-              "quelle": "rabattkompass.at",
-              "url": "https://rabattkompass.at/spar-angebote/flugblatt-189030-0#page_12"
+              "url": "https://rabattkompass.at/eurospar-angebote/flugblatt-189387-0#page_5"
             }
           ]
         },
         {
-          "id": "karotten",
+          "id": "zwiebeln",
           "gruppe": "Obst & Gemüse",
-          "name": "Karotten",
+          "name": "Zwiebeln, gelb",
           "menge": "1 kg Sackerl",
           "anzahl": 1,
-          "einzelpreis": 1.29,
+          "einzelpreis": 0.99,
           "ca": true,
-          "hinweis": "Ca. 1000 g nötig.",
+          "hinweis": "Ca. 270 g nötig. Rest vom letzten Einkauf ist schon abgezogen.",
           "preise": {
             "billa": {
-              "eur": 1.4,
-              "basis": "schaetzung"
+              "eur": 1.32,
+              "basis": "bon",
+              "stand": "2026-12",
+              "annahme": "Netz als 1 kg angenommen"
             },
             "spar": {
-              "eur": 1.6,
+              "eur": 1.25,
               "basis": "schaetzung"
             }
           }
@@ -373,47 +362,47 @@
           "gruppe": "Obst & Gemüse",
           "name": "Äpfel (Österreich)",
           "menge": "1 kg",
-          "anzahl": 3,
+          "anzahl": 1,
           "einzelpreis": 1.99,
           "ca": true,
-          "hinweis": "Ca. 2330 g nötig. Rest vom letzten Einkauf ist schon abgezogen.",
+          "hinweis": "Ca. 1060 g nötig. Rest vom letzten Einkauf ist schon abgezogen.",
           "preise": {
             "billa": {
-              "eur": 6.55,
+              "eur": 2.2,
               "basis": "schaetzung"
             },
             "spar": {
-              "eur": 7.45,
+              "eur": 2.5,
               "basis": "schaetzung"
             }
           },
           "aktionen": [
             {
               "laden": "Hofer",
-              "titel": "Äpfel „Tessa“ aus Österreich",
-              "preis": 1.19,
-              "von": "2026-12-11",
-              "bis": "2026-12-17",
+              "titel": "ÄPFEL „BERGGOLDEN“ AUS ÖSTERREICH",
+              "preis": 1.29,
+              "von": "2026-12-18",
+              "bis": "2026-12-21",
               "quelle": "rabattkompass.at",
-              "url": "https://rabattkompass.at/hofer-angebote/flugblatt-189186-0#page_4"
+              "url": "https://rabattkompass.at/hofer-angebote/flugblatt-189330-0#page_26"
             },
             {
-              "laden": "Spar",
-              "titel": "SPAR Natur*pur süße Snack Bio-Äpfel",
+              "laden": "Hofer",
+              "titel": "ÄPFEL LOSE AUS ÖSTERREICH",
               "preis": 1.49,
-              "von": "2026-12-03",
-              "bis": "2026-12-16",
+              "von": "2026-12-18",
+              "bis": "2026-12-21",
               "quelle": "rabattkompass.at",
-              "url": "https://rabattkompass.at/spar-angebote/flugblatt-189018-0#page_20"
+              "url": "https://rabattkompass.at/hofer-angebote/flugblatt-189330-0#page_4"
             },
             {
               "laden": "Billa",
-              "titel": "Apfel 'Boskoop' gelegt",
-              "preis": 1.99,
-              "von": "2026-12-10",
-              "bis": "2026-12-16",
+              "titel": "Apfel „Kronprinz“",
+              "preis": 2.49,
+              "von": "2026-12-17",
+              "bis": "2026-12-24",
               "quelle": "rabattkompass.at",
-              "url": "https://rabattkompass.at/billa-angebote/flugblatt-189216-0#page_12"
+              "url": "https://rabattkompass.at/billa-angebote/flugblatt-189339-0#page_5"
             },
             {
               "laden": "Spar",
@@ -423,6 +412,15 @@
               "bis": "2026-12-19",
               "quelle": "rabattkompass.at",
               "url": "https://rabattkompass.at/spar-angebote/flugblatt-189306-0"
+            },
+            {
+              "laden": "Billa",
+              "titel": "Apfel Pink Lady",
+              "preis": 3.49,
+              "von": "2026-12-17",
+              "bis": "2026-12-24",
+              "quelle": "rabattkompass.at",
+              "url": "https://rabattkompass.at/billa-angebote/flugblatt-189339-0#page_4"
             }
           ]
         },
@@ -434,7 +432,7 @@
           "anzahl": 1,
           "einzelpreis": 0.3,
           "ca": true,
-          "hinweis": "Ca. 50 g nötig.",
+          "hinweis": "Ca. 40 g nötig.",
           "preise": {
             "billa": {
               "eur": 0.16,
@@ -446,39 +444,6 @@
               "eur": 0.4,
               "basis": "schaetzung"
             }
-          },
-          "aktionen": [
-            {
-              "laden": "Hofer",
-              "titel": "BANANEN",
-              "preis": 1.11,
-              "von": "2026-12-11",
-              "bis": "2026-12-17",
-              "quelle": "rabattkompass.at",
-              "url": "https://rabattkompass.at/hofer-angebote/flugblatt-189186-0#page_21"
-            }
-          ]
-        },
-        {
-          "id": "kiwi",
-          "gruppe": "Obst & Gemüse",
-          "name": "Kiwi",
-          "menge": "1 Stück",
-          "anzahl": 4,
-          "einzelpreis": 0.39,
-          "ca": true,
-          "hinweis": "Ca. 300 g nötig.",
-          "preise": {
-            "billa": {
-              "eur": 0.96,
-              "basis": "bon",
-              "stand": "2026-12",
-              "annahme": "Stückgewicht ca. 80 g angenommen"
-            },
-            "spar": {
-              "eur": 1.95,
-              "basis": "schaetzung"
-            }
           }
         },
         {
@@ -486,76 +451,142 @@
           "gruppe": "Obst & Gemüse",
           "name": "Zitronen",
           "menge": "Stück",
-          "anzahl": 3,
+          "anzahl": 1,
           "einzelpreis": 0.49,
           "ca": true,
           "preise": {
             "billa": {
-              "eur": 1.6,
+              "eur": 0.55,
               "basis": "schaetzung"
             },
             "spar": {
-              "eur": 1.85,
+              "eur": 0.6,
               "basis": "schaetzung"
             }
-          }
+          },
+          "aktionen": [
+            {
+              "laden": "Spar",
+              "titel": "SPAR PREMIUM Zitrone",
+              "preis": 0.74,
+              "von": "2026-12-17",
+              "bis": "2026-12-19",
+              "quelle": "rabattkompass.at",
+              "url": "https://rabattkompass.at/spar-angebote/flugblatt-189396-0"
+            }
+          ]
         },
         {
           "id": "kartoffeln",
           "gruppe": "Obst & Gemüse",
           "name": "Kartoffeln, festkochend",
           "menge": "1 kg",
-          "anzahl": 3,
+          "anzahl": 1,
           "einzelpreis": 1.29,
           "ca": true,
-          "hinweis": "Ca. 3580 g nötig. Rest vom letzten Einkauf ist schon abgezogen.",
+          "hinweis": "Ca. 840 g nötig. Rest vom letzten Einkauf ist schon abgezogen.",
           "preise": {
             "billa": {
-              "eur": 2.99,
+              "eur": 1.0,
               "basis": "bon",
               "stand": "2026-12",
               "hinweis": "Preis je kg aus dem 5-kg-Sack"
             },
             "spar": {
-              "eur": 4.85,
+              "eur": 1.6,
               "basis": "schaetzung"
             }
-          },
-          "guenstiger": {
-            "laden": "Billa",
-            "eur": 2.99,
-            "ersparnis": 0.88,
-            "stand": "2026-12",
-            "text": "Laut deinem Bon von 2026-12 bei Billa ca. 0,88 € günstiger (Preis je kg aus dem 5-kg-Sack)."
           },
           "aktionen": [
             {
               "laden": "Billa",
-              "titel": "Bio Erdäpfel div. Sorten",
-              "preis": 1.49,
-              "von": "2026-12-10",
-              "bis": "2026-12-16",
+              "titel": "„Raclette“ Erdäpfel",
+              "preis": 1.29,
+              "von": "2026-12-17",
+              "bis": "2026-12-24",
               "quelle": "rabattkompass.at",
-              "url": "https://rabattkompass.at/billa-angebote/flugblatt-189216-0#page_12"
+              "url": "https://rabattkompass.at/billa-angebote/flugblatt-189339-0#page_5"
+            },
+            {
+              "laden": "Billa",
+              "titel": "Bio Erdäpfel vorgegart",
+              "preis": 1.99,
+              "von": "2026-12-17",
+              "bis": "2026-12-24",
+              "quelle": "rabattkompass.at",
+              "url": "https://rabattkompass.at/billa-angebote/flugblatt-189339-0#page_5"
+            },
+            {
+              "laden": "Hofer",
+              "titel": "BIO-KARTOFFELN AUS ÖSTERREICH",
+              "preis": 3.29,
+              "von": "2026-12-18",
+              "bis": "2026-12-21",
+              "quelle": "rabattkompass.at",
+              "url": "https://rabattkompass.at/hofer-angebote/flugblatt-189330-0#page_4"
             }
           ]
         },
         {
-          "id": "spinat",
-          "gruppe": "Obst & Gemüse",
-          "name": "Blattspinat, frisch oder tiefgekühlt",
-          "menge": "ca. 500–750 g Packung",
+          "id": "reis",
+          "gruppe": "Vorrat & Tiefkühl",
+          "name": "Langkornreis oder Basmati",
+          "menge": "1 kg",
           "anzahl": 1,
-          "einzelpreis": 1.99,
+          "einzelpreis": 1.19,
           "ca": true,
-          "hinweis": "Ca. 90 g nötig.",
+          "hinweis": "Ca. 490 g nötig. Rest vom letzten Einkauf ist schon abgezogen.",
           "preise": {
             "billa": {
-              "eur": 2.2,
+              "eur": 1.3,
               "basis": "schaetzung"
             },
             "spar": {
-              "eur": 2.5,
+              "eur": 1.5,
+              "basis": "schaetzung"
+            }
+          }
+        },
+        {
+          "id": "passata",
+          "gruppe": "Vorrat & Tiefkühl",
+          "name": "Passierte Tomaten",
+          "menge": "500 g Packung",
+          "anzahl": 1,
+          "einzelpreis": 0.69,
+          "ca": true,
+          "hinweis": "Ca. 850 g nötig. Rest vom letzten Einkauf ist schon abgezogen.",
+          "preise": {
+            "billa": {
+              "eur": 0.69,
+              "basis": "bon",
+              "stand": "2026-12",
+              "annahme": "Packung als 500 g angenommen"
+            },
+            "spar": {
+              "eur": 0.85,
+              "basis": "schaetzung"
+            }
+          }
+        },
+        {
+          "id": "reiswaffeln",
+          "gruppe": "Vorrat & Tiefkühl",
+          "name": "Reiswaffeln, natur / Meersalz",
+          "menge": "1 Packung",
+          "anzahl": 1,
+          "einzelpreis": 1.79,
+          "ca": true,
+          "hinweis": "Ca. 6 Stück nötig. Rest vom letzten Einkauf ist schon abgezogen.",
+          "preise": {
+            "billa": {
+              "eur": 0.99,
+              "basis": "bon",
+              "stand": "2026-11",
+              "annahme": "Packung der Listenpackung gleichgesetzt"
+            },
+            "spar": {
+              "eur": 2.25,
               "basis": "schaetzung"
             }
           }
@@ -583,210 +614,98 @@
           "id": "pute",
           "gruppe": "Fleisch & Fisch",
           "name": "Putenbrustfilet / Putenschnitzel (frisch)",
-          "menge": "ca. 1,3 kg, lose",
+          "menge": "ca. 0,35 kg, lose",
           "anzahl": 1,
-          "einzelpreis": 11.69,
+          "einzelpreis": 3.15,
           "ca": true,
-          "hinweis": "Ca, 1,23 kg nötig, Preis ca. 8,99 €/kg (Hofer Frischfleisch).",
+          "hinweis": "Ca, 0,29 kg nötig, Preis ca. 8,99 €/kg (Hofer Frischfleisch).",
           "preise": {
             "billa": {
-              "eur": 12.85,
+              "eur": 3.45,
               "basis": "schaetzung"
             },
             "spar": {
-              "eur": 15.8,
+              "eur": 4.25,
               "basis": "schaetzung"
             }
           }
         },
         {
-          "id": "rinderhuefte",
-          "gruppe": "Fleisch & Fisch",
-          "name": "Rinderhüfte (Steak, zum Streifenschneiden)",
-          "menge": "ca. 0,45 kg, lose",
-          "anzahl": 1,
-          "einzelpreis": 8.55,
-          "ca": true,
-          "hinweis": "Ca, 0,42 kg nötig, Teuerstes Gericht der Woche; Preis ca. 18,99 €/kg.",
-          "preise": {
-            "billa": {
-              "eur": 9.4,
-              "basis": "schaetzung"
-            },
-            "spar": {
-              "eur": 11.55,
-              "basis": "schaetzung"
-            }
-          },
-          "aktionen": [
-            {
-              "laden": "Spar",
-              "titel": "RINDSSCHNITZEL",
-              "preis": 19.99,
-              "von": "2026-12-03",
-              "bis": "2026-12-16",
-              "quelle": "rabattkompass.at",
-              "url": "https://rabattkompass.at/eurospar-angebote/flugblatt-189027-0#page_2"
-            },
-            {
-              "laden": "Spar",
-              "titel": "TANN Rindsschnitzel",
-              "preis": 19.99,
-              "von": "2026-12-03",
-              "bis": "2026-12-16",
-              "quelle": "rabattkompass.at",
-              "url": "https://rabattkompass.at/spar-angebote/flugblatt-189018-0#page_9"
-            }
-          ]
-        },
-        {
-          "id": "hendlkeulen",
-          "gruppe": "Fleisch & Fisch",
-          "name": "Hendl-Unterkeulen (frisch)",
-          "menge": "ca. 0,9 kg, lose",
-          "anzahl": 1,
-          "einzelpreis": 3.59,
-          "ca": true,
-          "hinweis": "Ca, 0,81 kg nötig, Mit Knochen gewogen. Preis ca. 3,99 €/kg.",
-          "preise": {
-            "billa": {
-              "eur": 3.95,
-              "basis": "schaetzung"
-            },
-            "spar": {
-              "eur": 4.85,
-              "basis": "schaetzung"
-            }
-          },
-          "aktionen": [
-            {
-              "laden": "Billa",
-              "titel": "»Fair zum Tier!« Hendl-Unterkeulen",
-              "preis": 4.99,
-              "von": "2026-12-10",
-              "bis": "2026-12-16",
-              "quelle": "rabattkompass.at",
-              "url": "https://rabattkompass.at/billa-angebote/flugblatt-189216-0#page_6"
-            },
-            {
-              "laden": "Billa",
-              "titel": "»Fair zum Tier!« Hendl-Oberkeulenschnitzel",
-              "preis": 5.99,
-              "von": "2026-12-10",
-              "bis": "2026-12-16",
-              "quelle": "rabattkompass.at",
-              "url": "https://rabattkompass.at/billa-angebote/flugblatt-189216-0#page_6"
-            }
-          ]
-        },
-        {
-          "id": "kraut",
+          "id": "karfiol",
           "gruppe": "Obst & Gemüse",
-          "name": "Weißkraut",
-          "menge": "ca. 1,25 kg, lose",
-          "anzahl": 1,
-          "einzelpreis": 1.61,
-          "ca": true,
-          "hinweis": "Ca, 1,18 kg nötig, Hält im Kühlschrank wochenlang. Kein Wirsing.",
-          "preise": {
-            "billa": {
-              "eur": 1.75,
-              "basis": "schaetzung"
-            },
-            "spar": {
-              "eur": 2.0,
-              "basis": "schaetzung"
-            }
-          },
-          "aktionen": [
-            {
-              "laden": "Hofer",
-              "titel": "KRAUT AUS ÖSTERREICH",
-              "preis": 0.69,
-              "von": "2026-12-11",
-              "bis": "2026-12-17",
-              "quelle": "rabattkompass.at",
-              "url": "https://rabattkompass.at/hofer-angebote/flugblatt-189186-0#page_20"
-            }
-          ]
-        },
-        {
-          "id": "kuerbis",
-          "gruppe": "Obst & Gemüse",
-          "name": "Hokkaido-Kürbis",
-          "menge": "ca. 0,7 kg, lose",
-          "anzahl": 1,
-          "einzelpreis": 1.6,
-          "ca": true,
-          "hinweis": "Ca, 0,65 kg nötig, Schale wird mitgegessen.",
-          "preise": {
-            "billa": {
-              "eur": 1.75,
-              "basis": "schaetzung"
-            },
-            "spar": {
-              "eur": 2.0,
-              "basis": "schaetzung"
-            }
-          }
-        },
-        {
-          "id": "kohlrabi",
-          "gruppe": "Obst & Gemüse",
-          "name": "Kohlrabi",
+          "name": "Karfiol (Blumenkohl)",
           "menge": "1 Stück",
-          "anzahl": 4,
-          "einzelpreis": 0.79,
+          "anzahl": 2,
+          "einzelpreis": 1.99,
           "ca": true,
-          "hinweis": "Ca. 900 g nötig.",
+          "hinweis": "Ca. 650 g nötig.",
           "preise": {
             "billa": {
-              "eur": 3.16,
-              "basis": "bon",
-              "stand": "2026-12"
+              "eur": 4.4,
+              "basis": "schaetzung"
             },
             "spar": {
-              "eur": 3.95,
+              "eur": 5.0,
               "basis": "schaetzung"
             }
           }
         },
         {
-          "id": "rote-rueben",
+          "id": "champignons",
           "gruppe": "Obst & Gemüse",
-          "name": "Rote Rüben, gekocht (vakuumiert)",
+          "name": "Champignons, braun oder weiß",
+          "menge": "250 g Schale",
+          "anzahl": 2,
+          "einzelpreis": 1.29,
+          "ca": true,
+          "hinweis": "Ca. 270 g nötig.",
+          "preise": {
+            "billa": {
+              "eur": 2.85,
+              "basis": "schaetzung"
+            },
+            "spar": {
+              "eur": 3.2,
+              "basis": "schaetzung"
+            }
+          }
+        },
+        {
+          "id": "tk-gemuese",
+          "gruppe": "Vorrat & Tiefkühl",
+          "name": "Pfannengemüse tiefgekühlt (Wok-Mischung)",
+          "menge": "750 g Beutel",
+          "anzahl": 1,
+          "einzelpreis": 2.19,
+          "ca": true,
+          "hinweis": "Ca. 650 g nötig.",
+          "preise": {
+            "billa": {
+              "eur": 2.4,
+              "basis": "schaetzung"
+            },
+            "spar": {
+              "eur": 2.75,
+              "basis": "schaetzung"
+            }
+          }
+        },
+        {
+          "id": "nudeln",
+          "gruppe": "Vorrat & Tiefkühl",
+          "name": "Vollkornnudeln",
           "menge": "500 g Packung",
           "anzahl": 1,
-          "einzelpreis": 1.49,
+          "einzelpreis": 1.19,
           "ca": true,
-          "hinweis": "Ca. 325 g nötig.",
+          "hinweis": "Ca. 100 g nötig.",
           "preise": {
             "billa": {
-              "eur": 1.65,
+              "eur": 1.3,
               "basis": "schaetzung"
             },
             "spar": {
-              "eur": 1.85,
-              "basis": "schaetzung"
-            }
-          }
-        },
-        {
-          "id": "proteinpulver",
-          "gruppe": "Vorrat & Tiefkühl",
-          "name": "Proteinpulver (Whey), z. B. Hofer Flying Power",
-          "menge": "450 g Dose",
-          "anzahl": 1,
-          "einzelpreis": 4.99,
-          "ca": true,
-          "hinweis": "Aktionsartikel, nicht immer da. Ist noch MORE Protein da, entfällt das. Ca. 270 g nötig. Rest vom letzten Einkauf ist schon abgezogen.",
-          "preise": {
-            "billa": {
-              "eur": 5.5,
-              "basis": "schaetzung"
-            },
-            "spar": {
-              "eur": 6.25,
+              "eur": 1.5,
               "basis": "schaetzung"
             }
           }
@@ -810,24 +729,24 @@
     "Olivenöl und Rapsöl",
     "Zuckerfreier Sirup oder Süßstoff"
   ],
-  "budget_woche": 115.0,
+  "budget_woche": 82.14,
   "budget_monat": 500.0,
   "laeden_summen": {
     "hofer": {
-      "summe": 103.94,
+      "summe": 61.65,
       "basis": "Hofer-Preise der Liste"
     },
     "billa": {
-      "summe": 112.14,
-      "bon": 10,
-      "schaetzung": 18
+      "summe": 66.17,
+      "bon": 11,
+      "schaetzung": 14
     },
     "spar": {
-      "summe": 137.09,
+      "summe": 82.29,
       "bon": 1,
-      "schaetzung": 27
+      "schaetzung": 24
     },
-    "artikel": 28
+    "artikel": 25
   },
   "preise_laeden_info": {
     "stand": "2026-12-14",
@@ -836,28 +755,24 @@
       "spar": 1.25
     },
     "hinweis": "Hofer bleibt die Basis für Liste und Budget. Billa/Spar: Bonpreis, wo einer verbucht ist, sonst geschätzt (≈).",
-    "guenstiger": 1
+    "guenstiger": 0
   },
   "aktionen_info": {
-    "geprueft": "2026-12-14T16:02+01:00",
+    "geprueft": "2026-12-18T18:14+01:00",
     "zeitraum": {
-      "von": "2026-12-14",
+      "von": "2026-12-19",
       "bis": "2026-12-20"
     },
     "quelle": "rabattkompass.at (Prospekt-Angebote von Hofer, Billa, Spar)",
     "hinweis": "Preise stehen so auf dem Prospekt-Eintrag; die Einheit (je kg / je Packung) ist dort nicht immer genannt. Nur Aktionen, die im Einkaufszeitraum gelten. Nichts gefunden = nichts angezeigt.",
     "artikel_mit_aktion": [
       "hendlbrust",
-      "putenaufschnitt",
-      "brot",
+      "magertopfen",
       "paprika",
-      "brokkoli",
+      "zucchini",
       "aepfel",
-      "banane",
-      "kartoffeln",
-      "rinderhuefte",
-      "hendlkeulen",
-      "kraut"
+      "zitronen",
+      "kartoffeln"
     ],
     "fehler": 0
   }
